@@ -1,4 +1,4 @@
-import type { Capability, Credential, Experience, Project, Recognition } from '../types/portfolio'
+import type { Capability, Credential, CredlyBadge, Experience, Project, Recognition } from '../types/portfolio'
 
 export const person = {
   name: 'William Anthony',
@@ -32,7 +32,94 @@ export const education = {
   focus: ['Design Validation and Verification', 'FPGA and ASIC Architecture', 'Information Technology', 'Software Development', 'Artificial Intelligence and Machine Learning', 'Data Engineering', 'Data Analysis'],
 } as const
 
+export const credlyBadges: CredlyBadge[] = [
+  {
+    id: 'amd-rocm-certified-associate',
+    title: 'AMD ROCm™ Certified Associate',
+    issuer: 'AMD AI Academy',
+    issuerGroup: 'AMD',
+    category: 'AI & GPU Compute',
+    badgeImage: '/badges/amd-rocm-certified-associate.png',
+    badgeAlt: 'AMD ROCm Certified Associate digital badge',
+    date: 'December 2, 2026',
+    expiry: 'Valid through December 2, 2028',
+    credentialId: '505fb2ed-c108-4b48-8ebe-afd698a66fcf',
+    platform: 'Credly',
+    credlyReferenceUrl: 'https://www.credly.com/',
+    certificateHref: '/evidence/amd-rocm-certified-associate.pdf',
+    certificatePreview: '/evidence/amd-rocm-certified-associate.jpg',
+    summary: 'Industry-recognized developer certification for AI and high-performance computing workloads on the AMD ROCm open software stack.',
+    howEarned: 'Earned via Credly after completing the five-module AMD AI Academy curriculum covering ROCm architecture, AMD Instinct GPUs, PyTorch and vLLM frameworks, HIP programming and CUDA porting, and performance profiling, followed by passing the certification exam.',
+    skills: ['AMD ROCm', 'GPU Architecture', 'HIP Programming', 'AI & HPC Workloads', 'Performance Profiling'],
+  },
+  {
+    id: 'github-copilot-pro-badge',
+    title: 'GitHub Copilot Pro Badge (Proficient)',
+    issuer: 'Microsoft & GitHub',
+    issuerGroup: 'Microsoft & GitHub',
+    category: 'AI Developer Tools',
+    badgeImage: '/badges/github-copilot-pro-badge.png',
+    badgeAlt: 'GitHub Copilot Pro Badge Proficient digital badge',
+    date: '2026',
+    platform: 'Credly',
+    credlyReferenceUrl: 'https://www.credly.com/',
+    summary: 'Verified Proficient tier credential recognizing real-world AI-assisted software engineering workflows with GitHub Copilot.',
+    howEarned: 'Earned via Credly under Microsoft’s Pro Badge credential program, which objectively evaluates consistent real-world GitHub Copilot usage patterns across IDEs, command-line workflows, and GitHub repositories rather than a static quiz.',
+    skills: ['GitHub Copilot', 'AI-Assisted Development', 'IDE & CLI Workflows', 'Code Generation', 'Prompt Engineering'],
+  },
+  {
+    id: 'mongodb-vector-search-fundamentals',
+    title: 'Vector Search Fundamentals',
+    issuer: 'MongoDB University',
+    issuerGroup: 'MongoDB',
+    category: 'Data & Vector Search',
+    badgeImage: '/badges/mongodb-vector-search-fundamentals.png',
+    badgeAlt: 'MongoDB Skill Vector Search Fundamentals digital badge',
+    date: '2026',
+    platform: 'Credly',
+    credlyReferenceUrl: 'https://www.credly.com/',
+    summary: 'MongoDB skill badge focused on building semantic search and AI retrieval pipelines with MongoDB Atlas Vector Search.',
+    howEarned: 'Earned via Credly by completing the MongoDB University Vector Search Fundamentals learning path and passing the hands-on skill check covering vector embeddings, indexing, and semantic retrieval strategies.',
+    skills: ['Vector Search', 'Embeddings', 'Semantic Retrieval', 'MongoDB Atlas', 'RAG Foundations'],
+  },
+  {
+    id: 'mongodb-overview',
+    title: 'MongoDB Overview',
+    issuer: 'MongoDB University',
+    issuerGroup: 'MongoDB',
+    category: 'Data & Vector Search',
+    badgeImage: '/badges/mongodb-overview.png',
+    badgeAlt: 'MongoDB Skill MongoDB Overview digital badge',
+    date: '2026',
+    platform: 'Credly',
+    credlyReferenceUrl: 'https://www.credly.com/',
+    summary: 'Foundational MongoDB skill badge covering the document data model, flexible schema design, and distributed database fundamentals.',
+    howEarned: 'Earned via Credly upon completing MongoDB University’s MongoDB Overview course and passing the skill check validating document database architecture and semi-structured data modeling.',
+    skills: ['MongoDB', 'Document Model', 'Schema Design', 'NoSQL Databases', 'Distributed Systems'],
+  },
+  {
+    id: 'ibm-cybersecurity-fundamentals',
+    title: 'Cybersecurity Fundamentals',
+    issuer: 'IBM SkillsBuild',
+    issuerGroup: 'IBM',
+    category: 'Security',
+    badgeImage: '/badges/ibm-cybersecurity-fundamentals.png',
+    badgeAlt: 'IBM SkillsBuild Cybersecurity Fundamentals digital badge',
+    date: '2026',
+    platform: 'Credly',
+    credlyReferenceUrl: 'https://www.credly.com/',
+    summary: 'Foundational security credential covering modern threat landscapes, network defense concepts, cryptography, and data privacy.',
+    howEarned: 'Earned via Credly after completing the IBM SkillsBuild Cybersecurity Fundamentals learning path and passing the end-of-course assessment with a qualifying score of 80 percent or higher.',
+    skills: ['Cybersecurity Fundamentals', 'Threat Analysis', 'Security Principles', 'Data Privacy', 'Incident Response'],
+  },
+]
+
 export const credentials: Credential[] = [
+  { title: 'AMD ROCm™ Certified Associate', issuer: 'AMD AI Academy (Credly)', date: 'December 2, 2026', expiry: 'Valid through December 2, 2028', credentialId: '505fb2ed-c108-4b48-8ebe-afd698a66fcf', category: 'Engineering', href: '/evidence/amd-rocm-certified-associate.pdf', badgeImage: '/badges/amd-rocm-certified-associate.png', platform: 'Credly' },
+  { title: 'GitHub Copilot Pro Badge (Proficient)', issuer: 'Microsoft & GitHub (Credly)', date: '2026', category: 'Software & data', badgeImage: '/badges/github-copilot-pro-badge.png', platform: 'Credly' },
+  { title: 'Vector Search Fundamentals', issuer: 'MongoDB University (Credly)', date: '2026', category: 'Software & data', badgeImage: '/badges/mongodb-vector-search-fundamentals.png', platform: 'Credly' },
+  { title: 'MongoDB Overview', issuer: 'MongoDB University (Credly)', date: '2026', category: 'Software & data', badgeImage: '/badges/mongodb-overview.png', platform: 'Credly' },
+  { title: 'Cybersecurity Fundamentals', issuer: 'IBM SkillsBuild (Credly)', date: '2026', category: 'Software & data', badgeImage: '/badges/ibm-cybersecurity-fundamentals.png', platform: 'Credly' },
   { title: 'Global Interconnected Communication, 86.66, Highest Score, Grade A', issuer: 'SBM ITB (School of Business and Management ITB)', date: 'August 2026', category: 'Communication & leadership' },
   { title: 'SoC Verification using SystemVerilog', issuer: 'Ramdas Mozhikunnath, Udemy', category: 'Engineering' },
   { title: 'IEEE Innovation at Work (PDH)', issuer: 'IEEE', date: 'April 2026', credentialId: '180904172' },
@@ -67,7 +154,7 @@ export const credentials: Credential[] = [
 export const languages = [
   ['Indonesian', 'Native and bilingual'],
   ['English', 'Full professional'],
-  ['Chinese', 'Elementary'],
+  ['Chinese', 'Professional working proficiency; Duolingo'],
 ] as const
 
 export const capabilities: Capability[] = [
@@ -152,6 +239,22 @@ export const featuredCaseStudy = {
 }
 
 export const projects: Project[] = [
+  {
+    id: 'garda',
+    title: 'GARDA, Ultra-Low-Power AI Semiconductor Chip for Inspection Drones',
+    context: '3rd Place, KSTI 2026 Hackathon Award (Kemdiktisaintek, ITS Surabaya). An ultra-low-power semiconductor chip designed to support inspection drone reliability through applied artificial intelligence (AI).',
+    role: 'Chip designer on Team Isee Design, developing the ultra-low-power AI semiconductor architecture and interactive chip presentation.',
+    stack: ['Semiconductor Architecture', 'Ultra-Low-Power Design', 'Edge AI', 'Drone Inspection', 'RTL Design'],
+    challenge: 'Support reliable autonomous and semi-autonomous drone inspection under tight onboard power budgets using dedicated AI semiconductor processing.',
+    outcome: 'Won 3rd Place in the Hackathon Award at the Networking Gala Dinner of Konvensi Sains, Teknologi, dan Industri Indonesia (KSTI) 2026 hosted by Kemdiktisaintek at ITS Surabaya.',
+    href: 'https://garda-chip-explorer.vercel.app/',
+    resources: [
+      { title: 'GARDA Chip Explorer', href: 'https://garda-chip-explorer.vercel.app/', format: 'Interactive web presentation' },
+      { title: 'Kemdiktisaintek KSTI 2026 News Article', href: 'https://kemdiktisaintek.go.id/news/article/networking-gala-dinner-ksti-2026-perluas-jejaring-inovasi-teknologi', format: 'Official announcement' },
+    ],
+    discipline: 'Hardware & AI',
+    metrics: [['Competition', '3rd Place, KSTI 2026'], ['Target', 'Inspection Drones'], ['Focus', 'Ultra-Low-Power AI']],
+  },
   {
     id: 'igor',
     title: 'IGOR, Indonesian Gated Onboard Robotics',
@@ -340,17 +443,17 @@ export const experiences: Experience[] = [
   },
   {
     "id": "microelectronics",
-    "title": "Research Assistant - Digital Hardware & Signal Processing",
+    "title": "RTL Design Engineer",
     "organization": "Microelectronics Center of Institut Teknologi Bandung",
     "dates": "Sep 2026 - Present",
-    "location": "Bandung, Indonesia \u00b7 On-site",
+    "location": "Bandung, West Java, Indonesia \u00b7 On-site",
     "employmentType": "Full-time",
-    "summary": "Engineer and verify synthesizable SystemVerilog hardware for embedded signal-processing applications, translating algorithm requirements into implementation-ready RTL.",
+    "summary": "Engineer and verify synthesizable SystemVerilog hardware for embedded signal-processing applications, with end-to-end implementation on the ZCU104 FPGA board.",
     "bullets": [
       "Develop RTL microarchitecture, datapaths, and controllers for synchronous digital signal-processing systems.",
       "Apply pipelining and resource optimization to balance implementation cost and throughput requirements.",
       "Build self-checking verification flows and analyze functional behavior and performance before FPGA validation.",
-      "Prepare synthesizable designs for practical embedded-system integration and FPGA implementation workflows."
+      "Completed end-to-end RTL implementation on the ZCU104 FPGA board with an I2S2 audio converter within two months, from microarchitecture and verification through FPGA validation."
     ]
   },
   {
@@ -471,6 +574,7 @@ export const experiences: Experience[] = [
 ]
 
 export const recognitions: Recognition[] = [
+  { title: '3rd Place, KSTI 2026 Hackathon Award', issuer: 'Kemdiktisaintek (ITS Surabaya)', year: 'November 2026', detail: 'Team Isee Design, GARDA: ultra-low-power semiconductor chip designed to support inspection drone reliability through applied artificial intelligence (AI).' },
   { title: '2nd Place, PERURI Chip Hackathon 2026', issuer: 'PERURI', year: 'October 2026', detail: 'Team iSeeDesignITB, IGOR: Indonesian Gated Onboard Robotics. Chip design, AI acceleration, and robotics integration.' },
   { title: '1st Place, PERURI Chip Hackathon Minigames 2026', issuer: 'PERURI', year: 'October 2026', detail: 'Minigames award, separate from the main hackathon runner-up result.' },
   { title: 'Most Outstanding Electrical and Electronics Engineering Student 2026', issuer: 'Institut Teknologi Bandung', year: '2026' },
