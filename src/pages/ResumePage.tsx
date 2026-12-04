@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ArrowLeft, ArrowUpRight, Award, CheckCircle2, ChevronDown, Download, FileText, Layers, Printer, Sparkles } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Award, ChevronDown, Download, Printer } from 'lucide-react'
 import { DropdownMenu } from '../components/ui/DropdownMenu'
 import type { DropdownOption } from '../components/ui/DropdownMenu'
 import {
@@ -20,23 +20,23 @@ import type { ResumeExperienceItem, ResumeFormatId, ResumeTrackId } from '../dat
 
 const trackOrder: ResumeTrackId[] = ['generalist', 'dv', 'swe']
 const formatOrder: Array<{ id: ResumeFormatId; label: string; meta: string; badge: string }> = [
-  { id: 'full', label: 'Full Complete Resume', meta: 'All 11 roles, projects, credentials and leadership', badge: 'Complete' },
-  { id: 'two-page', label: '2-Page Focused Resume', meta: 'Balanced recruiter-ready two-page edition', badge: '2 Pages' },
-  { id: 'one-page', label: '1-Page Snapshot Resume', meta: 'High-impact single-page ATS edition', badge: '1 Page' },
-  { id: 'cover-letter', label: 'Tailored Cover Letter', meta: 'Clear, objective one-page application letter', badge: 'Letter' },
+  { id: 'full', label: 'Full Resume', meta: 'Complete experience, projects, credentials and leadership', badge: 'Full' },
+  { id: 'two-page', label: '2-Page Resume', meta: 'Balanced two-page edition', badge: '2 Pages' },
+  { id: 'one-page', label: '1-Page Resume', meta: 'Concise single-page edition', badge: '1 Page' },
+  { id: 'cover-letter', label: 'Cover Letter', meta: 'Tailored one-page application letter', badge: 'Letter' },
 ]
 
 export function ResumePage() {
   const [track, setTrack] = useState<ResumeTrackId>('generalist')
   const [format, setFormat] = useState<ResumeFormatId>('full')
-  const [arcOpen, setArcOpen] = useState(true)
 
   const currentTrack = resumeTracks[track]
+  const currentFormat = formatOrder.find((f) => f.id === format)!
   const currentPdf = currentTrack.pdfFiles[format]
 
   useEffect(() => {
     const previousTitle = document.title
-    document.title = `William Anthony - ${currentTrack.label} Resume`
+    document.title = `William Anthony - ${currentTrack.label} ${currentFormat.label}`
     if (new URLSearchParams(location.search).has('print')) {
       let cancelled = false
       void document.fonts.ready.then(() => {
@@ -50,7 +50,7 @@ export function ResumePage() {
     return () => {
       document.title = previousTitle
     }
-  }, [currentTrack.label])
+  }, [currentTrack.label, currentFormat.label])
 
   const filteredExperiences = useMemo(() => {
     const ordered = [...resumeExperiences].sort((a, b) => {
@@ -91,7 +91,12 @@ export function ResumePage() {
   }, [track, format])
 
   const visibleCerts = format === 'one-page' ? resumeCertifications.filter((c) => c.featured) : resumeCertifications
-  const visibleAwards = format === 'one-page' ? resumeAwards.filter((a) => a.featured).slice(0, 4) : format === 'two-page' ? resumeAwards.filter((a) => a.featured) : resumeAwards
+  const visibleAwards =
+    format === 'one-page'
+      ? resumeAwards.filter((a) => a.featured).slice(0, 4)
+      : format === 'two-page'
+        ? resumeAwards.filter((a) => a.featured)
+        : resumeAwards
 
   const trackOptions: DropdownOption[] = trackOrder.map((id) => ({
     value: id,
@@ -111,11 +116,11 @@ export function ResumePage() {
     format === 'cover-letter'
       ? ([['cover-letter', 'Cover letter']] as const)
       : ([
-          ['summary', 'Professional summary'],
+          ['summary', 'Summary'],
           ['education', 'Education'],
           ['professional', 'Experience'],
           ...(academicItems.length ? ([['research', 'Research and teaching']] as const) : []),
-          ['projects', 'Engineering projects'],
+          ['projects', 'Projects'],
           ['skills', 'Technical skills'],
           ['certifications', 'Certifications'],
           ['awards', 'Awards and honors'],
@@ -124,118 +129,77 @@ export function ResumePage() {
 
   return (
     <main id="main-content" className="resume-page resume-detailed xrs-page">
-      <div className="resume-toolbar no-print xrs-toolbar">
-        <a href="/#home"><ArrowLeft size={16} aria-hidden="true" /> Portfolio</a>
-        <span className="resume-toolbar-label">WILLIAM ANTHONY - ENGINEERING RESUME STUDIO</span>
-        <div className="resume-export-actions">
-          <button type="button" onClick={() => window.print()}><Printer size={15} aria-hidden="true" /> Print</button>
-          <a href={currentPdf} download className="resume-download">
-            <Download size={15} aria-hidden="true" /> Download {formatOrder.find((f) => f.id === format)?.badge} PDF
-          </a>
-        </div>
-      </div>
-
-      {/* HR Storytelling & Interactive Switcher Shell (hidden when printing) */}
-      <section className="xrs-story-shell no-print" aria-label="Recruiter overview and resume selector">
-        <div className="xrs-story-top">
-          <div className="xrs-story-copy">
-            <p className="xh-eyebrow">Recruiter & hiring team guide</p>
-            <h2>Built from silicon logic to <em>real-world intelligence.</em></h2>
-            <p className="xrs-story-lead">{currentTrack.hrStory}</p>
-            <div className="xrs-ats-pill-row">
-              <span><CheckCircle2 size={14} aria-hidden="true" /> Single-column ATS layout</span>
-              <span><CheckCircle2 size={14} aria-hidden="true" /> Zero pipes, slashes, or semicolons</span>
-              <span><CheckCircle2 size={14} aria-hidden="true" /> Objective, quantified bullets</span>
-            </div>
+      {/* Compact, to-the-point HR Control Bar so the Resume itself is immediately visible */}
+      <header className="xrs-bar no-print" aria-label="Resume controls">
+        <div className="xrs-bar-inner">
+          <div className="xrs-bar-left">
+            <a href="/#home" className="xrs-back">
+              <ArrowLeft size={15} aria-hidden="true" />
+              <span>Portfolio</span>
+            </a>
+            <span className="xrs-active-tag">{currentFormat.label}</span>
           </div>
 
-          <div className="xrs-proof-grid" aria-label="Candidate impact highlights">
-            {currentTrack.hrProofPoints.map((point) => (
-              <div key={point.label} className="xrs-proof-card">
-                <strong>{point.metric}</strong>
-                <span>{point.label}</span>
-                <small>{point.context}</small>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="xrs-controls-panel">
-          <div className="xrs-switchers">
+          <div className="xrs-bar-menus">
             <DropdownMenu
-              label="Role focus track"
+              label="Role"
               value={track}
               options={trackOptions}
               onChange={(next) => setTrack(next as ResumeTrackId)}
             />
             <DropdownMenu
-              label="Document edition"
+              label="Resume version"
               value={format}
               options={formatOptions}
               onChange={(next) => setFormat(next as ResumeFormatId)}
             />
           </div>
 
-          <div className="xrs-quick-tabs" role="group" aria-label="Quick edition switch">
-            {formatOrder.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={format === item.id}
-                onClick={() => setFormat(item.id)}
-              >
-                {item.id === 'cover-letter' ? <FileText size={14} aria-hidden="true" /> : <Layers size={14} aria-hidden="true" />}
-                <span>{item.badge}</span>
-              </button>
-            ))}
+          <div className="xrs-bar-actions">
+            <button type="button" className="xrs-print-btn" onClick={() => window.print()} aria-label="Print current document">
+              <Printer size={15} aria-hidden="true" />
+              <span>Print</span>
+            </button>
+            <a href={currentPdf} download className="xrs-download-cta">
+              <span className="xrs-download-shine" aria-hidden="true" />
+              <Download size={16} className="xrs-download-icon" aria-hidden="true" />
+              <span>Download {currentFormat.label} PDF</span>
+            </a>
           </div>
         </div>
+      </header>
 
-        <div className="xrs-arc-wrap">
-          <button
-            type="button"
-            className="xrs-arc-toggle"
-            aria-expanded={arcOpen}
-            aria-controls="xrs-career-arc"
-            onClick={() => setArcOpen((state) => !state)}
-          >
-            <Sparkles size={14} aria-hidden="true" />
-            <span>{arcOpen ? 'Hide candidate career arc (2023 - 2027)' : 'Show candidate career arc (2023 - 2027)'}</span>
-            <ChevronDown size={14} aria-hidden="true" />
-          </button>
+      <div className="resume-layout xrs-layout">
+        <aside className="resume-sidebar no-print xrs-sidebar">
+          <p className="eyebrow">{currentFormat.label}</p>
+          <h2>{currentTrack.shortLabel}</h2>
+          <p>{currentTrack.hrTagline}</p>
 
-          <div id="xrs-career-arc" className="xrs-arc-grid" hidden={!arcOpen}>
-            {careerArc.map((milestone, idx) => (
-              <article key={milestone.year} className="xrs-arc-step">
-                <p className="xrs-arc-year">{String(idx + 1).padStart(2, '0')} · {milestone.year}</p>
-                <h3>{milestone.phase}</h3>
-                <p>{milestone.detail}</p>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <div className="resume-layout">
-        <aside className="resume-sidebar no-print">
-          <p className="eyebrow">ACTIVE DOCUMENT</p>
-          <h2>{currentTrack.shortLabel}<br /><em>{formatOrder.find((f) => f.id === format)?.badge}</em></h2>
-          <p>{format === 'full' ? 'Showing William’s most complete experience record across industry, research, teaching, projects, certifications, and leadership.' : format === 'two-page' ? 'Curated two-page ATS resume balancing depth and recruiter scan speed.' : format === 'one-page' ? 'Compact single-page ATS resume highlighting highest-signal proof for rapid screening.' : 'Clear, objective one-page cover letter tailored to this engineering track.'}</p>
-
-          <div className="xrs-download-box">
-            <p className="eyebrow">DOWNLOAD THIS TRACK</p>
-            {formatOrder.map((item) => (
-              <a
-                key={item.id}
-                href={currentTrack.pdfFiles[item.id]}
-                download
-                className={item.id === format ? 'is-active' : ''}
-              >
-                <span>{item.label}</span>
-                <Download size={13} aria-hidden="true" />
-              </a>
-            ))}
-          </div>
+          <details className="xrs-story-dropdown">
+            <summary>
+              <span>Candidate story & highlights</span>
+              <ChevronDown size={14} aria-hidden="true" />
+            </summary>
+            <div className="xrs-story-dropdown-body">
+              <p>{currentTrack.hrStory}</p>
+              <dl className="xrs-mini-proof">
+                {currentTrack.hrProofPoints.map((point) => (
+                  <div key={point.label}>
+                    <dt>{point.label}</dt>
+                    <dd>{point.metric}</dd>
+                  </div>
+                ))}
+              </dl>
+              <ol className="xrs-mini-arc">
+                {careerArc.map((step) => (
+                  <li key={step.year}>
+                    <strong>{step.year}</strong>
+                    <span>{step.phase}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </details>
 
           <nav aria-label="Resume sections">
             {navSections.map(([id, label], i) => (
@@ -249,15 +213,10 @@ export function ResumePage() {
           <a className="resume-sidebar-link" href="/#certifications">
             <Award size={15} aria-hidden="true" /> Verified Credly badges <ArrowUpRight size={14} aria-hidden="true" />
           </a>
-          <p className="resume-print-hint">
-            ATS-friendly single-column A4<br />
-            Selectable text, clickable links<br />
-            Updated December 2026
-          </p>
         </aside>
 
-        {/* Clean, Objective, ATS-Friendly Document Surface */}
-        <article className="resume-paper xrs-paper" aria-label={`William Anthony ${currentTrack.label} ${format}`}>
+        {/* Neutral, Clear, Objective ATS Resume Paper — visible right away */}
+        <article className="resume-paper xrs-paper" aria-label={`William Anthony ${currentTrack.label} ${currentFormat.label}`}>
           {format === 'cover-letter' ? (
             <div id="resume-cover-letter" className="resume-sheet xrs-cover-sheet">
               <DocumentHeader headline={currentTrack.headline} />
@@ -289,7 +248,7 @@ export function ResumePage() {
               <ResumeSection id="education" title="Education">
                 <div className="resume-entry-heading">
                   <h3>{candidateHeader.institution}</h3>
-                  <span>Jul 2023 - Jul 2027 (expected)</span>
+                  <span>Jul 2023 - Aug 2027 (expected)</span>
                 </div>
                 <p>Bachelor of Engineering in Electrical and Electronics Engineering, GPA 3.70 out of 4.00, Academic Rank 1 of 118</p>
                 <p>

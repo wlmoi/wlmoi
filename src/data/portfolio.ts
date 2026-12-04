@@ -7,7 +7,7 @@ export const person = {
   institution: 'Institut Teknologi Bandung',
   graduation: '2027',
   gpa: '3.70 of 4.00',
-  graduationDate: 'July 2027 (expected)',
+  graduationDate: 'August 2027 (expected)',
   headline: 'Engineering intelligence from RTL to real-world systems.',
   alternateHeadline: 'From silicon logic to intelligent systems.',
   supporting:
@@ -25,7 +25,7 @@ export const person = {
 export const education = {
   degree: 'Bachelor of Engineering in Electrical and Electronics Engineering',
   institution: 'Institut Teknologi Bandung',
-  dates: 'July 2023 – July 2027 (expected)',
+  dates: 'July 2023 – August 2027 (expected)',
   location: 'Bandung, Indonesia',
   gpa: '3.70 of 4.00',
   coursework: ['VLSI System Design', 'VLSI Digital Systems', 'Computer Architecture', 'Digital Systems', 'Digital IC Analysis and Design', 'Analog Mixed-Signal Electronic Design', 'Communication Systems', 'Electronics'],
@@ -450,8 +450,8 @@ export const experiences: Experience[] = [
     "employmentType": "Full-time",
     "summary": "Engineer and verify synthesizable SystemVerilog hardware for embedded signal-processing applications, with end-to-end implementation on the ZCU104 FPGA board.",
     "bullets": [
+      "Reduced FPGA DSP block usage by 77% by sharing arithmetic hardware for echo and reverberation, then verified bit-identical outputs across 24,000 test samples.",
       "Develop RTL microarchitecture, datapaths, and controllers for synchronous digital signal-processing systems.",
-      "Apply pipelining and resource optimization to balance implementation cost and throughput requirements.",
       "Build self-checking verification flows and analyze functional behavior and performance before FPGA validation.",
       "Completed end-to-end RTL implementation on the ZCU104 FPGA board with an I2S2 audio converter within two months, from microarchitecture and verification through FPGA validation."
     ]

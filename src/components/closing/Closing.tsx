@@ -46,7 +46,7 @@ export function Closing() {
             <h2 id="about-title">Curious by nature. Engineer by practice.</h2>
             <p>I enjoy understanding how things work and seeing how far I can take what I build.</p>
             <div className="xc-facts">
-              <span>Graduating July 2027</span>
+              <span>Graduating August 2027</span>
             </div>
             <div className="xc-links">
               <a href={person.resumeUrl} className="xh-btn xh-btn-ghost"><FileText size={15} aria-hidden="true" /> View résumé</a>
