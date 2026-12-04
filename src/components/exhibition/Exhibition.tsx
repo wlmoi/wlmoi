@@ -7,6 +7,8 @@ import { useIntersection } from '../../hooks/useIntersection'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { webglSupported } from '../three/HeroChip'
 import { ProjectList } from '../projects/ProjectList'
+import { DropdownMenu } from '../ui/DropdownMenu'
+import type { DropdownOption } from '../ui/DropdownMenu'
 
 const ProjectStage3D = lazy(() => import('../three/ProjectStage3D'))
 const detailTabs = ['Overview', 'Technical', 'Resources'] as const
@@ -74,14 +76,53 @@ export function Exhibition() {
   const image = project.work.images[Math.min(photo, project.work.images.length - 1)]
   const hiddenCount = projects.length
 
+  const showcaseOptions: DropdownOption[] = [
+    ...showcase.map((item, i) => ({
+      value: item.id,
+      label: item.short,
+      meta: item.kicker,
+      badge: String(i + 1).padStart(2, '0'),
+    })),
+    {
+      value: '__all__',
+      label: `Browse all ${hiddenCount} projects`,
+      meta: 'GARDA, IGOR, SPI Verification, DSP & more',
+      badge: String(hiddenCount),
+    },
+  ]
+
+  const detailOptions: DropdownOption[] = [
+    { value: 'Overview', label: 'Overview', meta: 'Project summary and context' },
+    { value: 'Technical', label: 'Technical breakdown', meta: `${project.steps.length} engineering stages` },
+    { value: 'Resources', label: 'Resources & files', meta: `${project.links.length} available links` },
+  ]
+
+  const onShowcaseSelect = (selected: string) => {
+    if (selected === '__all__') {
+      setMoreOpen(true)
+      requestAnimationFrame(() => document.getElementById('xe-all')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+      return
+    }
+    const targetIdx = showcase.findIndex((item) => item.id === selected)
+    if (targetIdx >= 0) go(targetIdx)
+  }
+
   return (
     <section id="work" className="xe-section" aria-labelledby="work-title" style={{ '--xe-accent': project.accent } as CSSProperties}>
       <div className="xe-shell" ref={ref}>
         <header className="xe-head">
           <div>
+            <p className="xh-eyebrow">Work showcase</p>
             <h2 id="work-title">Three builds, one exhibition.</h2>
           </div>
           <div className="xe-nav">
+            <DropdownMenu
+              label="Select showcase"
+              value={project.id}
+              options={showcaseOptions}
+              onChange={onShowcaseSelect}
+              align="right"
+            />
             <button type="button" className="xe-arrow" onClick={() => go(index - 1, 'prev')} aria-label={`Previous project, ${prev.short}`}>
               <ArrowLeft size={18} aria-hidden="true" /><span><small>Previous</small>{prev.short}</span>
             </button>
@@ -153,11 +194,19 @@ export function Exhibition() {
             <ul className="xe-tags" aria-label="Technologies">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
             <dl className="xe-metrics">{project.metrics.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
 
-            <div className="xe-tabs" role="tablist" aria-label={`${project.short} details`}>
-              {detailTabs.map((name, i) => (
-                <button key={name} type="button" role="tab" id={`xe-detail-${name}`} aria-selected={tab === name} aria-controls="xe-detail-panel" tabIndex={tab === name ? 0 : -1}
-                  onClick={() => setTab(name)} onKeyDown={(event) => onTabKey(event, detailTabs.length, i, (value) => setTab(detailTabs[value]))}>{name}</button>
-              ))}
+            <div className="xe-detail-bar">
+              <DropdownMenu
+                label="Inspect section"
+                value={tab}
+                options={detailOptions}
+                onChange={(nextTab) => setTab(nextTab as DetailTab)}
+              />
+              <div className="xe-tabs" role="tablist" aria-label={`${project.short} details`}>
+                {detailTabs.map((name, i) => (
+                  <button key={name} type="button" role="tab" id={`xe-detail-${name}`} aria-selected={tab === name} aria-controls="xe-detail-panel" tabIndex={tab === name ? 0 : -1}
+                    onClick={() => setTab(name)} onKeyDown={(event) => onTabKey(event, detailTabs.length, i, (value) => setTab(detailTabs[value]))}>{name}</button>
+                ))}
+              </div>
             </div>
             <div id="xe-detail-panel" className="xe-panel" role="tabpanel" aria-labelledby={`xe-detail-${tab}`}>
               {tab === 'Overview' ? (

@@ -4,6 +4,7 @@ import { Hero } from './components/hero/Hero'
 import { Dock } from './components/navigation/Dock'
 import { ScrollProgress } from './components/navigation/ScrollProgress'
 import { Exhibition } from './components/exhibition/Exhibition'
+import { CredlyBadges } from './components/profile/CredlyBadges'
 import { Background } from './components/background/Background'
 import { Closing } from './components/closing/Closing'
 import { LogoIntro } from './components/intro/LogoIntro'
@@ -69,6 +70,7 @@ function PortfolioPage() {
       <main id="main-content">
         <Hero />
         <Exhibition />
+        <CredlyBadges />
         <Background />
         <Closing />
       </main>

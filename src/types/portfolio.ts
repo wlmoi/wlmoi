@@ -49,4 +49,26 @@ export type Credential = {
   credentialId?: string
   expiry?: string
   category?: 'Engineering' | 'Software & data' | 'Communication & leadership' | 'Competitions'
+  badgeImage?: string
+  platform?: 'Credly'
+}
+
+export type CredlyBadge = {
+  id: string
+  title: string
+  issuer: string
+  issuerGroup: 'AMD' | 'Microsoft & GitHub' | 'MongoDB' | 'IBM'
+  category: 'AI & GPU Compute' | 'AI Developer Tools' | 'Data & Vector Search' | 'Security'
+  badgeImage: string
+  badgeAlt: string
+  date?: string
+  expiry?: string
+  credentialId?: string
+  platform: 'Credly'
+  credlyReferenceUrl: string
+  certificateHref?: string
+  certificatePreview?: string
+  summary: string
+  howEarned: string
+  skills: string[]
 }
