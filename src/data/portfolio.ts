@@ -316,7 +316,25 @@ export const projects: Project[] = [
     stack: ['ESP32-S3', 'Raspberry Pi 4', 'MQTT', 'Telegraf', 'InfluxDB', 'Grafana'],
     challenge: 'Create a traceable measurement pipeline and calibrate field readings against a reference sound-level meter.',
     outcome: 'Integrated environmental sensing, MQTT transport, time-series storage, and monitoring dashboards, with a reference-meter calibration workflow.',
+    resources: [
+      { title: 'Sonometri DB Architecture & Egress Study (william.md)', href: 'https://github.com/wlmoi/wlmoi/blob/main/william.md', format: 'Architecture Decision Record, GitHub' },
+    ],
     discipline: 'IoT & embedded',
+  },
+  {
+    id: 'sonometri-architecture',
+    title: 'Sonometri DB High-Egress PostgreSQL & TimescaleDB Architecture Study',
+    context: 'Infrastructure trade-off study resolving a 96% (4.8 GB in 4 days) monthly public network transfer bottleneck on Neon Free Tier.',
+    role: 'Evaluated 10 cloud and edge database platforms (OCI Always Free, Cloudflare R2 + D1, Aiven, Turso, TiDB, Upstash, Azure, MongoDB Atlas, Neon, Supabase) and authored the production migration blueprint.',
+    stack: ['PostgreSQL 16', 'TimescaleDB', 'PgBouncer', 'Docker', 'TLS', 'Oracle Cloud Always Free', 'Cloudflare R2'],
+    challenge: 'Replace a 5 GB/month egress cap without splitting data across multiple accounts, rewriting PostgreSQL queries, or sacrificing serverless connection stability.',
+    outcome: 'Designed a single-database OCI Always Free Ampere A1 architecture delivering 10 TB/month free outbound transfer (2,000x Neon Free), PgBouncer transaction pooling over TLS, TimescaleDB rollups, and zero-egress local backups.',
+    href: 'https://github.com/wlmoi/wlmoi/blob/main/william.md',
+    resources: [
+      { title: 'Full Architecture Research & Migration Blueprint (william.md)', href: 'https://github.com/wlmoi/wlmoi/blob/main/william.md', format: 'Markdown ADR, GitHub' },
+    ],
+    discipline: 'Data analytics',
+    metrics: [['Free Egress Capacity', '10 TB / month'], ['Scale vs Free Tier', '2,000x'], ['Database Engine', 'PG16 + TimescaleDB']],
   },
   {
     id: 'fft',
