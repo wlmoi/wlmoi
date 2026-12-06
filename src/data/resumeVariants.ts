@@ -1,14 +1,18 @@
 export type ResumeTrackId = 'generalist' | 'dv' | 'swe'
 export type ResumeFormatId = 'full' | 'two-page' | 'one-page' | 'cover-letter'
 
+export type ImpactBullet = {
+  lead: string
+  detail: string
+}
+
 export type ResumeExperienceItem = {
   id: string
   title: string
   organization: string
   dates: string
   meta: string
-  summary?: string
-  bullets: string[]
+  bullets: ImpactBullet[]
   category: 'professional' | 'research-teaching' | 'freelance'
   tracks: ResumeTrackId[]
   includeInOnePage?: ResumeTrackId[]
@@ -20,6 +24,7 @@ export type ResumeProjectItem = {
   title: string
   dates?: string
   href?: string
+  impactLead: string
   description: string
   technologies: string
   tracks: ResumeTrackId[]
@@ -56,6 +61,7 @@ export type ResumeTrackMeta = {
   hrStory: string
   hrProofPoints: Array<{ metric: string; label: string; context: string }>
   summary: string
+  keyImpactStrip: ImpactBullet[]
   coverLetter: {
     date: string
     subject: string
@@ -89,7 +95,7 @@ export const careerArc = [
   {
     year: '2023 - 2024',
     phase: 'Engineering Foundations and Rank 1',
-    detail: 'Entered Electrical and Electronics Engineering at ITB, led community web development for HME ITB and OSKM ITB, and earned first Ganesha Award.',
+    detail: 'Entered Electrical and Electronics Engineering at ITB, built campus election and orientation web apps, and earned first Ganesha Award.',
   },
   {
     year: '2025',
@@ -98,13 +104,13 @@ export const careerArc = [
   },
   {
     year: '2026',
-    phase: 'Industry Impact and National Recognition',
-    detail: 'Automated 40+ manufacturing sheets at Alcon, named ITB 2026 Most Outstanding Student, placed 2nd at PERURI Chip Hackathon (IGOR) and 3rd at KSTI 2026 (GARDA), and earned AMD ROCm Certified Associate.',
+    phase: 'Industry Delivery and National Awards',
+    detail: 'Automated 40+ sheets at Alcon, named ITB 2026 Most Outstanding Student, won 2nd at PERURI (IGOR) and 3rd at KSTI 2026 (GARDA), and earned AMD ROCm Certified Associate.',
   },
   {
     year: '2026 - 2027',
     phase: 'Dual Engineering Roles and Leadership',
-    detail: 'Serving concurrently as Junior Edge AI Engineer, RTL Design Engineer at ITB Microelectronics Center, and Electronics II Lab Coordinator for 111 students.',
+    detail: 'Serving concurrently as Junior Edge AI Engineer, RTL Design Engineer (77% DSP block reduction on ZCU104), and Electronics II Lab Coordinator for 111 students.',
   },
 ] as const
 
@@ -114,26 +120,40 @@ export const resumeTracks: Record<ResumeTrackId, ResumeTrackMeta> = {
     label: 'Full Generalist Engineer',
     shortLabel: 'Generalist',
     headline: 'Junior Edge AI Engineer, RTL Design Engineer, Digital Design and Verification',
-    hrTagline: 'Bridges hardware silicon, Edge AI pipelines, and production software end to end.',
+    hrTagline: 'Ships end-to-end engineering from silicon RTL and FPGA hardware to Edge AI and automation software.',
     hrStory:
-      'William combines top-ranked academic rigor at ITB with real-world shipping across silicon architecture, FPGA validation, Python Edge AI, and enterprise workflow automation. Ideal for multidisciplinary R&D, embedded AI, semiconductor systems, or rotational engineering teams.',
+      'William combines #1-ranked academic rigor at ITB with verified execution across RTL hardware, FPGA bring-up, Python Edge AI, and manufacturing automation. Ready for multidisciplinary R&D, semiconductor systems, embedded AI, or rotational engineering teams.',
     hrProofPoints: [
+      { metric: '77% Less DSP', label: 'ZCU104 Hardware Impact', context: 'Shared echo and reverb math, verified across 24,000 samples' },
       { metric: '#1 of 118', label: 'ITB Academic Rank', context: 'GPA 3.70 out of 4.00 and 2026 Most Outstanding Student' },
-      { metric: '3rd Place', label: 'KSTI 2026 National Hackathon', context: 'GARDA ultra-low-power AI chip for inspection drones' },
-      { metric: '2 Active Roles', label: 'Edge AI and RTL Design', context: 'Concurrent engineering delivery plus Alcon internship' },
-      { metric: '5 Credly Badges', label: 'Verified Credentials', context: 'AMD ROCm, GitHub Copilot Pro, MongoDB, IBM Security' },
+      { metric: '3rd Place', label: 'KSTI 2026 Hackathon', context: 'GARDA ultra-low-power AI chip for inspection drones' },
+      { metric: '40+ Sheets', label: 'Alcon Data Automation', context: 'Standardized dataset and real-time manufacturing alerts' },
     ],
     summary:
-      'Electrical and Electronics Engineering student at Institut Teknologi Bandung (ITB), ranked 1 of 118 students with a GPA of 3.70 out of 4.00 and named ITB 2026 Most Outstanding Student. Currently serving as Junior Edge AI Engineer and RTL Design Engineer at the ITB Microelectronics Center following a completed manufacturing automation internship at Alcon. Delivers synthesizable SystemVerilog hardware on FPGA and GF180MCU ASIC flows, Python audio and vision AI pipelines, and automated operational software. AMD ROCm Certified Associate and 3rd Place winner at KSTI 2026 for designing GARDA, an ultra-low-power AI semiconductor chip for inspection drones.',
+      'Electrical and Electronics Engineering student at Institut Teknologi Bandung (Rank 1 of 118, GPA 3.70 out of 4.00, ITB 2026 Most Outstanding Student) serving concurrently as Junior Edge AI Engineer and RTL Design Engineer after completing a manufacturing automation internship at Alcon. Proven end-to-end builder across synthesizable SystemVerilog, FPGA and GF180MCU ASIC verification, Python Edge AI sensing, and operational automation. AMD ROCm Certified Associate and 3rd Place winner at KSTI 2026 (GARDA).',
+    keyImpactStrip: [
+      {
+        lead: 'Hardware Efficiency Proof:',
+        detail: 'Reduced FPGA DSP block usage by 77% on ZCU104 with bit-identical outputs across 24,000 test samples, and cut GF180MCU GAN buffer area by 77% with 0 sign-off violations (APSIPA ASC 2026 accepted paper).',
+      },
+      {
+        lead: 'National Silicon and AI Recognition:',
+        detail: 'Won 3rd Place at KSTI 2026 Hackathon (GARDA ultra-low-power AI chip for inspection drones), 2nd Place at PERURI Chip Hackathon 2026 (IGOR), and Winner of IEEE SSCS Chipathon 2025.',
+      },
+      {
+        lead: 'Industry Delivery and Leadership:',
+        detail: 'Automated 40+ manufacturing Excel sheets at Alcon and direct Electronics II laboratory execution for 111 students and 12 assistants at ITB.',
+      },
+    ],
     coverLetter: {
-      date: 'December 4, 2026',
+      date: 'December 6, 2026',
       subject: 'Application for Engineering Role - Hardware, Edge AI, and Systems Engineering',
       salutation: 'Dear Hiring Team,',
       paragraphs: [
-        'I am writing to express my interest in joining your engineering team. I am a final-stage Electrical and Electronics Engineering student at Institut Teknologi Bandung (ITB), ranked first out of 118 students with a 3.70 out of 4.00 GPA and honored as ITB 2026 Most Outstanding Electrical and Electronics Engineering Student. My background spans the full engineering stack, connecting synthesizable RTL hardware and FPGA validation with embedded Edge AI and production software.',
-        'Across industry, research, and national competitions, I focus on measurable, verifiable execution. At the Microelectronics Center of ITB, I reduced FPGA DSP block usage by 77% by sharing arithmetic hardware for echo and reverberation, verified bit-identical outputs across 24,000 test samples, and completed end-to-end validation on a ZCU104 FPGA board within two months. Concurrently, as a Junior Edge AI Engineer, I develop Python and embedded sensing pipelines combining ESP32-S3, Raspberry Pi, and TensorFlow YAMNet models with latency and memory profiling. During my internship at Alcon, I consolidated more than 40 fragmented production Excel sheets into a standardized dataset and automated operational notifications using Power Apps and Power Automate.',
-        'In November 2026, my team Isee Design earned 3rd Place in the KSTI 2026 Hackathon Award hosted by Kemdiktisaintek at ITS Surabaya for GARDA, an ultra-low-power semiconductor chip designed to support inspection drone reliability through the application of artificial intelligence (AI) technology. Previously, I also achieved 2nd Place at PERURI Chip Hackathon 2026 with the IGOR FPGA neural accelerator, won IEEE SSCS Chipathon 2025, and had an RTL-to-GDSII INT8 GAN accelerator paper accepted at APSIPA ASC 2026. I have reinforced this foundation with verified Credly credentials including AMD ROCm Certified Associate, GitHub Copilot Pro Badge (Proficient), MongoDB Vector Search Fundamentals, MongoDB Overview, and IBM SkillsBuild Cybersecurity Fundamentals.',
-        'Beyond individual engineering output, I coordinate the Electronics II laboratory for 111 students and train 12 teaching assistants at ITB. I welcome the opportunity to bring disciplined execution, cross-domain problem solving, and clear technical communication to your team. Thank you for your time and consideration.',
+        'I am writing to express my interest in joining your engineering team upon graduating in August 2027 (available full-time starting September 2027). I am a final-stage Electrical and Electronics Engineering student at Institut Teknologi Bandung (ITB), ranked first of 118 students with a 3.70 out of 4.00 GPA and honored as ITB 2026 Most Outstanding Electrical and Electronics Engineering Student.',
+        'Across hardware, Edge AI, and industry internships, I focus on verifiable impact. At the Microelectronics Center of ITB, I reduced FPGA DSP block usage by 77% by sharing arithmetic hardware for echo and reverberation, verified bit-identical outputs across 24,000 test samples, and completed end-to-end ZCU104 FPGA bring-up within two months. Concurrently, as a Junior Edge AI Engineer, I architect modular Python sensing pipelines combining ESP32-S3, Raspberry Pi, and TensorFlow YAMNet models with latency and memory profiling. During my internship at Alcon, I consolidated more than 40 fragmented production Excel sheets into one standardized dataset with automated operational alerts using Power Apps and Power Automate.',
+        'In November 2026, my team Isee Design earned 3rd Place in the KSTI 2026 Hackathon Award hosted by Kemdiktisaintek at ITS Surabaya for GARDA, an ultra-low-power semiconductor chip designed to support inspection drone reliability through the application of artificial intelligence (AI) technology. I also won 2nd Place at PERURI Chip Hackathon 2026 with the IGOR FPGA neural accelerator (138.32 microseconds inference, 256 vectors with zero mismatches), won IEEE SSCS Chipathon 2025, and had my RTL-to-GDSII INT8 GAN accelerator paper accepted at APSIPA ASC 2026. I reinforced this engineering foundation with verified Credly credentials including AMD ROCm Certified Associate, GitHub Copilot Pro Badge (Proficient), MongoDB Vector Search Fundamentals, MongoDB Overview, and IBM SkillsBuild Cybersecurity Fundamentals.',
+        'Beyond individual technical output, I coordinate the Electronics II laboratory for 111 students and supervise 12 assistants at ITB. I welcome the opportunity to bring disciplined execution, measurable engineering impact, and cross-domain problem solving to your team. Thank you for your time and consideration.',
       ],
       closing: 'Sincerely,',
     },
@@ -151,24 +171,38 @@ export const resumeTracks: Record<ResumeTrackId, ResumeTrackMeta> = {
     headline: 'RTL Design and Verification Engineer, SystemVerilog, SVA, Functional Coverage, FPGA and ASIC',
     hrTagline: 'Specification-driven verification engineer with bit-exact RTL-to-GDSII and FPGA sign-off proof.',
     hrStory:
-      'William treats verification as a first-class engineering discipline: modular SystemVerilog testbenches, assertions, independent reference models, self-checking scoreboards, and Python regression automation backed by real GF180MCU, IHP 130 nm, and ZCU104 hardware sign-off.',
+      'William treats verification as a first-class engineering craft: modular SystemVerilog testbenches, SVA, functional coverage, independent reference models, self-checking scoreboards, and Python regressions backed by ZCU104, GF180MCU, and IHP 130 nm hardware proof.',
     hrProofPoints: [
-      { metric: '0 Mismatches', label: 'Bit-Exact Verification', context: '784-pixel post-route GAN and 256 IGOR reference vectors' },
-      { metric: '0 Violations', label: 'Physical Sign-Off', context: 'Clean DRC, LVS, XOR, antenna closure across 9 STA corners' },
-      { metric: 'SVA + Coverage', label: 'Tiny Tapeout Verification', context: 'APB-controlled SPI Master scoreboard and Python regressions' },
-      { metric: 'ZCU104 + IHP', label: 'Silicon and FPGA Proof', context: 'End-to-end validation plus KSTI 2026 GARDA chip design' },
+      { metric: '24,000 Samples', label: 'Bit-Identical FPGA Proof', context: '77% DSP block reduction verified bit-for-bit on ZCU104' },
+      { metric: '0 Violations', label: 'GF180MCU Physical Sign-Off', context: '784-pixel bit-exact post-route GAN across 9 STA corners' },
+      { metric: 'SVA + Coverage', label: 'Tiny Tapeout Verification', context: 'APB-SPI self-checking scoreboard and Python regressions' },
+      { metric: '0 Mismatches', label: 'IGOR Hardware Validation', context: '256 reference vectors and 98 of 98 physical UART transfers' },
     ],
     summary:
-      'Electrical and Electronics Engineering student at Institut Teknologi Bandung (ranked 1 of 118, GPA 3.70 out of 4.00) specializing in RTL Design and Functional Verification. Experienced in building specification-led SystemVerilog verification environments with assertions (SVA), functional coverage, independent reference models, self-checking scoreboards, and automated Python regressions. Proven track record across ZCU104 FPGA validation, bit-exact post-route GF180MCU verification (APSIPA ASC 2026 accepted paper), Tiny Tapeout SPI Master verification, and national semiconductor competitions including 3rd Place at KSTI 2026 (GARDA) and 2nd Place at PERURI Chip Hackathon 2026 (IGOR).',
+      'Electrical and Electronics Engineering student at Institut Teknologi Bandung (Rank 1 of 118, GPA 3.70 out of 4.00) specializing in SystemVerilog RTL Design and Functional Verification. Builds specification-led verification environments with SVA, functional coverage, reference models, self-checking scoreboards, and Python regressions. Proven across 77% FPGA DSP optimization verified over 24,000 samples on ZCU104, bit-exact GF180MCU post-route verification (APSIPA ASC 2026), Tiny Tapeout SPI verification, and 3rd Place at KSTI 2026 (GARDA).',
+    keyImpactStrip: [
+      {
+        lead: 'Bit-Exact Hardware Verification:',
+        detail: 'Verified 77% DSP-reduced ZCU104 audio RTL across 24,000 bit-identical samples and closed GF180MCU GAN RTL-to-post-route equivalence across 784 pixels with 0 DRC, LVS, XOR, and antenna violations.',
+      },
+      {
+        lead: 'Protocol Verification Methodology:',
+        detail: 'Built modular APB-controlled SPI Master SystemVerilog testbench (SVA, functional coverage, independent reference model, scoreboard, Python regressions) for Tiny Tapeout.',
+      },
+      {
+        lead: 'Silicon Competition Results:',
+        detail: 'Earned 3rd Place at KSTI 2026 (GARDA ultra-low-power AI chip), 2nd Place at PERURI Chip Hackathon 2026 (IGOR 256 vectors with 0 mismatches), and Winner of IEEE SSCS Chipathon 2025.',
+      },
+    ],
     coverLetter: {
-      date: 'December 4, 2026',
+      date: 'December 6, 2026',
       subject: 'Application for Design Verification Engineer Role - SystemVerilog, SVA, and RTL Sign-Off',
       salutation: 'Dear Hiring Team,',
       paragraphs: [
-        'I am writing to apply for the Design Verification Engineer position. As a top-ranked Electrical and Electronics Engineering student at Institut Teknologi Bandung (rank 1 of 118, GPA 3.70 out of 4.00) and current RTL Design Engineer at the ITB Microelectronics Center, I focus on catching subtle protocol, timing, and architectural bugs before tapeout or hardware deployment.',
-        'In a recent freelance verification engagement for Tiny Tapeout, I architected a specification-driven SystemVerilog verification environment for an APB-controlled SPI Master with constrained stimulus generators, protocol monitors, SystemVerilog Assertions (SVA), functional coverage, an independent reference model, and a self-checking scoreboard backed by automated Python regressions. At the ITB Microelectronics Center, I also reduced FPGA DSP block usage by 77% by sharing arithmetic hardware for echo and reverberation, verified bit-identical outputs across 24,000 test samples, and completed end-to-end ZCU104 FPGA validation within two months.',
-        'My verification discipline extends directly into full RTL-to-GDSII and FPGA hardware validation. For my accepted APSIPA ASC 2026 paper on a signed INT8 GAN accelerator on GF180MCU, I verified RTL and post-route gate behavior bit-for-bit across a complete 784-pixel image while closing 9 static timing corners with zero DRC, LVS, XOR, and antenna violations. For IGOR (2nd Place, PERURI Chip Hackathon 2026), our FPGA neural accelerator passed 256 reference vectors with zero mismatches and 98 of 98 physical Jetson-to-FPGA UART transfers. Most recently, I earned 3rd Place at the KSTI 2026 Hackathon Award for designing GARDA, an ultra-low-power semiconductor chip supporting inspection drone reliability through applied artificial intelligence (AI).',
-        'I also hold formal verification and compute credentials including SoC Verification using SystemVerilog and AMD ROCm Certified Associate, and I have mentored more than 90 students in VHDL, ModelSim testbenches, waveform analysis, and timing debugging. I would be excited to contribute thorough verification methodology and clean regression engineering to your silicon team.',
+        'I am writing to apply for the Design Verification Engineer role (graduating August 2027, available full-time September 2027). As a top-ranked Electrical and Electronics Engineering student at Institut Teknologi Bandung (rank 1 of 118, GPA 3.70 out of 4.00) and RTL Design Engineer at the ITB Microelectronics Center, I specialize in catching subtle protocol, timing, and architectural bugs before silicon tapeout or FPGA deployment.',
+        'At the ITB Microelectronics Center, I reduced FPGA DSP block usage by 77% by sharing arithmetic hardware for echo and reverberation, verified bit-identical outputs across 24,000 test samples, and completed end-to-end ZCU104 FPGA bring-up within two months. In a freelance verification engagement for Tiny Tapeout, I architected a specification-driven SystemVerilog testbench for an APB-controlled SPI Master featuring constrained stimulus, protocol monitors, SystemVerilog Assertions (SVA), functional coverage, an independent reference model, and a self-checking scoreboard driven by automated Python regressions.',
+        'My verification discipline carries through full physical sign-off. For my accepted APSIPA ASC 2026 paper on a signed INT8 GAN accelerator on GF180MCU, I cut result-buffer area by 77% and verified RTL and post-route gate behavior bit-for-bit across a 784-pixel image across 9 static timing corners with zero DRC, LVS, XOR, and antenna violations. For IGOR (2nd Place, PERURI Chip Hackathon 2026), our FPGA neural accelerator passed 256 reference vectors with zero mismatches and 98 of 98 physical Jetson-to-FPGA UART transfers. Most recently, I won 3rd Place at the KSTI 2026 Hackathon Award for designing GARDA, an ultra-low-power semiconductor chip designed to support inspection drone reliability through the application of artificial intelligence (AI) technology.',
+        'Backed by verified Credly credentials including AMD ROCm Certified Associate, GitHub Copilot Pro Badge (Proficient), MongoDB Vector Search Fundamentals, MongoDB Overview, IBM SkillsBuild Cybersecurity Fundamentals, and SoC Verification using SystemVerilog, plus mentoring 90+ students in VHDL and ModelSim debugging, I am ready to contribute rigorous verification execution to your silicon team.',
       ],
       closing: 'Sincerely,',
     },
@@ -186,24 +220,38 @@ export const resumeTracks: Record<ResumeTrackId, ResumeTrackMeta> = {
     headline: 'Software Engineer, Edge AI Systems, Python, Backend APIs, Data and Automation',
     hrTagline: 'Systems-minded software engineer shipping AI pipelines, automation workflows, and full-stack tools.',
     hrStory:
-      'William pairs strong computer science fundamentals with production delivery across Python, TensorFlow, FastAPI, MongoDB Vector Search, JavaScript, and enterprise automation. His hardware depth makes him unusually strong at latency optimization, debugging, and reliable system architecture.',
+      'William pairs strong software architecture fundamentals with measurable production impact across Python, TensorFlow, FastAPI, MongoDB Vector Search, JavaScript, and enterprise automation. Hardware depth makes him unusually effective at latency, memory, and reliability engineering.',
     hrProofPoints: [
-      { metric: '40+ Sheets', label: 'Alcon Data Automation', context: 'Consolidated manufacturing data with automated alerts' },
-      { metric: 'Edge AI Stack', label: 'Python and TensorFlow', context: 'End-to-end audio and vision inference with latency profiling' },
-      { metric: 'MongoDB + AI', label: 'Modern Software Badges', context: 'AMD ROCm, GitHub Copilot Pro, Vector Search, Cybersecurity' },
-      { metric: 'Full-Stack CLI', label: 'APIs, Web and Tooling', context: 'FastAPI, LangChain, ChromaDB, MEAN web app, Python test CLI' },
+      { metric: '40+ Sheets', label: 'Alcon Automation Impact', context: 'Unified operational data with real-time alert workflows' },
+      { metric: 'End-to-End AI', label: 'Python Sensing Pipelines', context: 'TensorFlow YAMNet, YOLO11n, FastAPI, LangChain, ChromaDB' },
+      { metric: '5 Credly Badges', label: 'Modern Software Stack', context: 'AMD ROCm, GitHub Copilot Pro, MongoDB Vector Search, IBM Security' },
+      { metric: '#1 of 118', label: 'ITB Rank and Leadership', context: 'GPA 3.70 out of 4.00 and taught C programming to 40+ students' },
     ],
     summary:
-      'Software and Edge AI engineer studying Electrical and Electronics Engineering at Institut Teknologi Bandung (ranked 1 of 118, GPA 3.70 out of 4.00, 2026 Most Outstanding Student). Experienced in building modular Python AI inference pipelines, FastAPI and LangChain agentic workflows, computer vision dashboards, web applications, and enterprise data automation at Alcon. Certified in AMD ROCm, GitHub Copilot Pro (Proficient), MongoDB Vector Search Fundamentals, MongoDB Overview, and IBM SkillsBuild Cybersecurity Fundamentals, with 3rd Place at KSTI 2026 for AI-enabled ultra-low-power drone inspection chip design.',
+      'Software and Edge AI engineer studying Electrical and Electronics Engineering at Institut Teknologi Bandung (Rank 1 of 118, GPA 3.70 out of 4.00, 2026 Most Outstanding Student). Builds modular Python AI inference pipelines, FastAPI and LangChain agentic services, computer vision dashboards, web applications, and enterprise data automation at Alcon. Certified in AMD ROCm, GitHub Copilot Pro (Proficient), MongoDB Vector Search Fundamentals, MongoDB Overview, and IBM SkillsBuild Cybersecurity Fundamentals, plus 3rd Place at KSTI 2026 (GARDA).',
+    keyImpactStrip: [
+      {
+        lead: 'Enterprise Automation Impact:',
+        detail: 'Consolidated 40+ fragmented production Excel sheets at Alcon into one standardized operational dataset with automated notification flows using Power Apps and Power Automate.',
+      },
+      {
+        lead: 'Production AI and Backend Systems:',
+        detail: 'Engineered modular Python Edge AI audio pipelines (TensorFlow, YAMNet), won IEEE Chipathon 2025 with a FastAPI, LangChain, and ChromaDB agentic backend, and shipped YOLO11n Streamlit tracking.',
+      },
+      {
+        lead: 'Verified Modern Software Credentials:',
+        detail: 'Earned AMD ROCm Certified Associate, GitHub Copilot Pro Badge (Proficient), MongoDB Vector Search Fundamentals, MongoDB Overview, and IBM SkillsBuild Cybersecurity Fundamentals via Credly.',
+      },
+    ],
     coverLetter: {
-      date: 'December 4, 2026',
+      date: 'December 6, 2026',
       subject: 'Application for Software Engineer Role - Python, AI Systems, Backend, and Automation',
       salutation: 'Dear Hiring Team,',
       paragraphs: [
-        'I am excited to apply for the Software Engineer role at your organization. I am an Electrical and Electronics Engineering student at Institut Teknologi Bandung (ranked first of 118 students, GPA 3.70 out of 4.00) who builds reliable, modular software spanning Edge AI inference, backend APIs, data pipelines, and developer tooling.',
-        'In my current role as Junior Edge AI Engineer at ITB, I architect testable Python sensing pipelines integrating hardware data acquisition, preprocessing, TensorFlow and YAMNet inference, and performance evaluation across latency, memory usage, and model caching. During my internship at Alcon, I delivered production-data automation that unified more than 40 Excel workbooks into a single standardized operational dataset with real-time automated notifications built on Power Apps and Power Automate.',
-        'Across engineering projects, I regularly connect AI models with practical software interfaces: I built an agentic RTL generation and retrieval pipeline with FastAPI, Pydantic, PyTorch, LangChain, and ChromaDB that won IEEE SSCS Chipathon 2025, developed a YOLO11n and ByteTrack vehicle monitoring dashboard in Python and Streamlit, created a private mobile-friendly election web application for HME ITB using the MEAN stack, and built a command-line Python regression framework for automated simulation reporting. In November 2026, my team also won 3rd Place at the KSTI 2026 Hackathon Award for GARDA, an ultra-low-power semiconductor chip designed to support inspection drone reliability through applied artificial intelligence (AI).',
-        'To stay sharp across modern cloud, AI, and security practices, I recently earned verified Credly credentials in AMD ROCm Certified Associate, GitHub Copilot Pro Badge (Proficient), MongoDB Vector Search Fundamentals, MongoDB Overview, and IBM SkillsBuild Cybersecurity Fundamentals. I would love to bring pragmatic software engineering, strong debugging discipline, and fast execution to your team.',
+        'I am excited to apply for the Software Engineer role (graduating August 2027, available full-time September 2027). I am an Electrical and Electronics Engineering student at Institut Teknologi Bandung (ranked first of 118 students, GPA 3.70 out of 4.00) who ships reliable, modular software across Edge AI inference, backend APIs, data pipelines, and developer automation.',
+        'At ITB as a Junior Edge AI Engineer, I architect testable Python sensing pipelines integrating hardware acquisition, preprocessing, TensorFlow and YAMNet classification, and real-time latency, memory, and model-caching benchmarks. During my manufacturing internship at Alcon, I eliminated fragmented manual tracking across 40+ Excel workbooks by delivering a standardized operational dataset and automated notification workflows built on Power Apps and Power Automate.',
+        'Across engineering projects, I connect AI models with practical software interfaces: I built an agentic retrieval and RTL generation backend using FastAPI, Pydantic, PyTorch, LangChain, and ChromaDB that won IEEE SSCS Chipathon 2025, shipped a YOLO11n and ByteTrack vehicle inspection dashboard in Python and Streamlit, developed a private mobile-friendly election platform for HME ITB with the MEAN stack, and built a Python CLI regression framework for automated test reporting. In November 2026, my team also earned 3rd Place at the KSTI 2026 Hackathon Award for GARDA, an ultra-low-power semiconductor chip designed to support inspection drone reliability through the application of artificial intelligence (AI) technology.',
+        'I continuously sharpen my software craft with verified Credly credentials in AMD ROCm Certified Associate, GitHub Copilot Pro Badge (Proficient), MongoDB Vector Search Fundamentals, MongoDB Overview, and IBM SkillsBuild Cybersecurity Fundamentals. I would love to bring pragmatic engineering, clean architecture, and measurable execution to your team.',
       ],
       closing: 'Sincerely,',
     },
@@ -223,13 +271,23 @@ export const resumeExperiences: ResumeExperienceItem[] = [
     organization: 'Institut Teknologi Bandung',
     dates: 'Sep 2026 - Present',
     meta: 'Part-time, Hybrid, Bandung, Indonesia',
-    summary:
-      'Build Python and embedded proof-of-concept systems for real-world audio and visual sensing, from acquisition and preprocessing to model deployment, evaluation, and result analysis.',
     bullets: [
-      'Develop microphone-based sensing pipelines with INMP441, I2S, ESP32-S3, USB CDC, and Raspberry Pi.',
-      'Integrate YAMNet and TensorFlow models for environmental sound classification and evaluate model behavior using recorded WAV datasets and synthetic signals.',
-      'Design modular, testable components for acquisition, preprocessing, inference, and analysis, validating behavior across the end-to-end sensing pipeline.',
-      'Evaluate deployment latency, memory use, model caching, and real-time performance on embedded platforms.',
+      {
+        lead: 'Built real-time embedded audio sensing pipelines',
+        detail: 'by integrating INMP441 I2S microphones, ESP32-S3, USB CDC streaming, and Raspberry Pi into repeatable Python proof-of-concept deployments.',
+      },
+      {
+        lead: 'Deployed environmental sound classification models',
+        detail: 'by integrating TensorFlow and YAMNet inference and benchmarking accuracy across recorded WAV datasets and synthetic test signals.',
+      },
+      {
+        lead: 'Improved pipeline reliability and maintainability',
+        detail: 'by refactoring acquisition, preprocessing, inference, and analysis into modular, independently testable Python components.',
+      },
+      {
+        lead: 'Optimized on-device edge runtime budgets',
+        detail: 'by profiling end-to-end inference latency, RAM consumption, and model caching behavior under real-time embedded constraints.',
+      },
     ],
     category: 'professional',
     tracks: ['generalist', 'swe', 'dv'],
@@ -242,13 +300,23 @@ export const resumeExperiences: ResumeExperienceItem[] = [
     organization: 'Microelectronics Center of Institut Teknologi Bandung',
     dates: 'Sep 2026 - Present',
     meta: 'Full-time, On-site, Bandung, West Java, Indonesia',
-    summary:
-      'Engineer and verify synthesizable SystemVerilog hardware for embedded signal-processing applications with end-to-end implementation on the ZCU104 FPGA board.',
     bullets: [
-      'Reduced FPGA DSP block usage by 77% by sharing arithmetic hardware for echo and reverberation, then verified bit-identical outputs across 24,000 test samples.',
-      'Develop RTL microarchitecture, datapaths, and controllers for synchronous digital signal-processing systems.',
-      'Build self-checking verification flows and analyze functional behavior and performance before FPGA validation.',
-      'Completed end-to-end RTL implementation on the ZCU104 FPGA board with an I2S2 audio converter within two months, from microarchitecture and verification through FPGA validation.',
+      {
+        lead: 'Reduced FPGA DSP block usage by 77%',
+        detail: 'by sharing arithmetic hardware for echo and reverberation, then verified bit-identical outputs across 24,000 test samples.',
+      },
+      {
+        lead: 'Delivered end-to-end ZCU104 FPGA audio hardware in 2 months',
+        detail: 'by driving synthesizable SystemVerilog microarchitecture, self-checking simulation, and on-board I2S2 converter validation.',
+      },
+      {
+        lead: 'Architected synchronous DSP datapaths and FSM controllers',
+        detail: 'in SystemVerilog to sustain deterministic streaming throughput under strict FPGA resource and timing targets.',
+      },
+      {
+        lead: 'Caught functional defects prior to hardware bring-up',
+        detail: 'by building automated self-checking verification flows that compare RTL output streams against golden software references.',
+      },
     ],
     category: 'professional',
     tracks: ['generalist', 'dv', 'swe'],
@@ -261,11 +329,15 @@ export const resumeExperiences: ResumeExperienceItem[] = [
     organization: 'Tiny Tapeout',
     dates: 'Oct 2026',
     meta: 'Freelance, Remote',
-    summary:
-      'Completed a specification-led APB-controlled SPI Master verification engagement using SystemVerilog, SVA, functional coverage, and Python regressions.',
     bullets: [
-      'Architected a modular SystemVerilog testbench with constrained stimulus generation, protocol monitors, an independent reference model, and a self-checking scoreboard.',
-      'Verified register access, CPOL and CPHA modes, bit ordering, resets, and back-to-back transfers with automated Python regressions and structured coverage gap reporting.',
+      {
+        lead: 'Eliminated protocol blind spots on an APB-controlled SPI Master',
+        detail: 'by architecting a modular SystemVerilog testbench with stimulus generation, protocol monitors, an independent reference model, and a self-checking scoreboard.',
+      },
+      {
+        lead: 'Automated regression tracking and sign-off reporting',
+        detail: 'by building Python regression runners covering register access, CPOL and CPHA modes, bit ordering, resets, and back-to-back transfers with traceable coverage gap documentation.',
+      },
     ],
     category: 'freelance',
     tracks: ['dv', 'generalist', 'swe'],
@@ -278,12 +350,15 @@ export const resumeExperiences: ResumeExperienceItem[] = [
     organization: 'Alcon',
     dates: 'Jul 2026 - Aug 2026',
     meta: 'Internship, On-site, Batam, Indonesia',
-    summary:
-      'Delivered production-data automation during a manufacturing internship, consolidating more than 40 Excel sheets into a standardized operational dataset.',
     bullets: [
-      'Consolidated more than 40 production Excel sheets into a standardized dataset using Power Apps, Power Automate, and Excel.',
-      'Developed dashboard data flows against user requirements to make production information easier to review and maintain.',
-      'Implemented automated notification flows for production operations and presented the completed workflow at the final internship presentation.',
+      {
+        lead: 'Consolidated 40+ fragmented production Excel sheets',
+        detail: 'into one standardized operational dataset using Power Apps, Power Automate, and Excel, removing manual cross-sheet reconciliation.',
+      },
+      {
+        lead: 'Accelerated operational visibility for manufacturing teams',
+        detail: 'by designing requirement-driven dashboard data flows and automated real-time alert notifications presented to site stakeholders.',
+      },
     ],
     category: 'professional',
     tracks: ['generalist', 'swe', 'dv'],
@@ -297,9 +372,14 @@ export const resumeExperiences: ResumeExperienceItem[] = [
     dates: 'Sep 2026 - Present',
     meta: 'Part-time, On-site, Bandung, Indonesia',
     bullets: [
-      'Coordinate Electronics II laboratory delivery for 111 students and train and supervise 12 assistants, maintaining approximately one assistant per nine students.',
-      'Translate learning outcomes into project requirements, circuit constraints, instrumentation, deliverables, troubleshooting procedures, and assessment criteria.',
-      'Oversee more than 10 analog electronics areas including feedback, active filters, oscillators, converters, current mirrors, differential amplifiers, and cascode circuits.',
+      {
+        lead: 'Directed end-to-end analog lab operations for 111 students and 12 assistants',
+        detail: 'by setting a structured 1-to-9 mentorship ratio and standardizing grading rubrics, instrumentation procedures, and fault-diagnosis training.',
+      },
+      {
+        lead: 'Oversaw 10+ analog circuit design domains',
+        detail: 'covering feedback, active filters, oscillators, buck and boost converters, current mirrors, differential amplifiers, and cascode stages from LTspice simulation to bench measurement.',
+      },
     ],
     category: 'research-teaching',
     tracks: ['generalist', 'dv', 'swe'],
@@ -312,8 +392,14 @@ export const resumeExperiences: ResumeExperienceItem[] = [
     dates: 'Feb 2025 - Feb 2026',
     meta: 'Part-time, On-site, Bandung, Indonesia',
     bullets: [
-      'Conducted MATLAB modeling and Verilog signal-processing research under Prof. Nana Sutisna.',
-      'Built a 16-bit peak detector with CSV-to-MEM conversion for FPGA simulation and designed an 8,192-point decimation-in-time FFT for high-resolution frequency analysis.',
+      {
+        lead: 'Implemented an 8,192-point decimation-in-time FFT in Verilog',
+        detail: 'translated from MATLAB research models under Prof. Nana Sutisna to enable high-resolution frequency-domain discharge detection on FPGA.',
+      },
+      {
+        lead: 'Validated a 16-bit Verilog peak-detection hardware path',
+        detail: 'by building a CSV-to-MEM test-vector pipeline for reproducible FPGA simulation and waveform verification.',
+      },
     ],
     category: 'research-teaching',
     tracks: ['dv', 'generalist', 'swe'],
@@ -327,8 +413,14 @@ export const resumeExperiences: ResumeExperienceItem[] = [
     dates: 'Sep 2025 - Jan 2026',
     meta: 'Part-time, On-site, Bandung, Indonesia',
     bullets: [
-      'Instructed more than 50 students in VHDL, RTL methodology, finite-state machines, processes, and entity-architecture design, teaching ModelSim testbenches, waveform inspection, and timing and logic debugging.',
-      'Supervised CORDIC and 64-point FFT projects including synthesis, pin assignment, timing and resource analysis, and Cyclone IV deployment in Intel Quartus Prime Standard 24.1.',
+      {
+        lead: 'Trained 50+ engineering students in VHDL RTL and ModelSim verification',
+        detail: 'by leading practical testbench authoring, waveform analysis, FSM design, and timing and logic debugging sessions.',
+      },
+      {
+        lead: 'Guided CORDIC and 64-point FFT deployments to Cyclone IV FPGAs',
+        detail: 'by supervising synthesis, pin assignment, timing closure, and resource utilization analysis in Intel Quartus Prime Standard 24.1.',
+      },
     ],
     category: 'research-teaching',
     tracks: ['dv', 'generalist', 'swe'],
@@ -341,8 +433,14 @@ export const resumeExperiences: ResumeExperienceItem[] = [
     dates: 'Feb 2026 - Jun 2026',
     meta: 'Full-time, On-site, Bandung, Indonesia',
     bullets: [
-      'Taught more than 40 students C programming and Arduino integration through lectures, case studies, practical exercises, and team projects.',
-      'Guided problem decomposition, technical tradeoffs, testing, and debugging while supporting assignments and examinations with constructive feedback.',
+      {
+        lead: 'Taught C programming and Arduino embedded integration to 40+ students',
+        detail: 'by leading lectures, engineering case studies, live debugging clinics, and team hardware-software projects.',
+      },
+      {
+        lead: 'Improved student software engineering rigor',
+        detail: 'by mentoring systematic problem decomposition, tradeoff evaluation, unit testing, and code reviews across exams and assignments.',
+      },
     ],
     category: 'research-teaching',
     tracks: ['swe', 'generalist', 'dv'],
@@ -356,8 +454,10 @@ export const resumeExperiences: ResumeExperienceItem[] = [
     dates: 'Sep 2025 - Present',
     meta: 'Part-time, On-site, Bandung, Indonesia',
     bullets: [
-      'Mentor more than 60 students in circuit theory, LTspice simulation, oscilloscope operation, filters, operational amplifiers, and debugging to validate theoretical, simulated, and measured results.',
-      'Selected as the youngest and only third-year assistant on a 17-member team and voted Favorite Assistant.',
+      {
+        lead: 'Voted Favorite Assistant while mentoring 60+ students',
+        detail: 'in LTspice simulation, oscilloscope diagnostics, filter analysis, and operational amplifier hardware debugging as the youngest third-year assistant on a 17-member team.',
+      },
     ],
     category: 'research-teaching',
     tracks: ['generalist', 'dv', 'swe'],
@@ -369,8 +469,10 @@ export const resumeExperiences: ResumeExperienceItem[] = [
     dates: 'Sep 2025 - Jan 2026',
     meta: 'Part-time, Remote, Bandung, Indonesia',
     bullets: [
-      'Led FPGA laboratory sessions for more than 40 students using Intel Quartus Prime and Terasic DE10-Lite, guiding frequency dividers, finite-state machines, UART interfaces, and live hardware and code debugging.',
-      'Selected as the youngest and only third-year assistant on a 15-member team.',
+      {
+        lead: 'Led hands-on Terasic DE10-Lite FPGA labs for 40+ students',
+        detail: 'guiding frequency dividers, FSMs, UART controllers, and live Quartus hardware debugging as the youngest assistant on a 15-member team.',
+      },
     ],
     category: 'research-teaching',
     tracks: ['dv', 'generalist', 'swe'],
@@ -382,7 +484,10 @@ export const resumeExperiences: ResumeExperienceItem[] = [
     dates: 'Jul 2025 - Dec 2025',
     meta: 'International Program, Remote',
     bullets: [
-      'Contributed digital signal-processing control and digital-track integration for a three-qubit Quantum Fourier Transform chip on GF180MCU through an international tapeout program.',
+      {
+        lead: 'Contributed to a completed GF180MCU international tapeout',
+        detail: 'by implementing DSP control and digital-track integration for a three-qubit Quantum Fourier Transform chip.',
+      },
     ],
     category: 'research-teaching',
     tracks: ['dv', 'generalist', 'swe'],
@@ -395,8 +500,9 @@ export const resumeProjects: ResumeProjectItem[] = [
     title: 'GARDA - Ultra-Low-Power AI Semiconductor Chip for Inspection Drones (3rd Place, KSTI 2026)',
     dates: 'Nov 2026',
     href: KSTI_NEWS_URL,
+    impactLead: 'Won 3rd Place at KSTI 2026 National Hackathon (Kemdiktisaintek, ITS Surabaya)',
     description:
-      'Designed an ultra-low-power semiconductor chip with Team Isee Design to support inspection drone reliability through the application of artificial intelligence (AI) technology. Earned 3rd Place in the Hackathon Award at KSTI 2026 hosted by Kemdiktisaintek at Institut Teknologi Sepuluh Nopember (ITS) Surabaya.',
+      'by designing GARDA with Team Isee Design, an ultra-low-power semiconductor chip engineered to support inspection drone reliability through the application of artificial intelligence (AI) technology.',
     technologies: 'Semiconductor Architecture, Ultra-Low-Power Design, Edge AI, Drone Inspection Systems, RTL Design.',
     tracks: ['generalist', 'dv', 'swe'],
     includeInOnePage: ['generalist', 'dv', 'swe'],
@@ -407,8 +513,9 @@ export const resumeProjects: ResumeProjectItem[] = [
     title: 'Signed INT8 GAN Accelerator - RTL to GDSII (Accepted Paper, APSIPA ASC 2026)',
     dates: '2026',
     href: candidateHeader.paperUrl,
+    impactLead: 'Cut result-buffer area by 77%, die area by 24%, and power by 18% with 0 sign-off violations',
     description:
-      'Implemented a structural 4-by-4 processing-element array with SRAM buffers and a serial host interface on GF180MCU. Verified RTL and post-route behavior bit-for-bit across a 784-pixel image, achieving 0.8 GOPS at 25 MHz with zero DRC, LVS, XOR, and antenna violations across 9 static timing corners. Accepted paper at APSIPA ASC 2026, Paper ID 1571326725.',
+      'by designing a structural 4-by-4 signed INT8 processing-element array on GF180MCU (SRAM macros reduced from 11 to 9), achieving 0.8 GOPS at 25 MHz and bit-exact post-route equivalence across 784 pixels and 9 STA corners (Paper ID 1571326725).',
     technologies: 'SystemVerilog, GF180MCU, SRAM Macros, Physical Implementation, Static Timing Analysis.',
     tracks: ['generalist', 'dv'],
     includeInOnePage: ['generalist', 'dv'],
@@ -419,19 +526,21 @@ export const resumeProjects: ResumeProjectItem[] = [
     title: 'IGOR - Indonesian Gated Onboard Robotics (2nd Place, PERURI Chip Hackathon 2026)',
     dates: 'Oct 2026',
     href: IGOR_URL,
+    impactLead: 'Achieved 138.32 microsecond FPGA neural inference at 50 MHz with 0 mismatches',
     description:
-      'Designed an eight-lane FPGA neural accelerator for mobile robotics achieving 138.32 microseconds inference at 50 MHz, 256 reference vectors with zero mismatches, and 98 of 98 successful Jetson-to-FPGA UART requests. Developed an IHP 130 nm ASIC input and output engine proof of concept alongside the FPGA neural core.',
+      'by building an 8-lane Verilog neural accelerator across 74 sensor inputs, passing 256 reference vectors and 98 of 98 physical Jetson-to-FPGA UART requests, plus an IHP 130 nm ASIC input and output engine proof of concept.',
     technologies: 'Verilog, Cyclone V, Fixed-Point Inference, Python, UART, IHP 130 nm.',
     tracks: ['generalist', 'dv', 'swe'],
-    includeInOnePage: ['dv'],
+    includeInOnePage: [],
     includeInTwoPage: ['generalist', 'dv'],
   },
   {
     id: 'qft',
     title: 'Three-Qubit Quantum Fourier Transform Agentic Tapeout (Winner, IEEE SSCS Chipathon 2025)',
     dates: 'Dec 2025',
+    impactLead: 'Won IEEE SSCS Chipathon 2025 with a completed GF180 prompt-to-GDSII tapeout',
     description:
-      'Contributed DSP control, retrieval integration, and digital-track automation with Team D22 Chipster in IEEE SSCS Chipathon 2025. Built an agentic prompt-to-GDSII pipeline connecting reference retrieval, RTL generation, validation, and physical-design feedback for a completed GF180 tapeout.',
+      'by integrating DSP control and an agentic software pipeline (FastAPI, Pydantic, PyTorch, LangChain, ChromaDB, OpenLane 2) linking reference retrieval, RTL generation, verification, and physical-design feedback.',
     technologies: 'FastAPI, Pydantic, PyTorch, LangChain, ChromaDB, OpenLane 2.',
     tracks: ['swe', 'generalist', 'dv'],
     includeInOnePage: ['swe'],
@@ -442,8 +551,9 @@ export const resumeProjects: ResumeProjectItem[] = [
     title: 'B200 Computer Vision Traffic Monitoring Platform',
     dates: '2026',
     href: '/projects/b200/replay.html',
+    impactLead: 'Delivered traceable frame-by-frame vehicle detection and tracking review',
     description:
-      'Built an end-to-end computer vision vehicle detection, tracking, and inspection platform using YOLO11n, ByteTrack, OpenCV, and Streamlit, linking bounding boxes, timestamps, and track IDs for interactive street video verification and photo inference.',
+      'by integrating YOLO11n, ByteTrack, OpenCV, and a Streamlit inspection dashboard linking bounding boxes, timestamps, and track IDs across street footage and uploaded photos.',
     technologies: 'Python, YOLO11n, ByteTrack, OpenCV, Streamlit.',
     tracks: ['swe', 'generalist'],
     includeInOnePage: ['swe'],
@@ -453,8 +563,9 @@ export const resumeProjects: ResumeProjectItem[] = [
     id: 'rtl-regression',
     title: 'Automated FPGA and RTL Regression CLI Framework',
     dates: '2026',
+    impactLead: 'Standardized multi-test RTL simulation regressions and failure triage',
     description:
-      'Engineered a Python command-line test automation tool for RTL simulations that handles test discovery, simulation execution, log parsing, pass and fail tracking, and consolidated verification reporting.',
+      'by developing a Python CLI harness automating test discovery, simulator invocation, log parsing, and consolidated pass and fail verification reports.',
     technologies: 'Python, CLI Automation, RTL Simulation, Verification Reporting.',
     tracks: ['swe', 'dv', 'generalist'],
     includeInTwoPage: ['swe', 'dv'],
@@ -463,18 +574,19 @@ export const resumeProjects: ResumeProjectItem[] = [
     id: 'ucie',
     title: 'UCIe 3.0 Protocol Specification Verifier (In Progress)',
     dates: '2026 - Present',
+    impactLead: 'Targeting automated link-training deskew and fault-recovery verification',
     description:
-      'Developing a specification verification plan and lightweight SystemVerilog environment targeting link-training deskew behavior, fault injection, and traceable recovery checking.',
+      'by building a specification verification plan and lightweight SystemVerilog environment with SVA protocol monitors, fault injection, and functional coverage.',
     technologies: 'SystemVerilog, SVA, Protocol Monitors, Functional Coverage, Python.',
     tracks: ['dv'],
-    includeInTwoPage: ['dv'],
   },
   {
     id: 'iot-noise',
     title: 'Outdoor IoT Acoustic Monitoring and Calibration Pipeline',
     dates: '2026',
+    impactLead: 'Delivered a reference-calibrated field acoustic telemetry stack',
     description:
-      'Integrated embedded sensing, MQTT transport, Telegraf ingestion, InfluxDB time-series storage, and Grafana visualization calibrated against a reference sound-level meter.',
+      'by connecting ESP32-S3 and Raspberry Pi 4 sensing nodes over MQTT, Telegraf, InfluxDB time-series storage, and Grafana dashboards validated against a reference sound-level meter.',
     technologies: 'ESP32-S3, Raspberry Pi 4, MQTT, Telegraf, InfluxDB, Grafana.',
     tracks: ['swe', 'generalist'],
   },
@@ -482,8 +594,9 @@ export const resumeProjects: ResumeProjectItem[] = [
     id: 'fpga-gan',
     title: 'FPGA-Based Programmable Wasserstein GAN',
     dates: '2026',
+    impactLead: 'Executed generative image and MIDI synthesis on reconfigurable hardware',
     description:
-      'Implemented a programmable MLP-based Wasserstein GAN on PYNQ-Z1 FPGA coordinated with Python to generate MNIST handwritten digits and MIDI music sequences.',
+      'by mapping a programmable MLP Wasserstein GAN onto a PYNQ-Z1 FPGA orchestrated with Python for MNIST digits and music generation.',
     technologies: 'PYNQ-Z1, SystemVerilog, Python, WGAN, MLP.',
     tracks: ['generalist', 'dv'],
   },
@@ -491,8 +604,9 @@ export const resumeProjects: ResumeProjectItem[] = [
     id: 'hme-election',
     title: 'HME ITB Mobile-Friendly Private Election Web Platform',
     dates: 'Nov 2024 - Feb 2025',
+    impactLead: 'Shipped a private mobile-responsive student election voting web app',
     description:
-      'Developed the front-end and mobile-responsive voting workflow for the HME ITB President 2025 to 2026 private election using the MEAN web stack.',
+      'by building the front-end and voting workflow for the HME ITB President 2025 to 2026 election using the MEAN web stack.',
     technologies: 'JavaScript, MongoDB, Express, Angular, Node.js, Responsive Web UI.',
     tracks: ['swe', 'generalist'],
     includeInTwoPage: ['swe'],
@@ -525,7 +639,7 @@ export const resumeSkills: ResumeSkillRow[] = [
     priorityByTrack: { generalist: 3, dv: 3, swe: 2 },
   },
   {
-    label: 'Embedded Hardware and Digital Signal Processing',
+    label: 'Embedded Hardware and DSP',
     items: 'Raspberry Pi, ESP32-S3, Arduino, INMP441, I2S, USB CDC, UART, MATLAB, Fixed-Point Arithmetic, FFT, CORDIC.',
     priorityByTrack: { generalist: 5, dv: 5, swe: 3 },
   },

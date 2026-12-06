@@ -116,7 +116,7 @@ export function ResumePage() {
     format === 'cover-letter'
       ? ([['cover-letter', 'Cover letter']] as const)
       : ([
-          ['summary', 'Summary'],
+          ['summary', 'Summary and impact'],
           ['education', 'Education'],
           ['professional', 'Experience'],
           ...(academicItems.length ? ([['research', 'Research and teaching']] as const) : []),
@@ -129,7 +129,7 @@ export function ResumePage() {
 
   return (
     <main id="main-content" className="resume-page resume-detailed xrs-page">
-      {/* Compact, to-the-point HR Control Bar so the Resume itself is immediately visible */}
+      {/* Compact, to-the-point HR Control Bar matching the main Neon Orange palette */}
       <header className="xrs-bar no-print" aria-label="Resume controls">
         <div className="xrs-bar-inner">
           <div className="xrs-bar-left">
@@ -215,7 +215,7 @@ export function ResumePage() {
           </a>
         </aside>
 
-        {/* Neutral, Clear, Objective ATS Resume Paper — visible right away */}
+        {/* Neutral, Scannable, Objective ATS Resume Paper (What I did, How, Impact in one glance) */}
         <article className="resume-paper xrs-paper" aria-label={`William Anthony ${currentTrack.label} ${currentFormat.label}`}>
           {format === 'cover-letter' ? (
             <div id="resume-cover-letter" className="resume-sheet xrs-cover-sheet">
@@ -243,6 +243,15 @@ export function ResumePage() {
 
               <ResumeSection id="summary" title="Professional Summary">
                 <p>{currentTrack.summary}</p>
+                {format !== 'one-page' ? (
+                  <ul className="xrs-impact-list">
+                    {currentTrack.keyImpactStrip.map((item) => (
+                      <li key={item.lead}>
+                        <strong>{item.lead}</strong> {item.detail}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </ResumeSection>
 
               <ResumeSection id="education" title="Education">
@@ -284,7 +293,7 @@ export function ResumePage() {
                       {project.dates ? <span>{project.dates}</span> : null}
                     </div>
                     <p>
-                      {project.description}
+                      <strong>{project.impactLead}</strong> {project.description}
                       {project.id === 'garda' ? (
                         <>
                           {' '}Interactive overview available at{' '}
@@ -404,11 +413,12 @@ function ExperienceEntry({ item, compact = false }: { item: ResumeExperienceItem
       <p className="resume-employer">
         <strong>{item.organization}</strong>, {item.meta}
       </p>
-      {!compact && item.summary ? <p>{item.summary}</p> : null}
       {bullets.length ? (
         <ul>
           {bullets.map((bullet) => (
-            <li key={bullet}>{bullet}</li>
+            <li key={bullet.lead}>
+              <strong>{bullet.lead}</strong> {bullet.detail}
+            </li>
           ))}
         </ul>
       ) : null}
