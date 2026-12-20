@@ -1,6 +1,9 @@
-import { useState } from 'react'
-import { ArrowUpRight, Code, FileText, Layers } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import type { KeyboardEvent } from 'react'
+import { ArrowUpRight, Code, FileText, Layers, RotateCw } from 'lucide-react'
 import { person } from '../../data/portfolio'
+import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { ParticlePortrait } from './ParticlePortrait'
 
 type EvidenceRow = {
   stage: 'Simulation' | 'Implementation' | 'Hardware Test' | 'Hardware Status'
@@ -10,8 +13,11 @@ type EvidenceRow = {
 
 type ProofProject = {
   id: string
+  indexLabel: string
   domain: string
   title: string
+  headlineMetric: string
+  image?: { src: string; alt: string; caption: string }
   problem: string
   built: string
   evidence: EvidenceRow[]
@@ -22,8 +28,15 @@ type ProofProject = {
 const proofProjects: ProofProject[] = [
   {
     id: 'echoverb',
+    indexLabel: '01',
     domain: 'RTL & Audio DSP · ZCU104 FPGA',
     title: 'EchoVerb — Shared-Arithmetic Audio DSP',
+    headlineMetric: '−77% DSP · 24,000 sim samples · ZCU104 bring-up',
+    image: {
+      src: '/proof-of-work/MicroelectronicsFPGAEngineer.jpeg',
+      alt: 'Xilinx ZCU104 Zynq UltraScale+ FPGA board used for EchoVerb hardware validation',
+      caption: 'Xilinx ZCU104 FPGA validation board',
+    },
     problem:
       'Running echo and reverberation as separate fixed-point pipelines duplicates multipliers and DSP slices on resource-limited FPGAs.',
     built:
@@ -50,8 +63,15 @@ const proofProjects: ProofProject[] = [
   },
   {
     id: 'int8-gan',
+    indexLabel: '02',
     domain: 'Digital ASIC · GF180MCU 180 nm',
     title: 'Signed INT8 GAN Accelerator (RTL-to-GDSII)',
+    headlineMetric: '−77% buffer · 0 DRC/LVS · 9 STA corners',
+    image: {
+      src: '/GDSLayouting.png',
+      alt: 'GF180MCU 180 nm physical GDSII layout of the Signed INT8 GAN Accelerator',
+      caption: 'GF180MCU 180 nm routed physical layout',
+    },
     problem:
       'Needed a compact signed INT8 compute fabric capable of generating a full 784-pixel image within open-source physical-design area and memory limits.',
     built:
@@ -77,9 +97,46 @@ const proofProjects: ProofProject[] = [
     link: { label: 'Read APSIPA / IEEE paper PDF', href: person.paperUrl, external: true },
   },
   {
+    id: 'igor',
+    indexLabel: '03',
+    domain: 'FPGA + ASIC Proof · PERURI 2nd Place',
+    title: 'IGOR — 8-Lane Robotics Neural Accelerator',
+    headlineMetric: '138.32 µs @ 50 MHz · 98/98 UART bench tests',
+    image: {
+      src: '/projects/igor/robot-side.jpeg',
+      alt: 'IGOR mobile robot prototype with onboard Cyclone V FPGA, Jetson, and four-wheel drive',
+      caption: 'IGOR physical prototype (team iSeeDesignITB)',
+    },
+    problem:
+      'Process 74 sensor and command inputs with deterministic latency on a mobile robot while keeping steering corrections bounded across Jetson, FPGA, and STM32.',
+    built:
+      'Developed and verified an eight-lane Verilog fixed-point neural accelerator on Cyclone V FPGA and contributed to an IHP 130 nm ASIC I/O-engine proof of concept.',
+    evidence: [
+      {
+        stage: 'Simulation',
+        tone: 'sim',
+        detail: 'Verified 256 reference vectors with 0 output mismatches against the golden model.',
+      },
+      {
+        stage: 'Implementation',
+        tone: 'impl',
+        detail: 'Deterministic 138.32 µs inference at 50 MHz on Cyclone V; IHP 130 nm ASIC covers I/O engine only (neural core stays on FPGA).',
+      },
+      {
+        stage: 'Hardware Test',
+        tone: 'hw',
+        detail: 'Recorded 98 of 98 successful physical Jetson–FPGA UART requests on the prototype robot.',
+      },
+    ],
+    stack: ['Verilog', 'Cyclone V FPGA', 'UART', 'IHP 130 nm', 'Fixed-Point'],
+    link: { label: 'Open IGOR RTL Explorer', href: 'https://igor-rtl-explorer.vercel.app/', external: true },
+  },
+  {
     id: 'apb-spi',
+    indexLabel: '04',
     domain: 'Design Verification · Tiny Tapeout',
     title: 'APB-Controlled SPI Master Verification',
+    headlineMetric: 'SVA · Coverage · Reference Scoreboard · Python',
     problem:
       'An APB-controlled SPI master needed traceable requirement-to-test coverage across register access, CPOL/CPHA modes, bit ordering, resets, and back-to-back transfers.',
     built:
@@ -172,102 +229,266 @@ const workflowSteps = [
   },
 ]
 
+function VerificationDiagram() {
+  return (
+    <div className="xa-svg-diagram" role="img" aria-label="APB-Controlled SPI Master self-checking verification bench flow">
+      <svg viewBox="0 0 420 180" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="12" y="16" width="116" height="44" rx="8" fill="#131c2b" stroke="#66d9d2" strokeOpacity="0.65" />
+        <text x="70" y="34" textAnchor="middle" fill="#7ce8e1" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">CONSTRAINED</text>
+        <text x="70" y="49" textAnchor="middle" fill="#f8fafc" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="600">APB Stimulus</text>
+
+        <rect x="152" y="16" width="116" height="44" rx="8" fill="#192333" stroke="#ff6b35" strokeOpacity="0.75" />
+        <text x="210" y="34" textAnchor="middle" fill="#ffb48a" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">DUT (RTL)</text>
+        <text x="210" y="49" textAnchor="middle" fill="#f8fafc" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="600">SPI Master</text>
+
+        <rect x="292" y="16" width="116" height="44" rx="8" fill="#131c2b" stroke="#66d9d2" strokeOpacity="0.65" />
+        <text x="350" y="34" textAnchor="middle" fill="#7ce8e1" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">MONITORS + SVA</text>
+        <text x="350" y="49" textAnchor="middle" fill="#f8fafc" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="600">CPOL / CPHA</text>
+
+        <rect x="82" y="102" width="124" height="48" rx="8" fill="#101827" stroke="#94a3b8" strokeOpacity="0.45" />
+        <text x="144" y="121" textAnchor="middle" fill="#94a3b8" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">INDEPENDENT</text>
+        <text x="144" y="137" textAnchor="middle" fill="#f8fafc" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="600">Reference Model</text>
+
+        <rect x="234" y="102" width="144" height="48" rx="8" fill="#101827" stroke="#6ee7b7" strokeOpacity="0.6" />
+        <text x="306" y="121" textAnchor="middle" fill="#6ee7b7" fontSize="9.5" fontFamily="IBM Plex Mono, monospace">SELF-CHECKING</text>
+        <text x="306" y="137" textAnchor="middle" fill="#f8fafc" fontSize="11" fontFamily="Inter, sans-serif" fontWeight="600">Scoreboard &amp; Report</text>
+
+        <path d="M128 38H152M268 38H292M70 60V126H82M350 60V82H306V102M206 126H234" stroke="#66d9d2" strokeOpacity="0.65" strokeWidth="1.6" />
+      </svg>
+    </div>
+  )
+}
+
 export function AboutOverview() {
+  const reducedMotion = useReducedMotion()
+  const [activeProject, setActiveProject] = useState<string>(proofProjects[0].id)
   const [exploded, setExploded] = useState(false)
+  const [spiralActive, setSpiralActive] = useState(false)
+  const accordionRef = useRef<HTMLDivElement>(null)
+  const spiralPlayedRef = useRef(false)
+  const spiralTimerRef = useRef<number | null>(null)
+
+  const triggerSpiralEntrance = () => {
+    if (reducedMotion) return
+    if (spiralTimerRef.current !== null) window.clearTimeout(spiralTimerRef.current)
+    setSpiralActive(false)
+    requestAnimationFrame(() => {
+      setSpiralActive(true)
+      spiralTimerRef.current = window.setTimeout(() => {
+        setSpiralActive(false)
+      }, 950)
+    })
+  }
+
+  useEffect(() => {
+    if (reducedMotion || spiralPlayedRef.current) return
+    const node = accordionRef.current
+    if (!node || typeof IntersectionObserver === 'undefined') return
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          spiralPlayedRef.current = true
+          setSpiralActive(true)
+          spiralTimerRef.current = window.setTimeout(() => setSpiralActive(false), 950)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.16 },
+    )
+
+    observer.observe(node)
+    return () => {
+      observer.disconnect()
+      if (spiralTimerRef.current !== null) window.clearTimeout(spiralTimerRef.current)
+    }
+  }, [reducedMotion])
+
+  const onAccordionKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let target: number | null = null
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') target = (index + 1) % proofProjects.length
+    else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') target = (index - 1 + proofProjects.length) % proofProjects.length
+    else if (event.key === 'Home') target = 0
+    else if (event.key === 'End') target = proofProjects.length - 1
+    if (target === null) return
+    event.preventDefault()
+    setActiveProject(proofProjects[target].id)
+    const buttons = accordionRef.current?.querySelectorAll<HTMLButtonElement>('[data-accordion-trigger]')
+    requestAnimationFrame(() => buttons?.[target]?.focus())
+  }
 
   return (
     <div className="xa-overview">
-      <div className="xa-intro">
-        <div className="xa-intro-copy">
-          <p className="xh-eyebrow">About · RTL, FPGA, ASIC &amp; Design Verification</p>
-          <h2 id="background-title">The depth behind the builds.</h2>
-          <p className="xa-lead">
-            I am an Electrical and Electronics Engineering undergraduate at Institut Teknologi Bandung
-            (expected graduation August 2027, available full-time September 2027). I write synthesizable
-            RTL, build self-checking SystemVerilog verification environments, and take digital hardware
-            through FPGA bring-up and open-source ASIC flows.
-          </p>
-          <ul className="xa-meta-list" aria-label="Key academic and engineering facts">
-            <li>B.Eng. Electrical Engineering, ITB · GPA 3.70/4.00 (Rank 1 of 118)</li>
-            <li>Focus: RTL Design, FPGA/ASIC Implementation, Design Verification</li>
-            <li>Available full-time: September 2027</li>
-          </ul>
+      <div className="xa-intro-grid">
+        <div className="xa-intro-main">
+          <div className="xa-intro-copy">
+            <p className="xh-eyebrow">About · RTL, FPGA, ASIC &amp; Design Verification</p>
+            <h2 id="background-title">The depth behind the builds.</h2>
+            <p className="xa-lead">
+              I am an Electrical and Electronics Engineering undergraduate at Institut Teknologi Bandung
+              (expected graduation August 2027, available full-time September 2027). I write synthesizable
+              RTL, build self-checking SystemVerilog verification environments, and take digital hardware
+              through FPGA bring-up and open-source ASIC flows.
+            </p>
+            <ul className="xa-meta-list" aria-label="Key academic and engineering facts">
+              <li>B.Eng. Electrical Engineering, ITB · GPA 3.70/4.00 (Rank 1 of 118)</li>
+              <li>Focus: RTL Design, FPGA/ASIC Implementation, Design Verification</li>
+              <li>Available full-time: September 2027</li>
+            </ul>
+          </div>
+
+          <div className="xa-actions" aria-label="Verified profile and document links">
+            <a href={person.resumeUrl} className="xh-btn xh-btn-primary">
+              <FileText size={16} aria-hidden="true" />
+              <span>View résumé</span>
+            </a>
+            <a href={person.github} target="_blank" rel="noreferrer" className="xh-btn xh-btn-ghost">
+              <Code size={16} aria-hidden="true" />
+              <span>GitHub</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+            <a href={person.linkedin} target="_blank" rel="noreferrer" className="xh-btn xh-btn-ghost">
+              <span>LinkedIn</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+            <a href={person.paperUrl} target="_blank" rel="noreferrer" className="xh-btn xh-btn-ghost">
+              <span>APSIPA Paper PDF</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          </div>
         </div>
 
-        <div className="xa-actions" aria-label="Verified profile and document links">
-          <a href={person.resumeUrl} className="xh-btn xh-btn-primary">
-            <FileText size={16} aria-hidden="true" />
-            <span>View résumé</span>
-          </a>
-          <a href={person.github} target="_blank" rel="noreferrer" className="xh-btn xh-btn-ghost">
-            <Code size={16} aria-hidden="true" />
-            <span>GitHub</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-          <a href={person.linkedin} target="_blank" rel="noreferrer" className="xh-btn xh-btn-ghost">
-            <span>LinkedIn</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-          <a href={person.paperUrl} target="_blank" rel="noreferrer" className="xh-btn xh-btn-ghost">
-            <span>APSIPA Paper PDF</span>
-            <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
-        </div>
+        <ParticlePortrait
+          src="/photos/Foto%20DiBraga.jpeg"
+          alt="Portrait of William Anthony in Bandung"
+          caption="William Anthony · ITB EE '27"
+        />
       </div>
 
       <div className="xa-block" aria-labelledby="xa-proof-heading">
         <div className="xa-block-head">
           <div>
-            <p className="xa-kicker">Selected proof of work</p>
+            <p className="xa-kicker">Selected Proof of Work · Interactive Image Accordion</p>
             <h3 id="xa-proof-heading">Evidence separated by simulation, implementation, and hardware test.</h3>
           </div>
-          <p className="xa-block-note">
-            Every metric below comes from recorded simulation runs, physical sign-off reports, or FPGA bench validation.
-          </p>
+          <div className="xa-block-controls">
+            <p className="xa-block-note">
+              Click or use arrow keys to expand any project panel.
+            </p>
+            {!reducedMotion ? (
+              <button
+                type="button"
+                className="xa-spiral-btn"
+                data-spiral-replay
+                onClick={triggerSpiralEntrance}
+              >
+                <RotateCw size={14} aria-hidden="true" />
+                <span>Replay spiral entrance</span>
+              </button>
+            ) : null}
+          </div>
         </div>
 
-        <div className="xa-proof-grid">
-          {proofProjects.map((project) => (
-            <article key={project.id} className="xa-proof-card">
-              <p className="xa-card-domain">{project.domain}</p>
-              <h4>{project.title}</h4>
-              <p className="xa-card-problem">
-                <strong>Problem:</strong> {project.problem}
-              </p>
-              <p className="xa-card-built">
-                <strong>What I built:</strong> {project.built}
-              </p>
-
-              <dl className="xa-evidence-list">
-                {project.evidence.map((row) => (
-                  <div key={row.stage} className="xa-evidence-row">
-                    <dt>
-                      <span className={`xa-stage-pill is-${row.tone}`}>{row.stage}</span>
-                    </dt>
-                    <dd>{row.detail}</dd>
+        <div
+          ref={accordionRef}
+          className={`xa-accordion ${spiralActive ? 'is-spiral-entering' : ''}`}
+          role="region"
+          aria-label="Selected hardware and verification projects"
+        >
+          {proofProjects.map((project, index) => {
+            const isActive = activeProject === project.id
+            return (
+              <article
+                key={project.id}
+                className={`xa-acc-panel ${isActive ? 'is-active' : ''}`}
+                style={{ '--acc-index': index } as React.CSSProperties}
+                data-accordion-panel={project.id}
+              >
+                <button
+                  type="button"
+                  className="xa-acc-trigger"
+                  data-accordion-trigger
+                  aria-expanded={isActive}
+                  aria-controls={`xa-acc-body-${project.id}`}
+                  onClick={() => setActiveProject(project.id)}
+                  onKeyDown={(event) => onAccordionKey(event, index)}
+                >
+                  <div className="xa-acc-visual" aria-hidden="true">
+                    {project.image ? (
+                      <img src={project.image.src} alt="" loading="lazy" decoding="async" />
+                    ) : (
+                      <VerificationDiagram />
+                    )}
+                    <div className="xa-acc-scrim" />
                   </div>
-                ))}
-              </dl>
 
-              <div className="xa-card-footer">
-                <ul className="xa-card-stack" aria-label={`${project.title} tools`}>
-                  {project.stack.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-                {project.link ? (
-                  <a
-                    href={project.link.href}
-                    className="xa-card-link"
-                    {...(project.link.external ? { target: '_blank', rel: 'noreferrer' } : {})}
-                  >
-                    <span>{project.link.label}</span>
-                    <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>
-                ) : null}
-              </div>
-            </article>
-          ))}
+                  <div className="xa-acc-head-copy">
+                    <span className="xa-acc-index">{project.indexLabel}</span>
+                    <span className="xa-acc-domain">{project.domain}</span>
+                    <h4>{project.title}</h4>
+                    <span className="xa-acc-metric">{project.headlineMetric}</span>
+                  </div>
+                </button>
+
+                <div
+                  id={`xa-acc-body-${project.id}`}
+                  className="xa-acc-body"
+                  hidden={!isActive}
+                >
+                  <div className="xa-acc-body-inner">
+                    {project.image ? (
+                      <figure className="xa-acc-figure">
+                        <img src={project.image.src} alt={project.image.alt} loading="eager" decoding="async" />
+                        <figcaption>{project.image.caption}</figcaption>
+                      </figure>
+                    ) : (
+                      <div className="xa-acc-figure xa-acc-figure--svg">
+                        <VerificationDiagram />
+                      </div>
+                    )}
+
+                    <div className="xa-acc-details">
+                      <p className="xa-card-problem">
+                        <strong>Problem:</strong> {project.problem}
+                      </p>
+                      <p className="xa-card-built">
+                        <strong>What I built:</strong> {project.built}
+                      </p>
+
+                      <dl className="xa-evidence-list">
+                        {project.evidence.map((row) => (
+                          <div key={row.stage} className="xa-evidence-row">
+                            <dt>
+                              <span className={`xa-stage-pill is-${row.tone}`}>{row.stage}</span>
+                            </dt>
+                            <dd>{row.detail}</dd>
+                          </div>
+                        ))}
+                      </dl>
+
+                      <div className="xa-card-footer">
+                        <ul className="xa-card-stack" aria-label={`${project.title} tools`}>
+                          {project.stack.map((item) => (
+                            <li key={item}>{item}</li>
+                          ))}
+                        </ul>
+                        {project.link ? (
+                          <a
+                            href={project.link.href}
+                            className="xa-card-link"
+                            {...(project.link.external ? { target: '_blank', rel: 'noreferrer' } : {})}
+                          >
+                            <span>{project.link.label}</span>
+                            <ArrowUpRight size={14} aria-hidden="true" />
+                          </a>
+                        ) : null}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            )
+          })}
         </div>
       </div>
 
