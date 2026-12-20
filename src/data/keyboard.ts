@@ -1,5 +1,5 @@
 export type KeyboardDeckId = 'ai' | 'hardware' | 'software'
-export type HeroSceneMode = 'keyboard' | 'silicon'
+export type KeyboardRgbMode = 'cyber' | 'rainbow' | 'orange' | 'pulse'
 
 export type KeyboardSkill = {
   id: string
