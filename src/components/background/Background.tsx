@@ -5,18 +5,21 @@ import { capabilities, skillGroups } from '../../data/portfolio'
 import { ExperienceCarousel } from '../experience/ExperienceCarousel'
 import { OrganizationExperience } from '../experience/OrganizationExperience'
 import { CircuitExplorer } from '../three/CircuitExplorer'
+import { CredlyBadges } from '../profile/CredlyBadges'
 import { EvidenceLibrary } from '../profile/EvidenceLibrary'
 import { ProfileSection } from '../profile/ProfileSection'
+import { AboutOverview } from './AboutOverview'
 
 const HeroStage = lazy(() => import('../three/HeroStage').then((module) => ({ default: module.HeroStage })))
 
 const tabs = [
-  { id: 'expertise', label: 'Expertise', blurb: 'Digital hardware and verification, extended by embedded AI.' },
-  { id: 'experience', label: 'Experience', blurb: 'Research, industry, and teaching roles.' },
+  { id: 'certifications', label: 'Certifications', blurb: 'Verified Credly digital badges, earning criteria, and credential archive.' },
+  { id: 'expertise', label: 'Expertise', blurb: 'Digital hardware and verification toolchains, plus the interactive skills keyboard.' },
+  { id: 'experience', label: 'Experience', blurb: 'Research, internship, and laboratory teaching roles.' },
   { id: 'schematics', label: 'Circuits', blurb: 'An atlas of circuits I have simulated and studied.' },
   { id: 'organizations', label: 'Community', blurb: 'Teaching, leadership, and student organizations.' },
-  { id: 'profile', label: 'Education', blurb: 'Studies, credentials, and languages.' },
-  { id: 'evidence', label: 'Evidence', blurb: 'Reports, recommendations, and original records.' },
+  { id: 'profile', label: 'Education', blurb: 'ITB coursework, roles of interest, languages, and field photos.' },
+  { id: 'evidence', label: 'Evidence', blurb: 'Reports, recommendations, and original engineering records.' },
 ] as const
 type TabId = (typeof tabs)[number]['id']
 
@@ -65,15 +68,25 @@ function Clip({ children }: { children: ReactNode }) {
 }
 
 export function Background() {
-  const [active, setActive] = useState<TabId>('expertise')
+  const [active, setActive] = useState<TabId>('certifications')
 
   useEffect(() => {
     const fromHash = () => {
       const hash = decodeURIComponent(window.location.hash.slice(1))
-      const match = tabs.find((tab) => hash === tab.id || hash.startsWith(`${tab.id}-`) || (tab.id === 'expertise' && hash.startsWith('capability-')))
+      const match = tabs.find(
+        (tab) =>
+          hash === tab.id ||
+          hash.startsWith(`${tab.id}-`) ||
+          (tab.id === 'expertise' && hash.startsWith('capability-')),
+      )
       if (match) {
         setActive(match.id)
-        requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ block: 'start' }) ?? document.getElementById('background')?.scrollIntoView({ block: 'start' })))
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => {
+            const target = document.getElementById(hash) ?? document.getElementById('xb-depth-tabs') ?? document.getElementById('background')
+            target?.scrollIntoView({ block: 'start' })
+          }),
+        )
       }
     }
     fromHash()
@@ -82,37 +95,60 @@ export function Background() {
   }, [])
 
   const onKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const move = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
-    if (!move) return
+    let target: number | null = null
+    if (event.key === 'ArrowRight') target = (index + 1) % tabs.length
+    else if (event.key === 'ArrowLeft') target = (index - 1 + tabs.length) % tabs.length
+    else if (event.key === 'Home') target = 0
+    else if (event.key === 'End') target = tabs.length - 1
+    if (target === null) return
     event.preventDefault()
-    const target = (index + move + tabs.length) % tabs.length
     setActive(tabs[target].id)
     const list = event.currentTarget.parentElement
     requestAnimationFrame(() => list?.querySelectorAll<HTMLElement>('[role="tab"]')[target]?.focus())
   }
-  const current = tabs.find((tab) => tab.id === active)!
+
+  const current = tabs.find((tab) => tab.id === active) ?? tabs[0]
 
   return (
     <section id="background" className="xb-section" aria-labelledby="background-title">
       <div className="xb-shell">
-        <header className="xb-head">
-          <div>
-            <h2 id="background-title">The depth behind the builds.</h2>
+        <AboutOverview />
+
+        <div id="xb-depth-tabs" className="xb-archive-block">
+          <header className="xb-head">
+            <div>
+              <p className="xa-kicker">Supporting archive &amp; verified credentials</p>
+              <h3>Credentials, capabilities, and supporting records.</h3>
+              <p className="xb-blurb">{current.blurb}</p>
+            </div>
+            <div className="xb-tabs" role="tablist" aria-label="Background and credential topics">
+              {tabs.map((tab, index) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  id={`xb-tab-${tab.id}`}
+                  aria-selected={active === tab.id}
+                  aria-controls="xb-panel"
+                  tabIndex={active === tab.id ? 0 : -1}
+                  onClick={() => setActive(tab.id)}
+                  onKeyDown={(event) => onKey(event, index)}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </header>
+
+          <div id="xb-panel" role="tabpanel" aria-labelledby={`xb-tab-${active}`} className="xb-panel" key={active}>
+            {active === 'certifications' ? <CredlyBadges embedded /> : null}
+            {active === 'expertise' ? <Expertise /> : null}
+            {active === 'experience' ? <ExperienceCarousel /> : null}
+            {active === 'schematics' ? <Clip key={active}><CircuitExplorer /></Clip> : null}
+            {active === 'organizations' ? <Clip key={active}><OrganizationExperience /></Clip> : null}
+            {active === 'profile' ? <Clip key={active}><ProfileSection /></Clip> : null}
+            {active === 'evidence' ? <Clip key={active}><EvidenceLibrary /></Clip> : null}
           </div>
-          <div className="xb-tabs" role="tablist" aria-label="Background topics">
-            {tabs.map((tab, index) => (
-              <button key={tab.id} type="button" role="tab" id={`xb-tab-${tab.id}`} aria-selected={active === tab.id} aria-controls="xb-panel" tabIndex={active === tab.id ? 0 : -1}
-                onClick={() => setActive(tab.id)} onKeyDown={(event) => onKey(event, index)}>{tab.label}</button>
-            ))}
-          </div>
-        </header>
-        <div id="xb-panel" role="tabpanel" aria-labelledby={`xb-tab-${active}`} className="xb-panel" key={active}>
-          {active === 'expertise' ? <Expertise /> : null}
-          {active === 'experience' ? <ExperienceCarousel /> : null}
-          {active === 'schematics' ? <Clip key={active}><CircuitExplorer /></Clip> : null}
-          {active === 'organizations' ? <Clip key={active}><OrganizationExperience /></Clip> : null}
-          {active === 'profile' ? <Clip key={active}><ProfileSection /></Clip> : null}
-          {active === 'evidence' ? <Clip key={active}><EvidenceLibrary /></Clip> : null}
         </div>
       </div>
     </section>
