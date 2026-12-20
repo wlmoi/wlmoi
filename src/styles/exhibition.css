@@ -684,6 +684,9 @@ body.intro-active .xh-hero { transform: scale(0.985); }
 .xp4-key3d.is-orange { border-top: 2px solid rgba(255, 107, 53, 0.75); }
 .xp4-key3d.is-cyan { border-top: 2px solid rgba(102, 217, 210, 0.75); }
 .xp4-key3d:hover { animation-play-state: paused; transform: translate3d(0, 3px, 14px) rotateX(8deg) rotateY(-6deg); border-color: #ff6b35; box-shadow: 0 2px 0 #070b13, 0 14px 28px -10px rgba(255, 107, 53, 0.45); }
+.xp4-key3d-top { display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; margin-bottom: 0.25rem; }
+.xp4-key3d-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: rgba(248, 250, 252, 0.95); padding: 4px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 4px 10px -4px rgba(0, 0, 0, 0.55); flex-shrink: 0; }
+.xp4-key3d-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .xp4-key3d-code { font-family: var(--font-mono); font-size: 0.66rem; font-weight: 600; letter-spacing: 0.12em; color: #7ce8e1; }
 .xp4-key3d.is-orange .xp4-key3d-code { color: #ff9868; }
 .xp4-key3d strong { font-size: 0.9rem; font-weight: 600; color: #f8fafc; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -788,7 +791,42 @@ body.intro-active .xh-hero { transform: scale(0.985); }
   .xp4-beats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .xp4-rail-progress { display: none; }
 }
+.xb-expertise--single { grid-template-columns: 1fr; }
+
+/* Multi-deck 3D Interactive Tech-Stack Keyboard inside How a build comes alive */
+.xp4-keyboard-stage { margin-top: 0.35rem; }
+.xp4-keyboard-stage .hero-stage { position: relative !important; display: flex !important; flex-direction: column !important; height: auto !important; min-height: 0 !important; aspect-ratio: auto !important; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.12); background: radial-gradient(ellipse at 50% 30%, rgba(102, 217, 210, 0.11), rgba(9, 14, 23, 0.96) 68%); overflow: hidden; padding: 0 !important; }
+.xp4-keyboard-stage .stage-mode-switch--decks { position: relative !important; inset: auto !important; top: auto !important; left: auto !important; right: auto !important; transform: none !important; display: flex !important; flex-wrap: wrap; gap: 0.45rem; padding: 1rem 1.15rem 0.5rem !important; z-index: 5; background: transparent !important; border: 0 !important; }
+.xp4-keyboard-stage .stage-mode-switch--decks button { min-height: 36px; padding: 0 0.9rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(9, 14, 23, 0.78); color: #cbd5e1; font-size: 0.82rem; font-weight: 500; cursor: pointer; transition: background 0.2s, border-color 0.2s, color 0.2s; }
+.xp4-keyboard-stage .stage-mode-switch--decks button:hover { border-color: #66d9d2; color: #fff; }
+.xp4-keyboard-stage .stage-mode-switch--decks button[aria-pressed='true'] { background: #ff6b35; border-color: #ff9868; color: #090e17; font-weight: 600; }
+.xp4-keyboard-stage .hero-stage-canvas { position: relative !important; inset: auto !important; width: 100% !important; height: clamp(320px, 44vh, 420px) !important; min-height: 290px !important; flex: none !important; }
+.xp4-keyboard-stage .keyboard-inspector--alive { position: relative !important; inset: auto !important; left: auto !important; right: auto !important; bottom: auto !important; transform: none !important; width: 100% !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important; border: 0 !important; border-top: 1px solid rgba(255, 255, 255, 0.1) !important; display: grid !important; grid-template-columns: 1fr !important; gap: 0.85rem; padding: 1rem 1.15rem !important; background: rgba(9, 14, 23, 0.82) !important; backdrop-filter: none !important; }
+.xp4-keyboard-stage .stage-bottomline { position: relative !important; inset: auto !important; left: auto !important; right: auto !important; bottom: auto !important; display: flex !important; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.75rem 1.15rem 0.9rem !important; border-top: 1px solid rgba(255, 255, 255, 0.08); background: rgba(7, 11, 18, 0.75); }
+
+.keyboard-key--logo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px; background: #f8fafc !important; }
+.keyboard-key--logo img { width: 26px; height: 26px; object-fit: contain; display: block; pointer-events: none; }
+.keyboard-key--logo span { font-family: var(--font-body); font-size: 0.58rem; font-weight: 700; color: #0f172a; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+.keyboard-active-badge { display: flex; align-items: center; gap: 0.85rem; }
+.keyboard-active-icon { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 11px; background: #f8fafc; padding: 7px; flex-shrink: 0; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.65); }
+.keyboard-active-icon img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.keyboard-active-badge strong { display: block; font-size: 1rem; font-weight: 700; color: #f8fafc; line-height: 1.2; }
+.keyboard-active-badge p { margin: 0.15rem 0 0; font-size: 0.9rem; line-height: 1.45; color: #c5cedb; }
+
+.keyboard-quick-strip { display: flex; flex-wrap: wrap; gap: 0.42rem; }
+.keyboard-logo-pill { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 34px; padding: 0.2rem 0.65rem 0.2rem 0.35rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.13); background: rgba(17, 25, 39, 0.9); color: #e2e8f0; font-size: 0.8rem; font-weight: 500; cursor: pointer; transition: border-color 0.18s, background 0.18s, transform 0.18s; }
+.keyboard-logo-pill img { width: 22px; height: 22px; padding: 3px; border-radius: 6px; background: #f8fafc; object-fit: contain; display: block; flex-shrink: 0; }
+.keyboard-logo-pill:hover { border-color: #66d9d2; transform: translateY(-1px); color: #fff; }
+.keyboard-logo-pill.is-selected { border-color: #ff6b35; background: rgba(255, 107, 53, 0.2); color: #fff; }
+
+.keyboard-extra-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; padding-top: 0.6rem; border-top: 1px dashed rgba(255, 255, 255, 0.11); }
+.keyboard-extra-chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.55rem 0.2rem 0.28rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.09); background: rgba(255, 255, 255, 0.03); font-size: 0.76rem; color: #b8c4d4; }
+.keyboard-extra-chip img { width: 20px; height: 20px; padding: 2.5px; border-radius: 5px; background: #f8fafc; object-fit: contain; display: block; }
+
 @media (max-width: 760px) {
+  .xp4-keyboard-stage .hero-stage-canvas { height: 270px !important; min-height: 250px !important; }
+  .xp4-keyboard-stage .stage-mode-switch--decks button { flex: 1 1 calc(50% - 0.3rem); text-align: center; padding: 0 0.65rem; font-size: 0.78rem; }
   .xp4-float-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
   .xp4-key3d { padding: 0.62rem 0.72rem 0.72rem; }
   .xp4-beats { grid-template-columns: 1fr; }

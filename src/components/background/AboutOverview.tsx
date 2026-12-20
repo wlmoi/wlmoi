@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import { ArrowUpRight, Play, RotateCw, Square, Zap } from 'lucide-react'
 import { person } from '../../data/portfolio'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { ParticlePortrait } from './ParticlePortrait'
+
+const HeroStage = lazy(() => import('../three/HeroStage').then((module) => ({ default: module.HeroStage })))
 
 type StoryChapter = {
   id: string
@@ -19,14 +21,14 @@ type StoryChapter = {
 }
 
 const floatingKeys = [
-  { label: 'SystemVerilog', code: 'RTL', accent: 'orange' },
-  { label: 'ZCU104', code: 'FPGA', accent: 'cyan' },
-  { label: 'GF180MCU', code: 'ASIC', accent: 'orange' },
-  { label: 'SVA', code: 'DV', accent: 'cyan' },
-  { label: 'OpenROAD', code: 'GDS', accent: 'orange' },
-  { label: 'Python', code: 'SIM', accent: 'cyan' },
-  { label: 'Cyclone V', code: 'AI', accent: 'orange' },
-  { label: 'AMD ROCm', code: 'GPU', accent: 'cyan' },
+  { label: 'Claude', code: 'AI', icon: '/icons/lobe-claude-color.svg', accent: 'orange' },
+  { label: 'Claude Code', code: 'AGENT', icon: '/icons/lobe-claudecode-color.svg', accent: 'cyan' },
+  { label: 'ChatGPT', code: 'LLM', icon: '/icons/lobe-openai.svg', accent: 'orange' },
+  { label: 'Codex', code: 'CODE', icon: '/icons/lobe-codex-color.svg', accent: 'cyan' },
+  { label: 'Antigravity', code: 'IDE', icon: '/icons/lobe-antigravity-color.svg', accent: 'orange' },
+  { label: 'DeepSeek', code: 'MATH', icon: '/icons/lobe-deepseek-color.svg', accent: 'cyan' },
+  { label: 'AMD ROCm', code: 'GPU', icon: '/icons/si-amd.svg', accent: 'orange' },
+  { label: 'GitHub', code: 'GIT', icon: '/icons/lobe-github.svg', accent: 'cyan' },
 ] as const
 
 const storyChapters: StoryChapter[] = [
@@ -281,15 +283,20 @@ export function AboutOverview() {
             I design digital hardware and prove it works, from SystemVerilog simulation to live FPGA boards and routed silicon.
           </p>
 
-          {/* 3D Floating Hardware Tech-Stack Keycap Deck (replaces redundant links) */}
-          <div className="xp4-float-deck" aria-label="Core hardware and verification stack">
+          {/* 3D Floating Logo Keycap Deck (LobeHub + Hardware/Dev Icons) */}
+          <div className="xp4-float-deck" aria-label="Core AI and engineering logo stack">
             {floatingKeys.map((item, idx) => (
               <div
                 key={item.label}
                 className={`xp4-key3d is-${item.accent}`}
                 style={{ '--k-idx': idx } as React.CSSProperties}
               >
-                <span className="xp4-key3d-code">{item.code}</span>
+                <div className="xp4-key3d-top">
+                  <span className="xp4-key3d-icon">
+                    <img src={item.icon} alt="" width="20" height="20" loading="eager" decoding="async" />
+                  </span>
+                  <span className="xp4-key3d-code">{item.code}</span>
+                </div>
                 <strong>{item.label}</strong>
               </div>
             ))}
@@ -471,6 +478,12 @@ export function AboutOverview() {
             <p>{currentBeat.line}</p>
           </div>
         ) : null}
+
+        <div className="xp4-keyboard-stage" aria-label="Interactive 3D multi-deck tech stack keyboard">
+          <Suspense fallback={<div className="xe-loading" aria-hidden="true" />}>
+            <HeroStage initialDeck="ai" />
+          </Suspense>
+        </div>
       </div>
     </div>
   )
