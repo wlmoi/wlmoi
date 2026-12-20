@@ -588,7 +588,7 @@ export const recognitions: Recognition[] = [
 export const skillGroups = {
   hardware: ['Verilog', 'VHDL', 'SystemVerilog', 'RTL design', 'Testbenches', 'Quartus', 'ModelSim', 'Cadence Virtuoso', 'LibreLane', 'OpenROAD', 'GF180MCU', 'STA', 'DRC', 'LVS', 'Antenna closure', 'SRAM macros'],
   embedded: ['ESP32', 'Raspberry Pi', 'Arduino', 'Python', 'C', 'C++', 'MQTT', 'TensorFlow', 'YAMNet'],
-  software: ['JavaScript', 'SQL', 'FastAPI', 'Pandas', 'PyTorch', 'LangChain', 'ChromaDB', 'MATLAB', 'InfluxDB', 'Grafana', 'Power Apps', 'Power Automate'],
+  software: ['Rust', 'Assembly', 'C', 'C++', 'Python', 'TypeScript', 'JavaScript', 'SQL', 'FastAPI', 'Pandas', 'PyTorch', 'LangChain', 'ChromaDB', 'MATLAB', 'InfluxDB', 'Grafana', 'Power Apps', 'Power Automate'],
   dsp: ['FFT', 'CORDIC', 'Waveform analysis', 'Fixed-point datapaths'],
 } as const
 export const organizationGroups = [

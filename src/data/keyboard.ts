@@ -78,32 +78,40 @@ export const keyboardDecks: Record<KeyboardDeckId, KeyboardDeck> = {
     glowColor: '#66d9d2',
     skills: [
       { id: 'python', legend: 'Python', name: 'Python', icon: '/icons/si-python.svg', color: '#3776ab', shortcut: 'q', capability: 'software', detail: 'Golden reference models, RTL regression runners, and data pipelines.' },
-      { id: 'pytorch', legend: 'PyTorch', name: 'PyTorch', icon: '/icons/si-pytorch.svg', color: '#ee4c2c', shortcut: 'w', capability: 'edge-ai', detail: 'Quantized INT8 neural models connecting training to hardware.' },
-      { id: 'tensorflow', legend: 'TF', name: 'TensorFlow', icon: '/icons/si-tensorflow.svg', color: '#ff6f00', shortcut: 'e', capability: 'edge-ai', detail: 'YAMNet audio classification and embedded model evaluation.' },
-      { id: 'fastapi', legend: 'FastAPI', name: 'FastAPI', icon: '/icons/si-fastapi.svg', color: '#009688', shortcut: 'r', capability: 'software', detail: 'Typed API services driving agentic EDA and telemetry backends.' },
-      { id: 'github', legend: 'GitHub', name: 'GitHub', icon: '/icons/lobe-github.svg', color: '#0f172a', shortcut: 't', capability: 'software', detail: 'Open source hardware repos, CI workflows, and collaborative delivery.' },
-      { id: 'git', legend: 'Git', name: 'Git', icon: '/icons/si-git.svg', color: '#f05032', shortcut: 'a', capability: 'software', detail: 'Clean branching, release packaging, and versioned hardware flows.' },
-      { id: 'typescript', legend: 'TS', name: 'TypeScript', icon: '/icons/si-typescript.svg', color: '#3178c6', shortcut: 's', capability: 'software', detail: 'Interactive chip explorers, portfolios, and type safe web apps.' },
-      { id: 'javascript', legend: 'JS', name: 'JavaScript', icon: '/icons/si-javascript.svg', color: '#ca8a04', shortcut: 'd', capability: 'software', detail: 'Responsive UI engineering and private student election platforms.' },
-      { id: 'react', legend: 'React', name: 'React', icon: '/icons/si-react.svg', color: '#0284c7', shortcut: 'f', capability: 'software', detail: '3D Three.js interactive showcases and visual verification dashboards.' },
-      { id: 'mongodb', legend: 'MongoDB', name: 'MongoDB', icon: '/icons/si-mongodb.svg', color: '#47a248', shortcut: 'g', capability: 'software', detail: 'Credly certified document modeling and Atlas Vector Search retrieval.' },
-      { id: 'influxdb', legend: 'Influx', name: 'InfluxDB', icon: '/icons/si-influxdb.svg', color: '#22adf6', shortcut: 'z', capability: 'software', detail: 'High frequency time series storage for acoustic sensor networks.' },
-      { id: 'grafana', legend: 'Grafana', name: 'Grafana', icon: '/icons/si-grafana.svg', color: '#f46800', shortcut: 'x', capability: 'software', detail: 'Live field telemetry visualization and sensor anomaly monitoring.' },
-      { id: 'postgres', legend: 'SQL', name: 'PostgreSQL', icon: '/icons/si-postgresql.svg', color: '#4169e1', shortcut: 'c', capability: 'software', detail: 'Structured relational queries and production analytics datasets.' },
-      { id: 'docker', legend: 'Docker', name: 'Docker', icon: '/icons/si-docker.svg', color: '#2496ed', shortcut: 'v', capability: 'software', detail: 'Reproducible open source ASIC EDA and simulation containers.' },
-      { id: 'vercel', legend: 'Vercel', name: 'Vercel', icon: '/icons/lobe-vercel.svg', color: '#0f172a', shortcut: 'b', capability: 'software', detail: 'Fast preview and production deployments for hardware web explorers.' },
+      { id: 'rust', legend: 'Rust', name: 'Rust', icon: '/icons/si-rust.svg', color: '#ce422b', shortcut: 'w', capability: 'software', detail: 'Memory safe systems programming and high performance engineering tools.' },
+      { id: 'cpp-sw', legend: 'C++', name: 'C++', icon: '/icons/si-cplusplus.svg', color: '#00599c', shortcut: 'e', capability: 'software', detail: 'Systems programming, performance critical tooling, and hardware interfaces.' },
+      { id: 'c-sw', legend: 'C', name: 'C', icon: '/icons/si-c.svg', color: '#4f69aa', shortcut: 'r', capability: 'software', detail: 'Low level software, memory layout control, and bare metal drivers.' },
+      { id: 'assembly', legend: 'ASM', name: 'Assembly', icon: '/icons/hw-asm.svg', color: '#ff6b35', shortcut: 't', capability: 'asic', detail: 'Instruction level architecture, registers, and low level hardware bring up.' },
+      { id: 'pytorch', legend: 'PyTorch', name: 'PyTorch', icon: '/icons/si-pytorch.svg', color: '#ee4c2c', shortcut: 'a', capability: 'edge-ai', detail: 'Quantized INT8 neural models connecting training to hardware.' },
+      { id: 'tensorflow', legend: 'TF', name: 'TensorFlow', icon: '/icons/si-tensorflow.svg', color: '#ff6f00', shortcut: 's', capability: 'edge-ai', detail: 'YAMNet audio classification and embedded model evaluation.' },
+      { id: 'fastapi', legend: 'FastAPI', name: 'FastAPI', icon: '/icons/si-fastapi.svg', color: '#009688', shortcut: 'd', capability: 'software', detail: 'Typed API services driving agentic EDA and telemetry backends.' },
+      { id: 'github', legend: 'GitHub', name: 'GitHub', icon: '/icons/lobe-github.svg', color: '#0f172a', shortcut: 'f', capability: 'software', detail: 'Open source hardware repos, CI workflows, and collaborative delivery.' },
+      { id: 'git', legend: 'Git', name: 'Git', icon: '/icons/si-git.svg', color: '#f05032', shortcut: 'g', capability: 'software', detail: 'Clean branching, release packaging, and versioned hardware flows.' },
+      { id: 'typescript', legend: 'TS', name: 'TypeScript', icon: '/icons/si-typescript.svg', color: '#3178c6', shortcut: 'z', capability: 'software', detail: 'Interactive chip explorers, portfolios, and type safe web apps.' },
+      { id: 'react', legend: 'React', name: 'React', icon: '/icons/si-react.svg', color: '#0284c7', shortcut: 'x', capability: 'software', detail: '3D Three.js interactive showcases and visual verification dashboards.' },
+      { id: 'mongodb', legend: 'MongoDB', name: 'MongoDB', icon: '/icons/si-mongodb.svg', color: '#47a248', shortcut: 'c', capability: 'software', detail: 'Credly certified document modeling and Atlas Vector Search retrieval.' },
+      { id: 'postgres', legend: 'SQL', name: 'PostgreSQL', icon: '/icons/si-postgresql.svg', color: '#4169e1', shortcut: 'v', capability: 'software', detail: 'Structured relational queries and production analytics datasets.' },
+      { id: 'docker', legend: 'Docker', name: 'Docker', icon: '/icons/si-docker.svg', color: '#2496ed', shortcut: 'b', capability: 'software', detail: 'Reproducible open source ASIC EDA and simulation containers.' },
     ],
   },
 }
 
-export const extraAiEcosystem = [
-  { name: 'Ollama', icon: '/icons/lobe-ollama.svg' },
-  { name: 'Perplexity', icon: '/icons/lobe-perplexity-color.svg' },
-  { name: 'Grok', icon: '/icons/lobe-grok.svg' },
-  { name: 'Mistral', icon: '/icons/lobe-mistral-color.svg' },
-  { name: 'MCP', icon: '/icons/lobe-mcp.svg' },
-  { name: 'Gemini CLI', icon: '/icons/lobe-geminicli-color.svg' },
-  { name: 'NotebookLM', icon: '/icons/lobe-notebooklm.svg' },
-] as const
+export const extraDeckEcosystem: Partial<Record<KeyboardDeckId, ReadonlyArray<{ name: string; icon: string }>>> = {
+  ai: [
+    { name: 'Ollama', icon: '/icons/lobe-ollama.svg' },
+    { name: 'Perplexity', icon: '/icons/lobe-perplexity-color.svg' },
+    { name: 'Grok', icon: '/icons/lobe-grok.svg' },
+    { name: 'Mistral', icon: '/icons/lobe-mistral-color.svg' },
+    { name: 'MCP', icon: '/icons/lobe-mcp.svg' },
+    { name: 'Gemini CLI', icon: '/icons/lobe-geminicli-color.svg' },
+    { name: 'NotebookLM', icon: '/icons/lobe-notebooklm.svg' },
+  ],
+  software: [
+    { name: 'JavaScript', icon: '/icons/si-javascript.svg' },
+    { name: 'InfluxDB', icon: '/icons/si-influxdb.svg' },
+    { name: 'Grafana', icon: '/icons/si-grafana.svg' },
+    { name: 'Vercel', icon: '/icons/lobe-vercel.svg' },
+  ],
+}
 
 export const keyboardSkills = keyboardDecks.hardware.skills

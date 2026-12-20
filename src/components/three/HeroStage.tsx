@@ -1,10 +1,10 @@
 import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
-import { Sparkles, Volume2, VolumeX } from 'lucide-react'
+import { Check, ChevronDown, Sparkles, Volume2, VolumeX } from 'lucide-react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { useIntersection } from '../../hooks/useIntersection'
 import { useKeyboardSound } from '../../hooks/useKeyboardSound'
-import { extraAiEcosystem, keyboardDecks } from '../../data/keyboard'
+import { extraDeckEcosystem, keyboardDecks } from '../../data/keyboard'
 import type { KeyboardDeck, KeyboardDeckId, KeyboardRgbMode } from '../../data/keyboard'
 
 function paintFallbackOrbit(element: HTMLDivElement | null, pose: { pitch: number; yaw: number; zoom: number }) {
@@ -91,9 +91,28 @@ export function HeroStage({ initialDeck = 'ai' }: { initialDeck?: KeyboardDeckId
   const [selectedId, setSelectedId] = useState(keyboardDecks[initialDeck].skills[0].id)
   const [pressCount, setPressCount] = useState(0)
   const [rippleStamp, setRippleStamp] = useState(1)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const menuRef = useRef<HTMLDivElement>(null)
   const sound = useKeyboardSound()
 
   const activeDeck = keyboardDecks[deckId]
+  const extras = extraDeckEcosystem[deckId] ?? []
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onOutside = (event: MouseEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) setMenuOpen(false)
+    }
+    const onEsc = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false)
+    }
+    document.addEventListener('mousedown', onOutside)
+    document.addEventListener('keydown', onEsc)
+    return () => {
+      document.removeEventListener('mousedown', onOutside)
+      document.removeEventListener('keydown', onEsc)
+    }
+  }, [menuOpen])
 
   useEffect(() => {
     const node = viewport.current
@@ -120,6 +139,7 @@ export function HeroStage({ initialDeck = 'ai' }: { initialDeck?: KeyboardDeckId
   const switchDeck = (nextDeck: KeyboardDeckId) => {
     setDeckId(nextDeck)
     setSelectedId(keyboardDecks[nextDeck].skills[0].id)
+    setMenuOpen(false)
     setRippleStamp((stamp) => stamp + 1)
     sound.play(2)
   }
@@ -261,42 +281,76 @@ export function HeroStage({ initialDeck = 'ai' }: { initialDeck?: KeyboardDeckId
       </div>
 
       <div className="keyboard-inspector keyboard-inspector--alive">
-        <div className="keyboard-active-badge">
-          <span className="keyboard-active-icon">
-            <img src={selected.icon} alt="" width="26" height="26" />
-          </span>
-          <div>
-            <strong>{selected.name}</strong>
-            <p aria-live="polite" aria-atomic="true">{selected.detail}</p>
+        <div className="keyboard-inspector-bar">
+          <div className="keyboard-active-badge">
+            <span className="keyboard-active-icon">
+              <img src={selected.icon} alt="" width="26" height="26" />
+            </span>
+            <div>
+              <strong>{selected.name}</strong>
+              <p aria-live="polite" aria-atomic="true">{selected.detail}</p>
+            </div>
           </div>
-        </div>
 
-        <div className="keyboard-quick-strip" role="group" aria-label={`Quick keys for ${activeDeck.label}`}>
-          {activeDeck.skills.map((skill) => (
+          <div ref={menuRef} className={`keyboard-dd ${menuOpen ? 'is-open' : ''}`}>
             <button
-              key={skill.id}
               type="button"
-              className={`keyboard-logo-pill ${selected.id === skill.id ? 'is-selected' : ''}`}
-              onClick={() => selectSkill(skill.id)}
-              title={skill.name}
-              aria-pressed={selected.id === skill.id}
+              className="keyboard-dd-trigger"
+              data-keyboard-dropdown
+              aria-expanded={menuOpen}
+              aria-haspopup="listbox"
+              aria-controls="keyboard-key-menu"
+              onClick={() => setMenuOpen((prev) => !prev)}
             >
-              <img src={skill.icon} alt="" width="18" height="18" />
-              <span>{skill.name}</span>
-            </button>
-          ))}
-        </div>
-
-        {deckId === 'ai' ? (
-          <div className="keyboard-extra-strip" aria-label="Additional AI tools">
-            {extraAiEcosystem.map((item) => (
-              <span key={item.name} className="keyboard-extra-chip">
-                <img src={item.icon} alt="" width="15" height="15" />
-                <span>{item.name}</span>
+              <span className="keyboard-dd-label">
+                <small>{activeDeck.label}</small>
+                <strong>Browse all {activeDeck.skills.length + extras.length} tools</strong>
               </span>
-            ))}
+              <ChevronDown size={16} aria-hidden="true" className="keyboard-dd-chev" />
+            </button>
+
+            {menuOpen ? (
+              <div id="keyboard-key-menu" className="keyboard-dd-menu" role="listbox" aria-label={`${activeDeck.label} keys`}>
+                <div className="keyboard-dd-grid">
+                  {activeDeck.skills.map((skill) => {
+                    const isSel = selected.id === skill.id
+                    return (
+                      <button
+                        key={skill.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isSel}
+                        className={`keyboard-dd-item ${isSel ? 'is-selected' : ''}`}
+                        onClick={() => {
+                          selectSkill(skill.id)
+                          setMenuOpen(false)
+                        }}
+                      >
+                        <img src={skill.icon} alt="" width="20" height="20" />
+                        <span>{skill.name}</span>
+                        {isSel ? <Check size={14} aria-hidden="true" className="keyboard-dd-check" /> : <kbd>{skill.shortcut.toUpperCase()}</kbd>}
+                      </button>
+                    )
+                  })}
+                </div>
+
+                {extras.length > 0 ? (
+                  <div className="keyboard-dd-extras">
+                    <p className="keyboard-dd-extra-title">Also used</p>
+                    <div className="keyboard-extra-strip">
+                      {extras.map((item) => (
+                        <span key={item.name} className="keyboard-extra-chip">
+                          <img src={item.icon} alt="" width="16" height="16" />
+                          <span>{item.name}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </div>
-        ) : null}
+        </div>
       </div>
 
       <div className="stage-bottomline">
