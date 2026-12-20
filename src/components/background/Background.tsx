@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 import { capabilities, skillGroups } from '../../data/portfolio'
 import { ExperienceCarousel } from '../experience/ExperienceCarousel'
 import { OrganizationExperience } from '../experience/OrganizationExperience'
@@ -68,7 +68,8 @@ function Clip({ children }: { children: ReactNode }) {
 }
 
 export function Background() {
-  const [active, setActive] = useState<TabId>('certifications')
+  // Compact by default unless visitor clicks a topic tab or arrives via hash
+  const [active, setActive] = useState<TabId | null>(null)
 
   useEffect(() => {
     const fromHash = () => {
@@ -107,7 +108,7 @@ export function Background() {
     requestAnimationFrame(() => list?.querySelectorAll<HTMLElement>('[role="tab"]')[target]?.focus())
   }
 
-  const current = tabs.find((tab) => tab.id === active) ?? tabs[0]
+  const current = active ? tabs.find((tab) => tab.id === active) ?? null : null
 
   return (
     <section id="background" className="xb-section" aria-labelledby="background-title">
@@ -117,38 +118,56 @@ export function Background() {
         <div id="xb-depth-tabs" className="xb-archive-block">
           <header className="xb-head">
             <div>
-              <p className="xa-kicker">Supporting archive &amp; verified credentials</p>
-              <h3>Credentials, capabilities, and supporting records.</h3>
-              <p className="xb-blurb">{current.blurb}</p>
+              <p className="xa-kicker">Explore deeper on demand</p>
+              <h3>Credentials, experience, and records.</h3>
+              {current ? <p className="xb-blurb">{current.blurb}</p> : null}
             </div>
-            <div className="xb-tabs" role="tablist" aria-label="Background and credential topics">
-              {tabs.map((tab, index) => (
+            <div className="xb-tabs-wrap">
+              <div className="xb-tabs" role="tablist" aria-label="Background and credential topics">
+                {tabs.map((tab, index) => {
+                  const selected = active === tab.id
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      id={`xb-tab-${tab.id}`}
+                      aria-selected={selected}
+                      aria-controls={selected ? 'xb-panel' : undefined}
+                      tabIndex={selected || (active === null && index === 0) ? 0 : -1}
+                      onClick={() => setActive((prev) => (prev === tab.id ? null : tab.id))}
+                      onKeyDown={(event) => onKey(event, index)}
+                    >
+                      {tab.label}
+                    </button>
+                  )
+                })}
+              </div>
+              {active ? (
                 <button
-                  key={tab.id}
                   type="button"
-                  role="tab"
-                  id={`xb-tab-${tab.id}`}
-                  aria-selected={active === tab.id}
-                  aria-controls="xb-panel"
-                  tabIndex={active === tab.id ? 0 : -1}
-                  onClick={() => setActive(tab.id)}
-                  onKeyDown={(event) => onKey(event, index)}
+                  className="xb-close-drawer"
+                  onClick={() => setActive(null)}
+                  aria-label="Collapse open archive tab"
                 >
-                  {tab.label}
+                  <X size={14} aria-hidden="true" />
+                  <span>Collapse</span>
                 </button>
-              ))}
+              ) : null}
             </div>
           </header>
 
-          <div id="xb-panel" role="tabpanel" aria-labelledby={`xb-tab-${active}`} className="xb-panel" key={active}>
-            {active === 'certifications' ? <CredlyBadges embedded /> : null}
-            {active === 'expertise' ? <Expertise /> : null}
-            {active === 'experience' ? <ExperienceCarousel /> : null}
-            {active === 'schematics' ? <Clip key={active}><CircuitExplorer /></Clip> : null}
-            {active === 'organizations' ? <Clip key={active}><OrganizationExperience /></Clip> : null}
-            {active === 'profile' ? <Clip key={active}><ProfileSection /></Clip> : null}
-            {active === 'evidence' ? <Clip key={active}><EvidenceLibrary /></Clip> : null}
-          </div>
+          {active ? (
+            <div id="xb-panel" role="tabpanel" aria-labelledby={`xb-tab-${active}`} className="xb-panel" key={active}>
+              {active === 'certifications' ? <CredlyBadges embedded /> : null}
+              {active === 'expertise' ? <Expertise /> : null}
+              {active === 'experience' ? <ExperienceCarousel /> : null}
+              {active === 'schematics' ? <Clip key={active}><CircuitExplorer /></Clip> : null}
+              {active === 'organizations' ? <Clip key={active}><OrganizationExperience /></Clip> : null}
+              {active === 'profile' ? <Clip key={active}><ProfileSection /></Clip> : null}
+              {active === 'evidence' ? <Clip key={active}><EvidenceLibrary /></Clip> : null}
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

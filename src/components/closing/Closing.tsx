@@ -43,20 +43,14 @@ export function Closing() {
             <img className="xc-photo-inset" src="/OUTSTANDING.jpg" alt="William receiving an outstanding student recognition" width="120" height="120" loading="lazy" />
           </figure>
           <div className="xc-about-copy">
-            <p className="xh-eyebrow">Availability &amp; Direct Links</p>
-            <h2 id="about-title">Open to RTL, FPGA, ASIC, and Verification roles.</h2>
+            <p className="xh-eyebrow">Availability</p>
+            <h2 id="about-title">Graduating August 2027. Ready September 2027.</h2>
             <p>
-              I am completing my B.Eng. in Electrical and Electronics Engineering at Institut Teknologi Bandung (expected August 2027) and am available for full-time roles starting September 2027. For full technical details, my résumé, accepted APSIPA paper, and repositories are linked directly below.
+              Open to full time RTL, FPGA, ASIC, and Design Verification roles.
             </p>
-            <div className="xc-facts">
-              <span>ITB Electrical Engineering · GPA 3.70/4.00</span>
-              <span>Graduating August 2027</span>
-              <span>Full-time from September 2027</span>
-            </div>
             <div className="xc-links">
               <a href={person.resumeUrl} className="xh-btn xh-btn-primary"><FileText size={15} aria-hidden="true" /> View résumé</a>
-              <a href={person.paperUrl} target="_blank" rel="noreferrer" className="xh-btn xh-btn-ghost">Read the APSIPA / IEEE paper <ArrowUpRight size={15} aria-hidden="true" /></a>
-              <a href={person.github} target="_blank" rel="noreferrer" className="xh-btn xh-btn-ghost"><Code size={15} aria-hidden="true" /> GitHub</a>
+              <a href={person.paperUrl} target="_blank" rel="noreferrer" className="xh-btn xh-btn-ghost">Read APSIPA paper <ArrowUpRight size={15} aria-hidden="true" /></a>
             </div>
           </div>
         </div>
