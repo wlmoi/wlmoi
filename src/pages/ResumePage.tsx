@@ -29,6 +29,7 @@ const formatOrder: Array<{ id: ResumeFormatId; label: string; meta: string; badg
 export function ResumePage() {
   const [track, setTrack] = useState<ResumeTrackId>('generalist')
   const [format, setFormat] = useState<ResumeFormatId>('full')
+  const [activeSection, setActiveSection] = useState<string>('summary')
 
   const currentTrack = resumeTracks[track]
   const currentFormat = formatOrder.find((f) => f.id === format)!
@@ -112,24 +113,49 @@ export function ResumePage() {
     badge: item.badge,
   }))
 
-  const navSections =
-    format === 'cover-letter'
-      ? ([['cover-letter', 'Cover letter']] as const)
-      : ([
-          ['summary', 'Summary and impact'],
-          ['education', 'Education'],
-          ['professional', 'Experience'],
-          ...(academicItems.length ? ([['research', 'Research and teaching']] as const) : []),
-          ['projects', 'Projects'],
-          ['skills', 'Technical skills'],
-          ['certifications', 'Certifications'],
-          ['awards', 'Awards and honors'],
-          ...(format === 'full' ? ([['leadership', 'Leadership and languages']] as const) : []),
-        ] as const)
+  const navSections = useMemo(
+    () =>
+      format === 'cover-letter'
+        ? ([['cover-letter', 'Cover letter']] as const)
+        : ([
+            ['summary', 'Summary & impact'],
+            ['education', 'Education'],
+            ['professional', 'Experience'],
+            ...(academicItems.length ? ([['research', 'Research & teaching']] as const) : []),
+            ['projects', 'Projects'],
+            ['skills', 'Technical skills'],
+            ['certifications', 'Certifications'],
+            ['awards', 'Awards & honors'],
+            ...(format === 'full' ? ([['leadership', 'Leadership & languages']] as const) : []),
+          ] as const),
+    [format, academicItems.length],
+  )
+
+  const currentActiveSection = navSections.some(([id]) => id === activeSection) ? activeSection : navSections[0][0]
+
+  useEffect(() => {
+    const ids = navSections.map(([id]) => `resume-${id}`)
+    const nodes = ids.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => Boolean(el))
+    if (!nodes.length) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+        if (visible) {
+          setActiveSection(visible.target.id.replace(/^resume-/, ''))
+        }
+      },
+      { rootMargin: '-18% 0px -55% 0px', threshold: [0, 0.2, 0.5] },
+    )
+    nodes.forEach((node) => observer.observe(node))
+    return () => observer.disconnect()
+  }, [navSections, track])
 
   return (
     <main id="main-content" className="resume-page resume-detailed xrs-page">
-      {/* Compact, to-the-point HR Control Bar matching the main Neon Orange palette */}
+      <div className="xrs-stars" aria-hidden="true" />
+      {/* Compact, single-row HR Control Bar matching the main site palette */}
       <header className="xrs-bar no-print" aria-label="Resume controls">
         <div className="xrs-bar-inner">
           <div className="xrs-bar-left">
@@ -148,7 +174,7 @@ export function ResumePage() {
               onChange={(next) => setTrack(next as ResumeTrackId)}
             />
             <DropdownMenu
-              label="Resume version"
+              label="Version"
               value={format}
               options={formatOptions}
               onChange={(next) => setFormat(next as ResumeFormatId)}
@@ -163,7 +189,7 @@ export function ResumePage() {
             <a href={currentPdf} download className="xrs-download-cta">
               <span className="xrs-download-shine" aria-hidden="true" />
               <Download size={16} className="xrs-download-icon" aria-hidden="true" />
-              <span>Download {currentFormat.label} PDF</span>
+              <span>Download PDF</span>
             </a>
           </div>
         </div>
@@ -171,48 +197,55 @@ export function ResumePage() {
 
       <div className="resume-layout xrs-layout">
         <aside className="resume-sidebar no-print xrs-sidebar">
-          <p className="eyebrow">{currentFormat.label}</p>
-          <h2>{currentTrack.shortLabel}</h2>
-          <p>{currentTrack.hrTagline}</p>
+          <div className="xrs-sidebar-card">
+            <p className="eyebrow">{currentFormat.label}</p>
+            <h2>{currentTrack.shortLabel}</h2>
+            <p className="xrs-sidebar-lead">{currentTrack.hrTagline}</p>
 
-          <details className="xrs-story-dropdown">
-            <summary>
-              <span>Candidate story & highlights</span>
-              <ChevronDown size={14} aria-hidden="true" />
-            </summary>
-            <div className="xrs-story-dropdown-body">
-              <p>{currentTrack.hrStory}</p>
-              <dl className="xrs-mini-proof">
-                {currentTrack.hrProofPoints.map((point) => (
-                  <div key={point.label}>
-                    <dt>{point.label}</dt>
-                    <dd>{point.metric}</dd>
-                  </div>
-                ))}
-              </dl>
-              <ol className="xrs-mini-arc">
-                {careerArc.map((step) => (
-                  <li key={step.year}>
-                    <strong>{step.year}</strong>
-                    <span>{step.phase}</span>
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </details>
+            <details className="xrs-story-dropdown">
+              <summary>
+                <span>Candidate story & highlights</span>
+                <ChevronDown size={14} aria-hidden="true" />
+              </summary>
+              <div className="xrs-story-dropdown-body">
+                <p>{currentTrack.hrStory}</p>
+                <dl className="xrs-mini-proof">
+                  {currentTrack.hrProofPoints.map((point) => (
+                    <div key={point.label}>
+                      <dt>{point.label}</dt>
+                      <dd>{point.metric}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <ol className="xrs-mini-arc">
+                  {careerArc.map((step) => (
+                    <li key={step.year}>
+                      <strong>{step.year}</strong>
+                      <span>{step.phase}</span>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </details>
 
-          <nav aria-label="Resume sections">
-            {navSections.map(([id, label], i) => (
-              <a key={id} href={`#resume-${id}`}>
-                <span>{String(i + 1).padStart(2, '0')}</span>
-                {label}
-              </a>
-            ))}
-          </nav>
+            <nav aria-label="Resume sections">
+              {navSections.map(([id, label], i) => (
+                <a
+                  key={id}
+                  href={`#resume-${id}`}
+                  className={currentActiveSection === id ? 'is-active' : ''}
+                  aria-current={currentActiveSection === id ? 'location' : undefined}
+                >
+                  <span>{String(i + 1).padStart(2, '0')}</span>
+                  {label}
+                </a>
+              ))}
+            </nav>
 
-          <a className="resume-sidebar-link" href="/#certifications">
-            <Award size={15} aria-hidden="true" /> Verified Credly badges <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
+            <a className="resume-sidebar-link" href="/#certifications">
+              <Award size={15} aria-hidden="true" /> Verified Credly badges <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          </div>
         </aside>
 
         {/* Neutral, Scannable, Objective ATS Resume Paper (What I did, How, Impact in one glance) */}
