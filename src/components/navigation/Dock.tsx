@@ -1,10 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Award, Home, Layers, Mail, Sparkles, User } from 'lucide-react'
+import { Home, Layers, Mail, Sparkles, User } from 'lucide-react'
 
 const items = [
   { id: 'home', label: 'Intro', icon: Home },
   { id: 'work', label: 'Projects', icon: Sparkles },
-  { id: 'certifications', label: 'Badges', icon: Award },
   { id: 'background', label: 'Depth', icon: Layers },
   { id: 'about', label: 'About', icon: User },
   { id: 'contact', label: 'Contact', icon: Mail },
