@@ -22,45 +22,45 @@ const storyChapters: StoryChapter[] = [
   {
     id: 'echoverb',
     num: '01',
-    tag: 'AUDIO DSP · ZCU104',
+    tag: 'Audio DSP on ZCU104',
     title: 'EchoVerb',
-    stat: '−77%',
-    statLabel: 'FPGA DSP blocks',
+    stat: '77% less',
+    statLabel: 'FPGA DSP usage',
     image: {
       src: '/proof-of-work/MicroelectronicsFPGAEngineer.jpeg',
       alt: 'Xilinx ZCU104 FPGA board running EchoVerb',
     },
     story: 'Shared echo and reverb arithmetic in SystemVerilog, then brought it up live on a ZCU104 board.',
     proofs: [
-      'Sim: bit-identical across 24,000 audio samples',
-      'RTL: 77% fewer DSP slices via shared math',
-      'Board: ZCU104 + I2S2 audio bring-up',
+      'Simulation matched 24,000 audio samples bit for bit',
+      'Hardware sharing cut FPGA DSP block usage by 77%',
+      'Validated end to end on ZCU104 with I2S2 audio',
     ],
-    link: { label: 'Résumé', href: person.resumeUrl },
+    link: { label: 'Open résumé', href: person.resumeUrl },
   },
   {
     id: 'int8-gan',
     num: '02',
-    tag: 'ASIC · GF180MCU',
+    tag: 'ASIC on GF180MCU',
     title: 'INT8 GAN',
-    stat: '0',
-    statLabel: 'DRC / LVS errors',
+    stat: 'Zero',
+    statLabel: 'DRC and LVS errors',
     image: {
       src: '/GDSLayouting.png',
       alt: 'GF180MCU 180 nm physical GDSII chip layout',
     },
-    story: 'Built a 4×4 signed INT8 accelerator from Verilog to routed GF180MCU GDSII (APSIPA ASC 2026).',
+    story: 'Built a 4 by 4 signed INT8 accelerator from Verilog to routed GF180MCU GDSII for APSIPA ASC 2026.',
     proofs: [
-      'Sim: bit-exact RTL & post-route on 784 pixels',
-      'Layout: −77% buffer area, 9 STA corners, 0.8 GOPS',
-      'Scope: post-route sign-off only (not fabricated)',
+      'Bit exact RTL and post route check across 784 pixels',
+      'Reduced buffer area by 77% across 9 timing corners at 0.8 GOPS',
+      'Completed post route sign off only, not fabricated in silicon',
     ],
-    link: { label: 'Paper PDF', href: person.paperUrl, external: true },
+    link: { label: 'Read paper PDF', href: person.paperUrl, external: true },
   },
   {
     id: 'igor',
     num: '03',
-    tag: 'ROBOTICS · CYCLONE V',
+    tag: 'Robotics on Cyclone V',
     title: 'IGOR',
     stat: '138 µs',
     statLabel: 'FPGA inference',
@@ -68,28 +68,28 @@ const storyChapters: StoryChapter[] = [
       src: '/projects/igor/robot-side.jpeg',
       alt: 'IGOR mobile robot prototype with onboard FPGA',
     },
-    story: 'Eight-lane fixed-point neural core steering a live robot across Jetson, Cyclone V, and STM32.',
+    story: 'Eight lane fixed point neural core steering a live robot across Jetson, Cyclone V, and STM32.',
     proofs: [
-      'Sim: 256 reference vectors, 0 mismatches',
-      'RTL: 50 MHz Cyclone V + IHP 130 nm I/O proof',
-      'Robot: 98 / 98 live Jetson–FPGA UART links',
+      'Verified 256 reference vectors with zero mismatches',
+      'Deterministic 50 MHz FPGA core with IHP 130 nm IO proof',
+      'Passed 98 of 98 live Jetson to FPGA UART requests on robot',
     ],
-    link: { label: 'RTL Explorer', href: 'https://igor-rtl-explorer.vercel.app/', external: true },
+    link: { label: 'Open RTL Explorer', href: 'https://igor-rtl-explorer.vercel.app/', external: true },
   },
   {
     id: 'apb-spi',
     num: '04',
-    tag: 'VERIFICATION · TINY TAPEOUT',
-    title: 'APB-SPI',
+    tag: 'Verification for Tiny Tapeout',
+    title: 'APB SPI',
     stat: 'SVA',
-    statLabel: 'Self-checking bench',
-    story: 'Specification-led SystemVerilog testbench hunting corner-case bugs across APB & SPI modes.',
+    statLabel: 'Self checking bench',
+    story: 'Specification led SystemVerilog testbench hunting corner case bugs across APB and SPI modes.',
     proofs: [
-      'Bench: constrained stimulus, SVA & coverage',
-      'Check: reference model + scoreboard + Python',
-      'Scope: simulation verification & gap report',
+      'Built constrained stimulus, assertions, and functional coverage',
+      'Paired an independent reference model with a Python regression suite',
+      'Completed as a simulation verification engagement with gap report',
     ],
-    link: { label: 'GitHub', href: person.github, external: true },
+    link: { label: 'View GitHub', href: person.github, external: true },
   },
 ]
 
@@ -98,25 +98,25 @@ const storyBeats = [
     step: '01',
     code: 'SPEC',
     title: 'Model first',
-    line: 'Lock the math in Python or MATLAB before touching RTL.',
+    line: 'Lock the math in Python or MATLAB before writing RTL.',
   },
   {
     step: '02',
     code: 'RTL',
-    title: 'Share & tighten',
-    line: 'Write clean SystemVerilog built around DSP, SRAM, and timing budgets.',
+    title: 'Share and tighten',
+    line: 'Write clean SystemVerilog around DSP, SRAM, and timing budgets.',
   },
   {
     step: '03',
     code: 'SIM',
     title: 'Break it early',
-    line: 'Run self-checking scoreboards and SVA until zero mismatches remain.',
+    line: 'Run self checking scoreboards and assertions until zero mismatches remain.',
   },
   {
     step: '04',
     code: 'BOARD',
-    title: 'Prove on silicon',
-    line: 'Bring it up on FPGA hardware or close STA/DRC/LVS cleanly.',
+    title: 'Prove on hardware',
+    line: 'Bring it up on FPGA hardware or close physical sign off cleanly.',
   },
 ]
 
@@ -127,9 +127,9 @@ function WaveformCutIn() {
         <path d="M10 56H52V32H94V56H136V32H178V56H220V32H262V56H304V32H350" stroke="#66d9d2" strokeWidth="2.4" />
         <path d="M10 112H80V84H194V112H260V84H350" stroke="#ff6b35" strokeWidth="2.6" />
         <path d="M10 168H64L78 144H162L176 168H248L262 144H350" stroke="#f8fafc" strokeOpacity="0.82" strokeWidth="2" />
-        <text x="14" y="24" fill="#66d9d2" fontSize="10" fontFamily="IBM Plex Mono, monospace">CLK // SVA</text>
-        <text x="14" y="78" fill="#ff9868" fontSize="10" fontFamily="IBM Plex Mono, monospace">APB_PSEL</text>
-        <text x="14" y="136" fill="#cbd5e1" fontSize="10" fontFamily="IBM Plex Mono, monospace">SPI_MOSI</text>
+        <text x="14" y="24" fill="#66d9d2" fontSize="10" fontFamily="IBM Plex Mono, monospace">CLK SVA</text>
+        <text x="14" y="78" fill="#ff9868" fontSize="10" fontFamily="IBM Plex Mono, monospace">APB PSEL</text>
+        <text x="14" y="136" fill="#cbd5e1" fontSize="10" fontFamily="IBM Plex Mono, monospace">SPI MOSI</text>
       </svg>
     </div>
   )
@@ -138,7 +138,7 @@ function WaveformCutIn() {
 export function AboutOverview() {
   const reducedMotion = useReducedMotion()
   const [activeId, setActiveId] = useState<string | null>(null)
-  const [activeBeat, setActiveBeat] = useState<number>(0)
+  const [activeBeat, setActiveBeat] = useState<number | null>(null)
   const [isPlayingBeats, setIsPlayingBeats] = useState(false)
   const [spiralActive, setSpiralActive] = useState(false)
   const [cutInKey, setCutInKey] = useState(0)
@@ -187,7 +187,7 @@ export function AboutOverview() {
   useEffect(() => {
     if (!isPlayingBeats || reducedMotion) return
     const id = window.setInterval(() => {
-      setActiveBeat((prev) => (prev + 1) % storyBeats.length)
+      setActiveBeat((prev) => (prev === null ? 0 : (prev + 1) % storyBeats.length))
     }, 1700)
     return () => window.clearInterval(id)
   }, [isPlayingBeats, reducedMotion])
@@ -205,25 +205,24 @@ export function AboutOverview() {
     requestAnimationFrame(() => buttons?.[target]?.focus())
   }
 
-  const currentBeat = storyBeats[activeBeat]
+  const currentBeat = activeBeat !== null ? storyBeats[activeBeat] : null
+  const beatPct = activeBeat !== null ? `${(activeBeat / (storyBeats.length - 1)) * 100}%` : '0%'
 
   return (
     <div className="xp4-stage">
-      {/* Kinetic diagonal background stripe (Persona-inspired framing in site palette) */}
       <div className="xp4-slash-bg" aria-hidden="true" />
 
-      {/* Minimal High-Impact Hero Strip + Particle Portrait */}
       <div className="xp4-hero">
         <div className="xp4-hero-copy">
           <div className="xp4-kicker-bar">
-            <span className="xp4-skew-tag">ITB EE &apos;27</span>
-            <span className="xp4-kicker-text">RTL · FPGA · ASIC · VERIFICATION</span>
+            <span className="xp4-skew-tag">ITB EE 2027</span>
+            <span className="xp4-kicker-text">RTL, FPGA, ASIC, and Verification</span>
           </div>
 
           <h2 id="background-title">The depth behind the builds.</h2>
 
           <p className="xp4-tagline">
-            I design digital hardware and prove it works — from SystemVerilog simulation to live FPGA boards and routed silicon.
+            I design digital hardware and prove it works, from SystemVerilog simulation to live FPGA boards and routed silicon.
           </p>
 
           <div className="xp4-hero-actions">
@@ -246,16 +245,15 @@ export function AboutOverview() {
         <ParticlePortrait
           src="/photos/Foto%20DiBraga.jpeg"
           alt="Portrait of William Anthony"
-          caption="WILLIAM // AUG '27"
+          caption="William Anthony, ITB"
         />
       </div>
 
-      {/* Visual Story Chapters: Spiral Entrance + Persona Cut-In Image Accordion */}
       <div className="xp4-chapters" aria-labelledby="xp4-chapters-heading">
         <div className="xp4-bar-head">
           <h3 id="xp4-chapters-heading">
             <span className="xp4-skew-num">04</span>
-            <span>Builds that tell the story.</span>
+            <span>Click a build to open its story.</span>
           </h3>
           {!reducedMotion ? (
             <button
@@ -346,7 +344,6 @@ export function AboutOverview() {
         </div>
       </div>
 
-      {/* Kinetic Story Beat Stepper (Zero Pill Clutter — Pure Visual Flow) */}
       <div className="xp4-flow" aria-labelledby="xp4-flow-heading">
         <div className="xp4-bar-head">
           <h3 id="xp4-flow-heading">
@@ -359,7 +356,13 @@ export function AboutOverview() {
               className="xp4-mini-btn"
               data-flow-play
               aria-pressed={isPlayingBeats}
-              onClick={() => setIsPlayingBeats((v) => !v)}
+              onClick={() => {
+                setIsPlayingBeats((v) => {
+                  const next = !v
+                  if (next && activeBeat === null) setActiveBeat(0)
+                  return next
+                })
+              }}
             >
               {isPlayingBeats ? <Square size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
               <span>{isPlayingBeats ? 'Stop' : 'Play sequence'}</span>
@@ -370,7 +373,7 @@ export function AboutOverview() {
         <div className="xp4-rail-wrap">
           <div
             className="xp4-rail-progress"
-            style={{ '--beat-pct': `${(activeBeat / (storyBeats.length - 1)) * 100}%` } as React.CSSProperties}
+            style={{ '--beat-pct': beatPct } as React.CSSProperties}
             aria-hidden="true"
           />
           <ol className="xp4-beats" aria-label="Four engineering workflow stages">
@@ -385,7 +388,7 @@ export function AboutOverview() {
                     aria-pressed={isSelected}
                     onClick={() => {
                       setIsPlayingBeats(false)
-                      setActiveBeat(i)
+                      setActiveBeat((prev) => (prev === i ? null : i))
                     }}
                   >
                     <span className="xp4-beat-step">{beat.step}</span>
@@ -398,10 +401,12 @@ export function AboutOverview() {
           </ol>
         </div>
 
-        <div className="xp4-beat-stage" key={currentBeat.step} aria-live="polite">
-          <span className="xp4-beat-badge">{currentBeat.step} // {currentBeat.code}</span>
-          <p>{currentBeat.line}</p>
-        </div>
+        {currentBeat ? (
+          <div className="xp4-beat-stage" key={currentBeat.step} aria-live="polite">
+            <span className="xp4-beat-badge">{currentBeat.step} {currentBeat.code}</span>
+            <p>{currentBeat.line}</p>
+          </div>
+        ) : null}
       </div>
     </div>
   )
