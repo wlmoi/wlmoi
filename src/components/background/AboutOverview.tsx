@@ -20,17 +20,6 @@ type StoryChapter = {
   link: { label: string; href: string; external?: boolean }
 }
 
-const floatingKeys = [
-  { label: 'Claude', code: 'AI', icon: '/icons/lobe-claude-color.svg', accent: 'orange' },
-  { label: 'Claude Code', code: 'AGENT', icon: '/icons/lobe-claudecode-color.svg', accent: 'cyan' },
-  { label: 'ChatGPT', code: 'LLM', icon: '/icons/lobe-openai.svg', accent: 'orange' },
-  { label: 'Codex', code: 'CODE', icon: '/icons/lobe-codex-color.svg', accent: 'cyan' },
-  { label: 'Antigravity', code: 'IDE', icon: '/icons/lobe-antigravity-color.svg', accent: 'orange' },
-  { label: 'DeepSeek', code: 'MATH', icon: '/icons/lobe-deepseek-color.svg', accent: 'cyan' },
-  { label: 'AMD ROCm', code: 'GPU', icon: '/icons/si-amd.svg', accent: 'orange' },
-  { label: 'GitHub', code: 'GIT', icon: '/icons/lobe-github.svg', accent: 'cyan' },
-] as const
-
 const storyChapters: StoryChapter[] = [
   {
     id: 'echoverb',
@@ -282,31 +271,18 @@ export function AboutOverview() {
           <p className="xp4-tagline">
             I design digital hardware and prove it works, from SystemVerilog simulation to live FPGA boards and routed silicon.
           </p>
-
-          {/* 3D Floating Logo Keycap Deck (LobeHub + Hardware/Dev Icons) */}
-          <div className="xp4-float-deck" aria-label="Core AI and engineering logo stack">
-            {floatingKeys.map((item, idx) => (
-              <div
-                key={item.label}
-                className={`xp4-key3d is-${item.accent}`}
-                style={{ '--k-idx': idx } as React.CSSProperties}
-              >
-                <div className="xp4-key3d-top">
-                  <span className="xp4-key3d-icon">
-                    <img src={item.icon} alt="" width="20" height="20" loading="eager" decoding="async" />
-                  </span>
-                  <span className="xp4-key3d-code">{item.code}</span>
-                </div>
-                <strong>{item.label}</strong>
-              </div>
-            ))}
-          </div>
         </div>
 
         <ParticlePortrait
           src="/photos/Foto%20DiBraga.jpeg"
           alt="William Anthony"
         />
+      </div>
+
+      <div className="xp4-keyboard-stage" aria-label="Interactive 3D RGB gaming tech stack keyboard">
+        <Suspense fallback={<div className="xe-loading" aria-hidden="true" />}>
+          <HeroStage initialDeck="ai" />
+        </Suspense>
       </div>
 
       <div className="xp4-chapters" aria-labelledby="xp4-chapters-heading">
@@ -478,12 +454,6 @@ export function AboutOverview() {
             <p>{currentBeat.line}</p>
           </div>
         ) : null}
-
-        <div className="xp4-keyboard-stage" aria-label="Interactive 3D multi-deck tech stack keyboard">
-          <Suspense fallback={<div className="xe-loading" aria-hidden="true" />}>
-            <HeroStage initialDeck="ai" />
-          </Suspense>
-        </div>
       </div>
     </div>
   )
