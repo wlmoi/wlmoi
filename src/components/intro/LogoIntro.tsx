@@ -1,9 +1,7 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
-import { webglSupported } from '../three/HeroChip'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
-const LogoScene = lazy(() => import('./LogoScene'))
 const KEY = 'founding-intro-seen'
-const TURN = 4.1
+const TURN = 2.6
 
 function shouldPlay() {
   try {
@@ -27,47 +25,75 @@ const TRACES = [
 
 export function LogoIntro() {
   const [phase, setPhase] = useState<'off' | 'play' | 'leave'>(() => (shouldPlay() ? 'play' : 'off'))
-  const [lite] = useState(() => window.innerWidth < 760 || (navigator.hardwareConcurrency || 8) <= 4)
-  const [webgl] = useState(() => !lite && webglSupported())
+  const exitTimerRef = useRef<number | null>(null)
+
+  const beginLeave = useCallback(() => {
+    setPhase((current) => {
+      if (current !== 'play') return current
+      if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current)
+      exitTimerRef.current = window.setTimeout(() => setPhase('off'), 780)
+      return 'leave'
+    })
+  }, [])
 
   useEffect(() => {
     if (phase === 'off') return
     try { sessionStorage.setItem(KEY, '1') } catch { /* ignore */ }
     document.body.classList.add('intro-active')
-    const leave = window.setTimeout(() => setPhase('leave'), TURN * 1000 + 250)
-    const end = window.setTimeout(() => setPhase('off'), TURN * 1000 + 250 + 650)
-    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setPhase('off') }
+
+    const leaveTimer = window.setTimeout(beginLeave, TURN * 1000)
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') beginLeave()
+    }
     window.addEventListener('keydown', onKey)
+
     return () => {
-      window.clearTimeout(leave); window.clearTimeout(end)
+      window.clearTimeout(leaveTimer)
       window.removeEventListener('keydown', onKey)
     }
-  }, [phase === 'off']) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [beginLeave, phase === 'off']) // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (phase === 'off') document.body.classList.remove('intro-active')
-    return () => document.body.classList.remove('intro-active')
+    return () => {
+      document.body.classList.remove('intro-active')
+      if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current)
+    }
   }, [phase])
 
   if (phase === 'off') return null
+
   return (
-    <div className={`xi-intro ${lite ? 'is-lite' : ''} ${phase === 'leave' ? 'is-leaving' : ''}`} role="presentation">
-      <svg className="xi-traces" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-        {TRACES.map((d, i) => <path key={`b${i}`} d={d} className="xi-trace" />)}
-        {TRACES.map((d, i) => <path key={`p${i}`} d={d} className="xi-pulse" style={{ animationDelay: `${0.1 + i * 0.1}s` }} pathLength={1000} />)}
-      </svg>
-      <div className="xi-logo" aria-hidden="true">
-        {webgl ? <Suspense fallback={null}><LogoScene duration={TURN} /></Suspense> : <svg className="xi-bolts" viewBox="0 0 200 200" aria-hidden="true">
-          <circle cx="100" cy="100" r="16" className="xi-orb" />
-          <polyline points="100,100 88,78 104,64 90,40 100,10" className="xi-bolt b1" />
-          <polyline points="100,100 124,92 118,70 142,60 160,30" className="xi-bolt b2" />
-          <polyline points="100,100 78,112 92,128 70,146 76,190" className="xi-bolt b3" />
-          <polyline points="100,100 122,118 112,138 134,152 150,186" className="xi-bolt b4" />
-          <polyline points="100,100 70,96 60,80 36,84 8,62" className="xi-bolt b5" />
-          <polyline points="100,100 132,104 144,122 170,120 194,142" className="xi-bolt b6" />
-        </svg>}
+    <div className={`xi-intro ${phase === 'leave' ? 'is-leaving' : ''}`} role="presentation">
+      <div className="xi-curtain xi-curtain-top" aria-hidden="true" />
+      <div className="xi-curtain xi-curtain-bot" aria-hidden="true" />
+      <div className="xi-exit-slash" aria-hidden="true" />
+
+      <div className="xi-content">
+        <svg className="xi-traces" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          {TRACES.map((d, i) => <path key={`b${i}`} d={d} className="xi-trace" />)}
+          {TRACES.map((d, i) => <path key={`p${i}`} d={d} className="xi-pulse" style={{ animationDelay: `${0.08 + i * 0.08}s` }} pathLength={1000} />)}
+        </svg>
+
+        <div className="xi-center-stage" aria-hidden="true">
+          <div className="xi-logo">
+            <svg className="xi-crest" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+              <rect x="44" y="44" width="112" height="112" rx="22" stroke="#66d9d2" strokeOpacity="0.48" strokeWidth="2.2" className="xi-crest-outer" />
+              <polygon points="100,26 168,148 32,148" stroke="#ff6b35" strokeWidth="3.2" fill="rgba(255,107,53,0.12)" className="xi-crest-tri" />
+              <circle cx="100" cy="108" r="14" fill="#ff7a3d" className="xi-orb" />
+            </svg>
+          </div>
+
+          <div className="xi-brand">
+            <span className="xi-brand-name">WILLIAM ANTHONY</span>
+            <div className="xi-progress-track">
+              <span className="xi-progress-fill" />
+            </div>
+          </div>
+        </div>
       </div>
-      <button type="button" className="xi-skip" onClick={() => setPhase('off')} autoFocus>Skip Intro</button>
+
+      <button type="button" className="xi-skip" onClick={beginLeave} autoFocus>Skip</button>
     </div>
   )
 }
