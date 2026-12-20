@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { ArrowUpRight, Code, FileText, Play, RotateCw, Square } from 'lucide-react'
+import { ArrowUpRight, Play, RotateCw, Square, Zap } from 'lucide-react'
 import { person } from '../../data/portfolio'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { ParticlePortrait } from './ParticlePortrait'
@@ -17,6 +17,17 @@ type StoryChapter = {
   proofs: [string, string, string]
   link: { label: string; href: string; external?: boolean }
 }
+
+const floatingKeys = [
+  { label: 'SystemVerilog', code: 'RTL', accent: 'orange' },
+  { label: 'ZCU104', code: 'FPGA', accent: 'cyan' },
+  { label: 'GF180MCU', code: 'ASIC', accent: 'orange' },
+  { label: 'SVA', code: 'DV', accent: 'cyan' },
+  { label: 'OpenROAD', code: 'GDS', accent: 'orange' },
+  { label: 'Python', code: 'SIM', accent: 'cyan' },
+  { label: 'Cyclone V', code: 'AI', accent: 'orange' },
+  { label: 'AMD ROCm', code: 'GPU', accent: 'cyan' },
+] as const
 
 const storyChapters: StoryChapter[] = [
   {
@@ -141,15 +152,29 @@ export function AboutOverview() {
   const [activeBeat, setActiveBeat] = useState<number | null>(null)
   const [isPlayingBeats, setIsPlayingBeats] = useState(false)
   const [spiralActive, setSpiralActive] = useState(false)
+  const [bladeActive, setBladeActive] = useState(false)
   const [cutInKey, setCutInKey] = useState(0)
 
+  const stageRef = useRef<HTMLDivElement>(null)
   const accordionRef = useRef<HTMLDivElement>(null)
+  const bladePlayedRef = useRef(false)
   const spiralPlayedRef = useRef(false)
+  const bladeTimerRef = useRef<number | null>(null)
   const spiralTimerRef = useRef<number | null>(null)
 
   const selectChapter = (id: string) => {
     setActiveId((prev) => (prev === id ? null : id))
     setCutInKey((k) => k + 1)
+  }
+
+  const triggerBladeSlash = () => {
+    if (reducedMotion) return
+    if (bladeTimerRef.current !== null) window.clearTimeout(bladeTimerRef.current)
+    setBladeActive(false)
+    requestAnimationFrame(() => {
+      setBladeActive(true)
+      bladeTimerRef.current = window.setTimeout(() => setBladeActive(false), 1150)
+    })
   }
 
   const triggerSpiral = () => {
@@ -161,6 +186,28 @@ export function AboutOverview() {
       spiralTimerRef.current = window.setTimeout(() => setSpiralActive(false), 920)
     })
   }
+
+  useEffect(() => {
+    if (reducedMotion || bladePlayedRef.current) return
+    const node = stageRef.current
+    if (!node || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          bladePlayedRef.current = true
+          setBladeActive(true)
+          bladeTimerRef.current = window.setTimeout(() => setBladeActive(false), 1150)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.14 },
+    )
+    observer.observe(node)
+    return () => {
+      observer.disconnect()
+      if (bladeTimerRef.current !== null) window.clearTimeout(bladeTimerRef.current)
+    }
+  }, [reducedMotion])
 
   useEffect(() => {
     if (reducedMotion || spiralPlayedRef.current) return
@@ -209,8 +256,17 @@ export function AboutOverview() {
   const beatPct = activeBeat !== null ? `${(activeBeat / (storyBeats.length - 1)) * 100}%` : '0%'
 
   return (
-    <div className="xp4-stage">
+    <div ref={stageRef} className="xp4-stage">
       <div className="xp4-slash-bg" aria-hidden="true" />
+
+      {/* Persona 4 Sword-Slash Screen Split Overlay (plays on scroll-in or replay) */}
+      {!reducedMotion ? (
+        <div className={`xp4-blade-overlay ${bladeActive ? 'is-slashing' : ''}`} aria-hidden="true">
+          <div className="xp4-blade-half xp4-blade-top" />
+          <div className="xp4-blade-half xp4-blade-bot" />
+          <div className="xp4-blade-beam" />
+        </div>
+      ) : null}
 
       <div className="xp4-hero">
         <div className="xp4-hero-copy">
@@ -225,27 +281,24 @@ export function AboutOverview() {
             I design digital hardware and prove it works, from SystemVerilog simulation to live FPGA boards and routed silicon.
           </p>
 
-          <div className="xp4-hero-actions">
-            <a href={person.resumeUrl} className="xh-btn xh-btn-primary">
-              <FileText size={16} aria-hidden="true" />
-              <span>Résumé</span>
-            </a>
-            <a href={person.github} target="_blank" rel="noreferrer" className="xh-btn xh-btn-ghost">
-              <Code size={16} aria-hidden="true" />
-              <span>GitHub</span>
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
-            <a href={person.linkedin} target="_blank" rel="noreferrer" className="xh-btn xh-btn-ghost">
-              <span>LinkedIn</span>
-              <ArrowUpRight size={14} aria-hidden="true" />
-            </a>
+          {/* 3D Floating Hardware Tech-Stack Keycap Deck (replaces redundant links) */}
+          <div className="xp4-float-deck" aria-label="Core hardware and verification stack">
+            {floatingKeys.map((item, idx) => (
+              <div
+                key={item.label}
+                className={`xp4-key3d is-${item.accent}`}
+                style={{ '--k-idx': idx } as React.CSSProperties}
+              >
+                <span className="xp4-key3d-code">{item.code}</span>
+                <strong>{item.label}</strong>
+              </div>
+            ))}
           </div>
         </div>
 
         <ParticlePortrait
           src="/photos/Foto%20DiBraga.jpeg"
-          alt="Portrait of William Anthony"
-          caption="William Anthony, ITB"
+          alt="William Anthony"
         />
       </div>
 
@@ -256,15 +309,26 @@ export function AboutOverview() {
             <span>Click a build to open its story.</span>
           </h3>
           {!reducedMotion ? (
-            <button
-              type="button"
-              className="xp4-mini-btn"
-              data-spiral-replay
-              onClick={triggerSpiral}
-            >
-              <RotateCw size={14} aria-hidden="true" />
-              <span>Spiral replay</span>
-            </button>
+            <div className="xp4-head-actions">
+              <button
+                type="button"
+                className="xp4-mini-btn"
+                data-blade-replay
+                onClick={triggerBladeSlash}
+              >
+                <Zap size={14} aria-hidden="true" />
+                <span>Blade cut</span>
+              </button>
+              <button
+                type="button"
+                className="xp4-mini-btn"
+                data-spiral-replay
+                onClick={triggerSpiral}
+              >
+                <RotateCw size={14} aria-hidden="true" />
+                <span>Spiral replay</span>
+              </button>
+            </div>
           ) : null}
         </div>
 
