@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { ChevronDown, X } from 'lucide-react'
 import { capabilities, skillGroups } from '../../data/portfolio'
@@ -10,11 +10,9 @@ import { EvidenceLibrary } from '../profile/EvidenceLibrary'
 import { ProfileSection } from '../profile/ProfileSection'
 import { AboutOverview } from './AboutOverview'
 
-const HeroStage = lazy(() => import('../three/HeroStage').then((module) => ({ default: module.HeroStage })))
-
 const tabs = [
   { id: 'certifications', label: 'Certifications', blurb: 'Verified Credly digital badges, earning criteria, and credential archive.' },
-  { id: 'expertise', label: 'Expertise', blurb: 'Digital hardware and verification toolchains, plus the interactive skills keyboard.' },
+  { id: 'expertise', label: 'Expertise', blurb: 'Digital hardware, verification, and software capability domains.' },
   { id: 'experience', label: 'Experience', blurb: 'Research, internship, and laboratory teaching roles.' },
   { id: 'schematics', label: 'Circuits', blurb: 'An atlas of circuits I have simulated and studied.' },
   { id: 'organizations', label: 'Community', blurb: 'Teaching, leadership, and student organizations.' },
@@ -25,7 +23,7 @@ type TabId = (typeof tabs)[number]['id']
 
 function Expertise() {
   return (
-    <div className="xb-expertise">
+    <div className="xb-expertise xb-expertise--single">
       <div className="xb-capabilities">
         <div className="xb-accordion">
           {capabilities.map((capability) => (
@@ -36,9 +34,6 @@ function Expertise() {
             </details>
           ))}
         </div>
-      </div>
-      <div className="xb-keyboard">
-        <Suspense fallback={<div className="xe-loading" aria-hidden="true" />}><HeroStage /></Suspense>
       </div>
       <details className="xb-skills">
         <summary>Show every skill and tool <ChevronDown size={14} aria-hidden="true" /></summary>
