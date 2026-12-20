@@ -25,7 +25,7 @@ function PortfolioPage() {
 
   useEffect(() => {
     const siteUrl = import.meta.env.VITE_SITE_URL?.trim() || 'https://wlmoi.vercel.app'
-    document.title = 'William Anthony | Edge AI, Microelectronics & Digital Hardware'
+    document.title = 'William Anthony'
     document.documentElement.lang = 'en'
 
     const setMeta = (selector: string, attribute: string, content: string) => {
