@@ -38,8 +38,8 @@ function dieTexture(kind: 'grid' | 'pe') {
   canvas.width = canvas.height = size
   const ctx = canvas.getContext('2d')!
   const bg = ctx.createLinearGradient(0, 0, size, size)
-  bg.addColorStop(0, '#101a38')
-  bg.addColorStop(1, '#0a1026')
+  bg.addColorStop(0, '#0a1430')
+  bg.addColorStop(1, '#040814')
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, size, size)
   ctx.strokeStyle = 'rgba(120,220,255,.16)'
@@ -56,7 +56,7 @@ function dieTexture(kind: 'grid' | 'pe') {
       const x = start + c * (cell + gap)
       const y = start + r * (cell + gap)
       const g = ctx.createLinearGradient(x, y, x + cell, y + cell)
-      g.addColorStop(0, (r + c) % 2 ? '#7a63e8' : '#33c7b8')
+      g.addColorStop(0, (r + c) % 2 ? '#ff6b35' : '#38bdf8')
       g.addColorStop(1, '#16224a')
       ctx.fillStyle = g
       ctx.fillRect(x, y, cell, cell)
@@ -64,18 +64,101 @@ function dieTexture(kind: 'grid' | 'pe') {
       ctx.strokeRect(x + 0.5, y + 0.5, cell - 1, cell - 1)
     }
   } else {
-    const blocks: Array<[number, number, number, number, string]> = [
-      [40, 40, 200, 170, '#6d58d6'], [260, 40, 210, 80, '#2fb5aa'], [260, 136, 100, 74, '#3a4f9a'], [374, 136, 96, 74, '#2fb5aa'],
-      [40, 232, 120, 240, '#2c3f86'], [176, 232, 294, 110, '#7a63e8'], [176, 358, 140, 114, '#2fb5aa'], [332, 358, 138, 114, '#3a4f9a'],
-    ]
-    blocks.forEach(([x, y, w, h, color]) => {
+    // Neon floorplan: Memory, ALU, and Control Unit in orange and blue neon.
+    const neonBlue = '#38bdf8'
+    const neonCyan = '#22d3ee'
+    const neonOrange = '#ff6b35'
+    const neonAmber = '#ff9a3c'
+    const frame = (x: number, y: number, w: number, h: number, color: string) => {
+      ctx.save()
+      ctx.strokeStyle = color
+      ctx.lineWidth = 2.5
+      ctx.shadowColor = color
+      ctx.shadowBlur = 14
+      ctx.strokeRect(x, y, w, h)
+      ctx.restore()
+    }
+    const label = (text: string, sub: string, x: number, y: number, color: string) => {
+      ctx.save()
+      ctx.textAlign = 'left'
       ctx.fillStyle = color
-      ctx.globalAlpha = 0.85
-      ctx.fillRect(x, y, w, h)
-      ctx.globalAlpha = 1
-      ctx.strokeStyle = 'rgba(255,255,255,.3)'
-      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1)
+      ctx.shadowColor = color
+      ctx.shadowBlur = 10
+      ctx.font = '800 30px Tahoma, Geneva, Verdana, sans-serif'
+      ctx.fillText(text, x, y)
+      ctx.shadowBlur = 0
+      ctx.fillStyle = 'rgba(226,232,240,0.85)'
+      ctx.font = '600 13px Tahoma, Geneva, Verdana, sans-serif'
+      ctx.fillText(sub, x, y + 22)
+      ctx.restore()
+    }
+    // Die edge frame and gold bond pads.
+    ctx.strokeStyle = 'rgba(56,189,248,0.5)'
+    ctx.lineWidth = 3
+    ctx.strokeRect(14, 14, 484, 484)
+    ctx.fillStyle = '#e8c77a'
+    for (let i = 0; i < 16; i += 1) {
+      const t = 40 + i * 28
+      ctx.fillRect(t, 18, 16, 10)
+      ctx.fillRect(t, 484, 16, 10)
+      ctx.fillRect(18, t, 10, 16)
+      ctx.fillRect(484, t, 10, 16)
+    }
+    // MEMORY: dense SRAM cell array in neon blue.
+    frame(40, 56, 172, 400, neonBlue)
+    label('MEMORY', 'SRAM ARRAY', 54, 92, neonCyan)
+    for (let r = 0; r < 22; r += 1) {
+      for (let c = 0; c < 10; c += 1) {
+        ctx.fillStyle = (r + c) % 7 === 0 ? neonCyan : neonBlue
+        ctx.globalAlpha = 0.35 + ((r * 13 + c * 7) % 5) * 0.12
+        ctx.fillRect(54 + c * 15, 116 + r * 15, 11, 11)
+      }
+    }
+    ctx.globalAlpha = 1
+    // ALU: parallel INT8 datapath lanes in neon orange.
+    frame(250, 56, 222, 190, neonOrange)
+    label('ALU', 'INT8 DATAPATH', 264, 92, neonAmber)
+    for (let lane = 0; lane < 6; lane += 1) {
+      const y = 118 + lane * 20
+      ctx.strokeStyle = lane % 2 ? neonOrange : neonAmber
+      ctx.lineWidth = 4
+      ctx.shadowColor = neonOrange
+      ctx.shadowBlur = 8
+      ctx.beginPath(); ctx.moveTo(266, y); ctx.lineTo(430, y); ctx.stroke()
+      ctx.shadowBlur = 0
+      ctx.beginPath()
+      ctx.moveTo(438, y - 7); ctx.lineTo(452, y); ctx.lineTo(438, y + 7)
+      ctx.closePath()
+      ctx.fillStyle = neonAmber
+      ctx.fill()
+    }
+    // CONTROL: FSM sequencer with radial state nodes.
+    frame(250, 286, 222, 170, neonAmber)
+    label('CONTROL', 'FSM SEQUENCER', 264, 322, neonAmber)
+    const cx = 361
+    const cy = 398
+    ctx.save()
+    ctx.lineWidth = 2
+    ctx.shadowBlur = 6
+    ;[48, 30].forEach((r) => {
+      ctx.strokeStyle = neonBlue
+      ctx.shadowColor = neonBlue
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke()
     })
+    for (let i = 0; i < 8; i += 1) {
+      const a = (i / 8) * Math.PI * 2
+      const nx = cx + Math.cos(a) * 48
+      const ny = cy + Math.sin(a) * 48
+      ctx.strokeStyle = 'rgba(255,154,60,0.8)'
+      ctx.shadowColor = neonOrange
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 14, cy + Math.sin(a) * 14); ctx.lineTo(nx, ny); ctx.stroke()
+      ctx.fillStyle = i % 2 ? neonOrange : neonCyan
+      ctx.beginPath(); ctx.arc(nx, ny, 5, 0, Math.PI * 2); ctx.fill()
+    }
+    ctx.fillStyle = neonAmber
+    ctx.shadowColor = neonAmber
+    ctx.beginPath(); ctx.arc(cx, cy, 9, 0, Math.PI * 2); ctx.fill()
+    ctx.restore()
   }
   const texture = new THREE.CanvasTexture(canvas)
   texture.colorSpace = THREE.SRGBColorSpace
@@ -83,13 +166,60 @@ function dieTexture(kind: 'grid' | 'pe') {
   return texture
 }
 
-export type LayerId = 'lid' | 'die' | 'interposer' | 'substrate'
-export const layerLabels: Array<{ id: LayerId, label: string, detail: string }> = [
-  { id: 'lid', label: 'Heat spreader', detail: 'A metal lid that moves heat away from the die.' },
-  { id: 'die', label: 'Silicon die', detail: 'The chip itself, where the logic and memory live.' },
-  { id: 'interposer', label: 'Bumps and interposer', detail: 'Tiny solder bumps connect the die to the package.' },
-  { id: 'substrate', label: 'Package substrate', detail: 'Routes signals out to the pads and pins.' },
-]
+/** Circuit trace texture for the package substrate: angled routes and via pads. */
+function traceTexture(accent: string) {
+  const size = 512
+  const canvas = document.createElement('canvas')
+  canvas.width = canvas.height = size
+  const ctx = canvas.getContext('2d')!
+  const bg = ctx.createLinearGradient(0, 0, size, size)
+  bg.addColorStop(0, '#101d3a')
+  bg.addColorStop(1, '#0a1226')
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, size, size)
+  // inner cavity where the interposer sits
+  ctx.fillStyle = 'rgba(5, 9, 20, 0.85)'
+  ctx.fillRect(118, 118, 276, 276)
+  ctx.strokeStyle = 'rgba(255,255,255,0.16)'
+  ctx.strokeRect(118.5, 118.5, 275, 275)
+  let seed = 7
+  const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647 }
+  const edges: Array<'top' | 'bottom' | 'left' | 'right'> = ['top', 'bottom', 'left', 'right']
+  edges.forEach((edge, sideIndex) => {
+    for (let i = 0; i < 16; i += 1) {
+      const t = 24 + i * 29
+      const innerA = 122 + rand() * 10
+      const jog = 60 + rand() * 40
+      const outer = 12 + rand() * 8
+      const horizontal = edge === 'top' || edge === 'bottom'
+      const flip = edge === 'bottom' || edge === 'right'
+      const map = (a: number, b: number): [number, number] => {
+        const x = horizontal ? a : b
+        const y = horizontal ? b : a
+        return flip ? [size - x, size - y] : [x, y]
+      }
+      const color = (i + sideIndex) % 4 === 0 ? accent : (i % 3 === 0 ? '#e8c77a' : '#5fd3c6')
+      ctx.strokeStyle = color
+      ctx.globalAlpha = 0.5 + rand() * 0.35
+      ctx.lineWidth = 2 + (i % 2)
+      const [x1, y1] = map(t, innerA)
+      const [x2, y2] = map(t + jog * 0.55, jog)
+      const [x3, y3] = map(t + jog, outer)
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.lineTo(x3, y3); ctx.stroke()
+      ctx.globalAlpha = 1
+      ctx.fillStyle = color
+      const [px, py] = map(t + jog, outer)
+      ctx.beginPath(); ctx.arc(px, py, 3.4, 0, Math.PI * 2); ctx.fill()
+    }
+  })
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 4
+  return texture
+}
+
+export type { LayerId } from './layerLabels'
+import type { LayerId } from './layerLabels'
 
 /** A layered semiconductor package with an optional exploded view. */
 export function ChipPackage({ explode = 0, highlight = null, hue = 'violet', dieKind = 'grid', size = 1 }: {
@@ -106,8 +236,29 @@ export function ChipPackage({ explode = 0, highlight = null, hue = 'violet', die
   const inter = useRef<THREE.Group>(null)
   const sub = useRef<THREE.Group>(null)
   const amount = useRef(0)
+  const wireMats = useRef<Array<THREE.MeshStandardMaterial | null>>([])
   const texture = useMemo(() => dieTexture(dieKind), [dieKind])
-  useEffect(() => () => texture.dispose(), [texture])
+  const substrateTexture = useMemo(() => traceTexture(palette), [palette])
+  useEffect(() => () => { texture.dispose(); substrateTexture.dispose() }, [texture, substrateTexture])
+  const wires = useMemo(() => {
+    const defs: Array<[[number, number, number], [number, number, number]]> = [
+      [[0.72, 0.26, 0.35], [1.02, 0.1, 0.45]],
+      [[0.72, 0.26, -0.4], [1.02, 0.1, -0.5]],
+      [[-0.72, 0.26, 0.4], [-1.02, 0.1, 0.5]],
+      [[-0.72, 0.26, -0.35], [-1.02, 0.1, -0.45]],
+      [[0.35, 0.26, 0.72], [0.45, 0.1, 1.02]],
+      [[-0.4, 0.26, 0.72], [-0.5, 0.1, 1.02]],
+      [[0.4, 0.26, -0.72], [0.5, 0.1, -1.02]],
+      [[-0.35, 0.26, -0.72], [-0.45, 0.1, -1.02]],
+    ]
+    return defs.map(([s, e]) => {
+      const start = new THREE.Vector3(...s)
+      const end = new THREE.Vector3(...e)
+      const mid = start.clone().lerp(end, 0.45)
+      mid.y = 0.44
+      return new THREE.CatmullRomCurve3([start, mid, end])
+    })
+  }, [])
   const bumps = useMemo(() => {
     const items: Array<[number, number]> = []
     for (let x = 0; x < 14; x++) for (let z = 0; z < 14; z++) items.push([(x - 6.5) * 0.13, (z - 6.5) * 0.13])
@@ -138,6 +289,12 @@ export function ChipPackage({ explode = 0, highlight = null, hue = 'violet', die
     if (die.current) die.current.position.y = 0.28 + e * 0.55
     if (inter.current) inter.current.position.y = 0.14 + e * 0.05
     if (sub.current) sub.current.position.y = -e * 0.55
+    const wireOpacity = Math.max(0, 1 - e * 2.4)
+    wireMats.current.forEach((mat) => {
+      if (!mat) return
+      mat.opacity = wireOpacity
+      mat.visible = wireOpacity > 0.02
+    })
   })
   const glow = (id: LayerId) => (highlight === id ? 0.9 : 0)
   return (
@@ -145,7 +302,7 @@ export function ChipPackage({ explode = 0, highlight = null, hue = 'violet', die
       <group ref={sub}>
         <mesh>
           <boxGeometry args={[2.6, 0.16, 2.6]} />
-          <meshPhysicalMaterial color={gold ? '#2a2415' : '#17254a'} metalness={0.5} roughness={0.38} clearcoat={0.6} emissive={palette} emissiveIntensity={glow('substrate') * 0.7} />
+          <meshPhysicalMaterial map={substrateTexture} color={gold ? '#4a4028' : '#c8d4f0'} metalness={0.55} roughness={0.42} clearcoat={0.7} emissiveMap={substrateTexture} emissive={palette} emissiveIntensity={0.16 + glow('substrate') * 0.7} />
         </mesh>
         <instancedMesh ref={padMesh} args={[undefined, undefined, pads.length]} position={[0, 0.09, 0]}>
           <boxGeometry args={[0.07, 0.02, 0.07]} />
@@ -167,15 +324,28 @@ export function ChipPackage({ explode = 0, highlight = null, hue = 'violet', die
           <boxGeometry args={[1.6, 0.12, 1.6]} />
           <meshPhysicalMaterial map={texture} emissiveMap={texture} emissive="#ffffff" emissiveIntensity={0.35 + glow('die')} metalness={0.6} roughness={0.25} clearcoat={1} />
         </mesh>
+        {/* Raised functional blocks mirroring the floorplan: Memory, ALU, Control Unit */}
+        <mesh position={[-0.23, 0.08, 0.03]}>
+          <boxGeometry args={[0.32, 0.045, 0.85]} />
+          <meshStandardMaterial color="#0c4a6e" emissive="#38bdf8" emissiveIntensity={0.7 + glow('die') * 0.5} metalness={0.5} roughness={0.3} />
+        </mesh>
+        <mesh position={[0.63, 0.08, -0.32]}>
+          <boxGeometry args={[0.42, 0.045, 0.28]} />
+          <meshStandardMaterial color="#5a2410" emissive="#ff6b35" emissiveIntensity={0.7 + glow('die') * 0.5} metalness={0.5} roughness={0.3} />
+        </mesh>
+        <mesh position={[0.63, 0.08, 0.36]}>
+          <boxGeometry args={[0.42, 0.045, 0.24]} />
+          <meshStandardMaterial color="#3a2a10" emissive="#ff9a3c" emissiveIntensity={0.65 + glow('die') * 0.5} metalness={0.5} roughness={0.3} />
+        </mesh>
       </group>
       <group ref={lid}>
         <mesh>
           <boxGeometry args={[2.35, 0.14, 2.35]} />
-          <meshPhysicalMaterial color={gold ? '#cdb775' : '#b9c2dc'} metalness={0.6} roughness={0.32} clearcoat={0.5} emissive={palette} emissiveIntensity={glow('lid') * 0.55} />
+          <meshPhysicalMaterial color={gold ? '#cdb775' : '#b9c2dc'} metalness={0.85} roughness={0.26} clearcoat={0.6} emissive={palette} emissiveIntensity={glow('lid') * 0.55} />
         </mesh>
         <mesh position={[0, 0.085, 0]}>
           <boxGeometry args={[1.9, 0.03, 1.9]} />
-          <meshStandardMaterial color={gold ? '#e8d6a0' : '#e3e8f7'} metalness={0.55} roughness={0.25} emissive={palette} emissiveIntensity={glow('lid') * 0.5} />
+          <meshStandardMaterial color={gold ? '#e8d6a0' : '#e3e8f7'} metalness={0.7} roughness={0.22} emissive={palette} emissiveIntensity={glow('lid') * 0.5} />
         </mesh>
         {[-0.5, 0, 0.5].map((z) => (
           <mesh key={z} position={[0, 0.105, z]}>
@@ -184,6 +354,13 @@ export function ChipPackage({ explode = 0, highlight = null, hue = 'violet', die
           </mesh>
         ))}
       </group>
+      {/* Gold bond wires: visible while assembled, fade out as the stack explodes */}
+      {wires.map((curve, i) => (
+        <mesh key={i}>
+          <tubeGeometry args={[curve, 10, 0.009, 6, false]} />
+          <meshStandardMaterial ref={(mat) => { wireMats.current[i] = mat }} color="#e8c77a" metalness={0.85} roughness={0.2} transparent />
+        </mesh>
+      ))}
     </group>
   )
 }

@@ -3,20 +3,11 @@ import type { ReactNode } from 'react'
 import { Hand, Layers } from 'lucide-react'
 import { useIntersection } from '../../hooks/useIntersection'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
-import { layerLabels } from './parts'
+import { layerLabels } from './layerLabels'
+import { webglSupported } from '../../lib/webgl'
 import type { LayerId } from './parts'
 
 const ChipScene = lazy(() => import('./ChipScene'))
-
-export function webglSupported() {
-  try {
-    const canvas = document.createElement('canvas')
-    const gl = canvas.getContext('webgl2')
-    if (!gl) return false
-    gl.getExtension('WEBGL_lose_context')?.loseContext()
-    return true
-  } catch { return false }
-}
 
 export function StaticChip({ label = 'Illustration of a layered semiconductor package' }: { label?: string }) {
   return (
