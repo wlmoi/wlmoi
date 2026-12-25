@@ -1,9 +1,23 @@
 import { useEffect, useMemo } from 'react'
 import { Canvas, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { OrbitControls } from '@react-three/drei'
-import { Capacitor, ChipPackage, Die, Drift, Inductor, Inverter, MiniPcb, Resistor } from './parts'
+import { Environment, Lightformer, OrbitControls } from '@react-three/drei'
+import { Capacitor, ChipPackage, Drift, Inductor, Inverter, MiniPcb, Resistor } from './parts'
+import { useContextGuard } from './useContextGuard'
 import type { LayerId } from './parts'
+
+/** Local studio environment: rendered in-app, no network fetch, crisp metal reflections. */
+export function StudioEnvironment() {
+  return (
+    <Environment resolution={256} frames={1}>
+      <color attach="background" args={['#060a14']} />
+      <Lightformer intensity={5} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} color="#a8d8ff" />
+      <Lightformer intensity={2.4} position={[-5, 1, -1]} rotation-y={Math.PI / 2} scale={[7, 2.4, 1]} color="#ff6b35" />
+      <Lightformer intensity={2.2} position={[5, 1, 0]} rotation-y={-Math.PI / 2} scale={[7, 2.4, 1]} color="#66d9d2" />
+      <Lightformer intensity={1.1} position={[0, -4, 3]} rotation-x={-Math.PI / 3} scale={[8, 3, 1]} color="#28345c" />
+    </Environment>
+  )
+}
 
 
 function frame(camera: THREE.Camera, fov: number, position: [number, number, number]) {
@@ -31,21 +45,20 @@ export default function ChipScene({ explode, highlight, paused, still, compact, 
   onInteract: () => void
 }) {
   const dpr = useMemo<[number, number]>(() => [1, compact ? 1.25 : 1.6], [compact])
+  const [glKey, guardCreated] = useContextGuard()
   return (
-    <Canvas dpr={dpr} frameloop={paused ? 'demand' : 'always'} camera={{ position: [0.8, 3.4, 8], fov: 34 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
+    <Canvas key={glKey} onCreated={({ gl }) => guardCreated(gl)} dpr={dpr} frameloop={paused ? 'demand' : 'always'} camera={{ position: [0.8, 3.4, 8], fov: 34 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
       <Rig compact={compact} />
-      <ambientLight intensity={0.9} />
-      <directionalLight position={[3, 6, 4]} intensity={2.2} color="#fff1e6" />
+      <ambientLight intensity={0.55} />
+      <directionalLight position={[3, 6, 4]} intensity={1.8} color="#fff1e6" />
       <pointLight position={[-4, 1.5, -2]} intensity={18} color="#ff7a3d" />
       <pointLight position={[4, 0.5, 3]} intensity={12} color="#66d9d2" />
+      <StudioEnvironment />
 
       <Drift rot={[0, 0.16, 0]} float={0.06} speed={0.5} tilt={[0.12, 0, 0]} still={still}>
         <ChipPackage explode={explode} highlight={highlight} hue="violet" dieKind="grid" size={1.05} />
       </Drift>
 
-      <Drift base={[2.9, 1.5, -0.8]} rot={[0.22, -0.34, 0.08]} float={0.16} speed={0.8} phase={1.4} still={still}>
-        <Die kind="pe" size={0.9} />
-      </Drift>
       {!compact ? (
         <>
           <Drift base={[-3.1, -1.25, 0.6]} rot={[0.05, 0.27, 0]} float={0.12} speed={0.55} phase={2.8} tilt={[0.35, 0, 0.08]} still={still}>

@@ -1,6 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { ArrowUpRight, Play, RotateCw, Square, Zap } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { person } from '../../data/portfolio'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { ParticlePortrait } from './ParticlePortrait'
@@ -95,33 +95,6 @@ const storyChapters: StoryChapter[] = [
   },
 ]
 
-const storyBeats = [
-  {
-    step: '01',
-    code: 'SPEC',
-    title: 'Model first',
-    line: 'Lock the math in Python or MATLAB before writing RTL.',
-  },
-  {
-    step: '02',
-    code: 'RTL',
-    title: 'Share and tighten',
-    line: 'Write clean SystemVerilog around DSP, SRAM, and timing budgets.',
-  },
-  {
-    step: '03',
-    code: 'SIM',
-    title: 'Break it early',
-    line: 'Run self checking scoreboards and assertions until zero mismatches remain.',
-  },
-  {
-    step: '04',
-    code: 'BOARD',
-    title: 'Prove on hardware',
-    line: 'Bring it up on FPGA hardware or close physical sign off cleanly.',
-  },
-]
-
 function WaveformCutIn() {
   return (
     <div className="xp4-wave-art" aria-hidden="true">
@@ -129,9 +102,9 @@ function WaveformCutIn() {
         <path d="M10 56H52V32H94V56H136V32H178V56H220V32H262V56H304V32H350" stroke="#66d9d2" strokeWidth="2.4" />
         <path d="M10 112H80V84H194V112H260V84H350" stroke="#ff6b35" strokeWidth="2.6" />
         <path d="M10 168H64L78 144H162L176 168H248L262 144H350" stroke="#f8fafc" strokeOpacity="0.82" strokeWidth="2" />
-        <text x="14" y="24" fill="#66d9d2" fontSize="10" fontFamily="IBM Plex Mono, monospace">CLK SVA</text>
-        <text x="14" y="78" fill="#ff9868" fontSize="10" fontFamily="IBM Plex Mono, monospace">APB PSEL</text>
-        <text x="14" y="136" fill="#cbd5e1" fontSize="10" fontFamily="IBM Plex Mono, monospace">SPI MOSI</text>
+        <text x="14" y="24" fill="#66d9d2" fontSize="10" fontFamily="Tahoma, Geneva, Verdana, sans-serif">CLK SVA</text>
+        <text x="14" y="78" fill="#ff9868" fontSize="10" fontFamily="Tahoma, Geneva, Verdana, sans-serif">APB PSEL</text>
+        <text x="14" y="136" fill="#cbd5e1" fontSize="10" fontFamily="Tahoma, Geneva, Verdana, sans-serif">SPI MOSI</text>
       </svg>
     </div>
   )
@@ -140,17 +113,15 @@ function WaveformCutIn() {
 export function AboutOverview() {
   const reducedMotion = useReducedMotion()
   const [activeId, setActiveId] = useState<string | null>(null)
-  const [activeBeat, setActiveBeat] = useState<number | null>(null)
-  const [isPlayingBeats, setIsPlayingBeats] = useState(false)
   const [spiralActive, setSpiralActive] = useState(false)
-  const [bladeActive, setBladeActive] = useState(false)
+  const [boardActive, setBoardActive] = useState(false)
   const [cutInKey, setCutInKey] = useState(0)
 
   const stageRef = useRef<HTMLDivElement>(null)
   const accordionRef = useRef<HTMLDivElement>(null)
-  const bladePlayedRef = useRef(false)
+  const boardPlayedRef = useRef(false)
   const spiralPlayedRef = useRef(false)
-  const bladeTimerRef = useRef<number | null>(null)
+  const boardTimerRef = useRef<number | null>(null)
   const spiralTimerRef = useRef<number | null>(null)
 
   const selectChapter = (id: string) => {
@@ -158,36 +129,16 @@ export function AboutOverview() {
     setCutInKey((k) => k + 1)
   }
 
-  const triggerBladeSlash = () => {
-    if (reducedMotion) return
-    if (bladeTimerRef.current !== null) window.clearTimeout(bladeTimerRef.current)
-    setBladeActive(false)
-    requestAnimationFrame(() => {
-      setBladeActive(true)
-      bladeTimerRef.current = window.setTimeout(() => setBladeActive(false), 1150)
-    })
-  }
-
-  const triggerSpiral = () => {
-    if (reducedMotion) return
-    if (spiralTimerRef.current !== null) window.clearTimeout(spiralTimerRef.current)
-    setSpiralActive(false)
-    requestAnimationFrame(() => {
-      setSpiralActive(true)
-      spiralTimerRef.current = window.setTimeout(() => setSpiralActive(false), 920)
-    })
-  }
-
   useEffect(() => {
-    if (reducedMotion || bladePlayedRef.current) return
+    if (reducedMotion || boardPlayedRef.current) return
     const node = stageRef.current
     if (!node || typeof IntersectionObserver === 'undefined') return
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
-          bladePlayedRef.current = true
-          setBladeActive(true)
-          bladeTimerRef.current = window.setTimeout(() => setBladeActive(false), 1150)
+          boardPlayedRef.current = true
+          setBoardActive(true)
+          boardTimerRef.current = window.setTimeout(() => setBoardActive(false), 1450)
           observer.disconnect()
         }
       },
@@ -196,7 +147,7 @@ export function AboutOverview() {
     observer.observe(node)
     return () => {
       observer.disconnect()
-      if (bladeTimerRef.current !== null) window.clearTimeout(bladeTimerRef.current)
+      if (boardTimerRef.current !== null) window.clearTimeout(boardTimerRef.current)
     }
   }, [reducedMotion])
 
@@ -222,14 +173,6 @@ export function AboutOverview() {
     }
   }, [reducedMotion])
 
-  useEffect(() => {
-    if (!isPlayingBeats || reducedMotion) return
-    const id = window.setInterval(() => {
-      setActiveBeat((prev) => (prev === null ? 0 : (prev + 1) % storyBeats.length))
-    }, 1700)
-    return () => window.clearInterval(id)
-  }, [isPlayingBeats, reducedMotion])
-
   const onChapterKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     let target: number | null = null
     if (event.key === 'ArrowRight' || event.key === 'ArrowDown') target = (index + 1) % storyChapters.length
@@ -243,19 +186,17 @@ export function AboutOverview() {
     requestAnimationFrame(() => buttons?.[target]?.focus())
   }
 
-  const currentBeat = activeBeat !== null ? storyBeats[activeBeat] : null
-  const beatPct = activeBeat !== null ? `${(activeBeat / (storyBeats.length - 1)) * 100}%` : '0%'
-
   return (
     <div ref={stageRef} className="xp4-stage">
       <div className="xp4-slash-bg" aria-hidden="true" />
 
-      {/* Persona 4 Sword-Slash Screen Split Overlay (plays on scroll-in or replay) */}
+      {/* Storyboard panel wipe: comic frames slam in, then clear the stage (plays once on scroll-in) */}
       {!reducedMotion ? (
-        <div className={`xp4-blade-overlay ${bladeActive ? 'is-slashing' : ''}`} aria-hidden="true">
-          <div className="xp4-blade-half xp4-blade-top" />
-          <div className="xp4-blade-half xp4-blade-bot" />
-          <div className="xp4-blade-beam" />
+        <div className={`xp4-storyboard-overlay ${boardActive ? 'is-playing' : ''}`} aria-hidden="true">
+          <div className="xp4-board-panel xp4-board-panel--1" />
+          <div className="xp4-board-panel xp4-board-panel--2" />
+          <div className="xp4-board-panel xp4-board-panel--3" />
+          <div className="xp4-board-panel xp4-board-panel--4" />
         </div>
       ) : null}
 
@@ -289,30 +230,8 @@ export function AboutOverview() {
         <div className="xp4-bar-head">
           <h3 id="xp4-chapters-heading">
             <span className="xp4-skew-num">04</span>
-            <span>Click a build to open its story.</span>
+            <span>Open a chapter: PPSN teaching, engineering experience, and the work in between.</span>
           </h3>
-          {!reducedMotion ? (
-            <div className="xp4-head-actions">
-              <button
-                type="button"
-                className="xp4-mini-btn"
-                data-blade-replay
-                onClick={triggerBladeSlash}
-              >
-                <Zap size={14} aria-hidden="true" />
-                <span>Blade cut</span>
-              </button>
-              <button
-                type="button"
-                className="xp4-mini-btn"
-                data-spiral-replay
-                onClick={triggerSpiral}
-              >
-                <RotateCw size={14} aria-hidden="true" />
-                <span>Spiral replay</span>
-              </button>
-            </div>
-          ) : null}
         </div>
 
         <div
@@ -389,71 +308,6 @@ export function AboutOverview() {
             )
           })}
         </div>
-      </div>
-
-      <div className="xp4-flow" aria-labelledby="xp4-flow-heading">
-        <div className="xp4-bar-head">
-          <h3 id="xp4-flow-heading">
-            <span className="xp4-skew-num">FLOW</span>
-            <span>How a build comes alive.</span>
-          </h3>
-          {!reducedMotion ? (
-            <button
-              type="button"
-              className="xp4-mini-btn"
-              data-flow-play
-              aria-pressed={isPlayingBeats}
-              onClick={() => {
-                setIsPlayingBeats((v) => {
-                  const next = !v
-                  if (next && activeBeat === null) setActiveBeat(0)
-                  return next
-                })
-              }}
-            >
-              {isPlayingBeats ? <Square size={13} aria-hidden="true" /> : <Play size={13} aria-hidden="true" />}
-              <span>{isPlayingBeats ? 'Stop' : 'Play sequence'}</span>
-            </button>
-          ) : null}
-        </div>
-
-        <div className="xp4-rail-wrap">
-          <div
-            className="xp4-rail-progress"
-            style={{ '--beat-pct': beatPct } as React.CSSProperties}
-            aria-hidden="true"
-          />
-          <ol className="xp4-beats" aria-label="Four engineering workflow stages">
-            {storyBeats.map((beat, i) => {
-              const isSelected = activeBeat === i
-              return (
-                <li key={beat.step}>
-                  <button
-                    type="button"
-                    className={`xp4-beat-btn ${isSelected ? 'is-active' : ''}`}
-                    data-beat-btn={beat.step}
-                    aria-pressed={isSelected}
-                    onClick={() => {
-                      setIsPlayingBeats(false)
-                      setActiveBeat((prev) => (prev === i ? null : i))
-                    }}
-                  >
-                    <span className="xp4-beat-step">{beat.step}</span>
-                    <strong>{beat.code}</strong>
-                    <span className="xp4-beat-title">{beat.title}</span>
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
-        </div>
-
-        {currentBeat ? (
-          <div className="xp4-beat-stage" key={currentBeat.step} aria-live="polite">
-            <span className="xp4-beat-badge">{currentBeat.step} {currentBeat.code}</span>
-            <p>{currentBeat.line}</p>
-          </div>
-        ) : null}
       </div>
     </div>
   )

@@ -15,9 +15,9 @@
   --border: 0 0% 18%;
   --input: 0 0% 18%;
   --destructive: 0 72% 51%;
-  --font-display: 'Instrument Serif', serif;
-  --font-body: 'Inter', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --font-display: Tahoma, 'Geneva', 'Verdana', sans-serif;
+  --font-body: Tahoma, 'Geneva', 'Verdana', sans-serif;
+  --font-mono: Tahoma, 'Geneva', 'Verdana', sans-serif;
 }
 
 html {
@@ -1785,7 +1785,6 @@ button.highlight-image{display:block;width:100%;text-align:left;cursor:zoom-in}
 .chip-package .model-volume>i{background:var(--volume-side);border:0;box-shadow:none}.chip-package .model-volume>.volume-bottom{background:var(--volume-bottom)}
 
 /* Keep the 3D stage vivid and its mobile controls readable. */
-.stage-gesture-hint { color: #a4b5ca; font: 10px/1.5 var(--font-mono); letter-spacing: .015em; }
 .keyboard-stage.is-silicon .hero-stage-canvas { top: 45px; bottom: 0; }
 .keyboard-stage.is-silicon .stage-controls { margin-left: auto; }
 .chip-board { cursor: pointer; }
@@ -1817,7 +1816,6 @@ button.highlight-image{display:block;width:100%;text-align:left;cursor:zoom-in}
   .keyboard-skill-copy p { font-size: 12px; line-height: 1.55; }
   .keyboard-skill-copy a { min-height: 36px; font-size: 11px; }
   .keyboard-audio { font-size: 11px; }
-  .stage-gesture-hint { font-size: 10px; }
   .keyboard-stage.is-silicon .hero-stage-canvas { top: 80px; bottom: 100px; }
   .keyboard-stage.is-silicon .stage-controls { align-self: flex-end; }
   .chip-board { width: min(280px, 88vw); }

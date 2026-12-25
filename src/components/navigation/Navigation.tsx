@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { person } from '../../data/portfolio'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
+import { scrollToSection } from '../../lib/scroll'
 
 const links = [
   ['Home', 'home'], ['Profile', 'profile'], ['Expertise', 'expertise'],
@@ -87,7 +88,12 @@ export function Navigation({ activeId }: { activeId: string }) {
           </div>
           <nav aria-label="Page sections" className="mobile-menu-links">
             {links.map(([label, id]) => (
-              <a key={id} href={`#${id}`} onClick={closeMenu} aria-current={activeId === id ? 'location' : undefined}>
+              <a key={id} href={`#${id}`} onClick={(event) => {
+                event.preventDefault()
+                closeMenu()
+                scrollToSection(id, reducedMotion)
+                history.replaceState(null, '', `#${id}`)
+              }} aria-current={activeId === id ? 'location' : undefined}>
                 <span>{label}</span><ArrowUpRight size={16} aria-hidden="true" />
               </a>
             ))}
