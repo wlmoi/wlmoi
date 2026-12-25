@@ -1,4 +1,4 @@
-import { Component, Suspense, lazy, useEffect, useRef, useState } from 'react'
+import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { ArrowDown, ArrowDownRight } from 'lucide-react'
 import { useIntersection } from '../../hooks/useIntersection'
@@ -21,17 +21,17 @@ type Chapter = {
 
 const chapters: Chapter[] = [
   {
-    kicker: 'Chapter 01: The mission',
+    kicker: 'Chapter 01: Identifying needs',
     title: 'Every build starts as a promise: it has to work.',
-    body: 'First the hardware has to earn trust, then the software makes it sing. This is the loop I live by, told through the chip it ships in. Scroll and the stack opens up, stage by stage.',
+    body: 'And a promise starts with listening. Before any RTL or code, I sit with users and stakeholders to identify real needs, turn them into clear objectives and written specifications, and agree on acceptance criteria everyone signs. That target is what every later stage has to hit. Scroll and the stack opens up, stage by stage.',
     layer: null,
     explode: 0,
-    stat: 6,
-    statUnit: 'stages of the loop',
+    stat: 100,
+    statUnit: '% scoped from user needs',
   },
   {
     kicker: 'Chapter 02: Verify intensely',
-    title: 'First, verify like you want it to fail.',
+    title: 'Then, verify like you want it to fail.',
     body: 'Every block gets SystemVerilog testbenches, assertions, and scoreboards that try to break it before silicon ever can. On IGOR, 256 reference vectors tore through the RTL and not one answer came back wrong.',
     layer: 'die',
     explode: 1,
@@ -40,7 +40,7 @@ const chapters: Chapter[] = [
   },
   {
     kicker: 'Chapter 03: Coverage closure',
-    title: 'Then coverage closes the net.',
+    title: 'Coverage closes the net.',
     body: 'Functional and code coverage map every branch and toggle, so untested logic has nowhere to hide. Jetson to FPGA, 98 of 98 request patterns made the round trip.',
     layer: 'interposer',
     explode: 1,
@@ -83,10 +83,6 @@ const orbitIcons = [
   { name: 'Claude', src: '/icons/lobe-claude-color.svg' },
 ] as const
 
-function easeOutCubic(t: number) {
-  return 1 - Math.pow(1 - t, 3)
-}
-
 class Boundary extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   state = { failed: false }
   static getDerivedStateFromError() { return { failed: true } }
@@ -108,32 +104,41 @@ export function ChipStory() {
     return () => window.removeEventListener('resize', onResize)
   }, [])
 
-  // Persona-style blade cutscene: the viewport splits open the first time the story enters view.
+  // Persona-style blade cutscene: replays every time the story re-enters view,
+  // and when scrolling back up to the opening promise. Cooldown keeps it classy.
   const [bladeActive, setBladeActive] = useState(false)
-  const bladePlayedRef = useRef(false)
+  const [bladeKey, setBladeKey] = useState(0)
   const bladeTimerRef = useRef<number | null>(null)
+  const lastBladeRef = useRef(0)
+  const prevIndexRef = useRef(0)
+
+  const playBlade = useCallback(() => {
+    const now = Date.now()
+    if (now - lastBladeRef.current < 6000) return
+    lastBladeRef.current = now
+    setBladeKey((key) => key + 1)
+    setBladeActive(true)
+    if (bladeTimerRef.current !== null) window.clearTimeout(bladeTimerRef.current)
+    bladeTimerRef.current = window.setTimeout(() => setBladeActive(false), 1500)
+  }, [])
 
   useEffect(() => {
-    if (reducedMotion || bladePlayedRef.current) return
+    if (reducedMotion) return
     const node = pinRef.current
     if (!node || typeof IntersectionObserver === 'undefined') return
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          bladePlayedRef.current = true
-          setBladeActive(true)
-          bladeTimerRef.current = window.setTimeout(() => setBladeActive(false), 1400)
-          observer.disconnect()
-        }
+        if (entries.some((entry) => entry.isIntersecting)) playBlade()
       },
-      { threshold: 0.3 },
+      { threshold: 0.25 },
     )
     observer.observe(node)
-    return () => {
-      observer.disconnect()
-      if (bladeTimerRef.current !== null) window.clearTimeout(bladeTimerRef.current)
-    }
-  }, [reducedMotion, pinRef])
+    return () => observer.disconnect()
+  }, [reducedMotion, pinRef, playBlade])
+
+  useEffect(() => () => {
+    if (bladeTimerRef.current !== null) window.clearTimeout(bladeTimerRef.current)
+  }, [])
 
   useEffect(() => {
     if (reducedMotion || !canRender) return
@@ -144,6 +149,10 @@ export function ChipStory() {
       const rect = node.getBoundingClientRect()
       const total = rect.height - window.innerHeight
       const next = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0
+      // Scrolling back up to the opening promise line re-strikes the blade.
+      const idx = Math.min(chapters.length - 1, Math.floor(next * chapters.length))
+      if (idx === 0 && prevIndexRef.current >= 2) playBlade()
+      prevIndexRef.current = idx
       setProgress((prev) => (Math.abs(prev - next) > 0.002 ? next : prev))
     }
     const onScroll = () => {
@@ -158,7 +167,7 @@ export function ChipStory() {
       window.removeEventListener('resize', onScroll)
       cancelAnimationFrame(raf)
     }
-  }, [reducedMotion, canRender])
+  }, [reducedMotion, canRender, playBlade])
 
   // Flat, calm reading mode: no pin, no WebGL, the story still reads end to end.
   if (reducedMotion || !canRender) {
@@ -195,13 +204,11 @@ export function ChipStory() {
 
   const scaled = progress * chapters.length
   const index = Math.min(chapters.length - 1, Math.floor(scaled))
-  const local = Math.min(1, Math.max(0, scaled - index))
   const chapter = chapters[index]
-  const statValue = Math.round(easeOutCubic(local) * chapter.stat)
   const pct = Math.round(progress * 100)
 
   return (
-    <section ref={sectionRef} className="xh-story" aria-label="The story of a chip, layer by layer" style={{ height: `${(chapters.length + 0.5) * 100}vh` }}>
+    <section ref={sectionRef} className={`xh-story${bladeActive ? ' xh-story--struck' : ''}`} aria-label="The story of a chip, layer by layer" style={{ height: `${(chapters.length + 0.5) * 100}vh` }}>
       <div ref={pinRef} className="xh-story-pin">
         <div className="xh-story-stars" aria-hidden="true" />
         <div className="xh-story-grid">
@@ -210,7 +217,7 @@ export function ChipStory() {
             <h2>{chapter.title}</h2>
             <p className="xh-story-body">{chapter.body}</p>
             <p className="xh-story-stat" aria-hidden="true">
-              <strong>{statValue}</strong>
+              <strong>{chapter.stat}</strong>
               <span>{chapter.statUnit}</span>
             </p>
             <p className="sr-only" aria-live="polite">{chapter.kicker}. {chapter.title}</p>
@@ -221,7 +228,7 @@ export function ChipStory() {
           <div className="xh-story-canvas" role="img" aria-label="A layered semiconductor package that disassembles as you scroll">
             <Boundary fallback={<StaticChip />}>
               <Suspense fallback={<StaticChip />}>
-                <ChipStoryScene progress={progress} explode={chapter.explode} highlight={chapter.layer} paused={!visible} compact={compact} showOrbit={index >= 4} />
+                <ChipStoryScene progress={progress} explode={chapter.explode} highlight={chapter.layer} paused={!visible || bladeActive} compact={compact} showOrbit={index >= 4} />
               </Suspense>
             </Boundary>
           </div>
@@ -240,12 +247,19 @@ export function ChipStory() {
         <span className="xh-story-hint" aria-hidden="true"><ArrowDown size={13} /> Keep scrolling, the story assembles itself</span>
       </div>
       {bladeActive ? (
-        <div className="xh-blade" aria-hidden="true">
+        <div className="xh-blade" key={bladeKey} aria-hidden="true">
+          <div className="xh-blade__half xh-blade__half--top"><span className="xh-blade__edge" /></div>
+          <div className="xh-blade__half xh-blade__half--bottom"><span className="xh-blade__edge" /></div>
+          <div className="xh-blade__lines" />
           <div className="xh-blade__flash" />
-          <div className="xh-blade__half xh-blade__half--top" />
-          <div className="xh-blade__half xh-blade__half--bottom" />
           <div className="xh-blade__slash" />
-          <div className="xh-blade__slash xh-blade__slash--echo" />
+          <div className="xh-blade__slash xh-blade__slash--cyan" />
+          <div className="xh-blade__slash xh-blade__slash--pink" />
+          <span className="xh-blade__shard xh-blade__shard--1" />
+          <span className="xh-blade__shard xh-blade__shard--2" />
+          <span className="xh-blade__shard xh-blade__shard--3" />
+          <span className="xh-blade__shard xh-blade__shard--4" />
+          <span className="xh-blade__shard xh-blade__shard--5" />
         </div>
       ) : null}
     </section>

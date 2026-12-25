@@ -3,11 +3,11 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Billboard, OrbitControls, RoundedBox, useTexture } from '@react-three/drei'
 import { ChipPackage, Drift } from '../three/parts'
+import { useContextGuard } from '../three/useContextGuard'
 import type { LayerId } from '../three/parts'
 import { StudioEnvironment } from '../three/ChipScene'
 
-const CAM_FROM = new THREE.Vector3(0.8, 3.4, 8)
-const CAM_TO = new THREE.Vector3(1.35, 2.75, 5.7)
+const CAM_DIR = new THREE.Vector3(0.19, 0.44, 0.88).normalize()
 
 const AI_ICONS = [
   { name: 'Antigravity', url: '/icons/lobe-antigravity-color.svg', glow: '#ffb47e' },
@@ -15,26 +15,35 @@ const AI_ICONS = [
   { name: 'Claude', url: '/icons/lobe-claude-color.svg', glow: '#ff9a6a' },
 ] as const
 
-function applyRig(camera: THREE.Camera, fov: number, from: THREE.Vector3, to: THREE.Vector3, zoom: number) {
-  if (camera instanceof THREE.PerspectiveCamera) {
-    camera.fov = fov
-    camera.updateProjectionMatrix()
+type FitControls = { target: THREE.Vector3; update: () => void } | null
+
+/** Positions the camera so the whole stack (plus orbiting badges) always fits the view. */
+function applyFit(camera: THREE.Camera, controls: FitControls, aspect: number, compact: boolean, zoom: number, orbit: boolean) {
+  if (!(camera instanceof THREE.PerspectiveCamera)) return
+  const fov = compact ? 46 : 38
+  camera.fov = fov
+  camera.updateProjectionMatrix()
+  const center = new THREE.Vector3(0, 0.12 + zoom * 0.52, 0)
+  const radius = 1.9 + zoom * 0.4 + (orbit ? 0.55 : 0)
+  const vfov = THREE.MathUtils.degToRad(fov) / 2
+  const hfov = Math.atan(Math.tan(vfov) * Math.max(0.35, aspect))
+  const dist = (radius / Math.sin(Math.min(vfov, hfov))) * 1.08
+  camera.position.copy(center).addScaledVector(CAM_DIR, dist)
+  camera.lookAt(center)
+  if (controls) {
+    controls.target.copy(center)
+    controls.update()
   }
-  camera.position.lerpVectors(from, to, zoom)
-  camera.lookAt(0, 0.1 + zoom * 0.25, 0)
 }
 
-/** Camera eases closer as the story (and the explode) progresses. */
-function Rig({ zoom, compact }: { zoom: number; compact: boolean }) {
+/** Fit-based framing: nothing clips, on any aspect ratio. */
+function Rig({ zoom, compact, orbit }: { zoom: number; compact: boolean; orbit: boolean }) {
   const { camera, size, invalidate } = useThree()
+  const controls = useThree((state) => state.controls) as FitControls
   useEffect(() => {
-    const aspect = size.width / Math.max(1, size.height)
-    const fov = Math.min(58, 34 * Math.max(1, 1.5 / aspect))
-    const from = compact ? new THREE.Vector3(0.5, 3.6, 8.6) : CAM_FROM
-    const to = compact ? new THREE.Vector3(0.9, 3, 6.4) : CAM_TO
-    applyRig(camera, fov, from, to, zoom)
+    applyFit(camera, controls, size.width / Math.max(1, size.height), compact, zoom, orbit)
     invalidate()
-  }, [camera, size.width, size.height, invalidate, zoom, compact])
+  }, [camera, controls, size.width, size.height, invalidate, zoom, compact, orbit])
   return null
 }
 
@@ -110,10 +119,11 @@ export default function ChipStoryScene({ progress, explode, highlight, paused, c
   showOrbit: boolean
 }) {
   const dpr = useMemo<[number, number]>(() => [1, compact ? 1.25 : 1.6], [compact])
+  const [glKey, guardCreated] = useContextGuard()
   const zoom = Math.min(1, Math.max(0, explode * 0.85 + progress * 0.15))
   return (
-    <Canvas dpr={dpr} frameloop={paused ? 'demand' : 'always'} camera={{ position: [0.8, 3.4, 8], fov: 34 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
-      <Rig zoom={zoom} compact={compact} />
+    <Canvas key={glKey} onCreated={({ gl }) => guardCreated(gl)} dpr={dpr} frameloop={paused ? 'demand' : 'always'} camera={{ position: [1.2, 2.9, 5.6], fov: 38 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
+      <Rig zoom={zoom} compact={compact} orbit={showOrbit} />
       <ambientLight intensity={0.55} />
       <directionalLight position={[3, 6, 4]} intensity={1.8} color="#fff1e6" />
       <pointLight position={[-4, 1.5, -2]} intensity={16} color="#ff7a3d" />
@@ -121,7 +131,7 @@ export default function ChipStoryScene({ progress, explode, highlight, paused, c
       <StudioEnvironment />
       <ScrollSpin progress={progress} explode={explode} highlight={highlight} />
       <AiOrbit show={showOrbit} />
-      <OrbitControls enableZoom={false} enablePan={false} enableDamping minPolarAngle={0.5} maxPolarAngle={1.75} rotateSpeed={0.55} />
+      <OrbitControls makeDefault enableZoom={false} enablePan={false} enableDamping minPolarAngle={0.5} maxPolarAngle={1.75} rotateSpeed={0.55} />
     </Canvas>
   )
 }

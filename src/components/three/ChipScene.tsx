@@ -3,6 +3,7 @@ import { Canvas, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Environment, Lightformer, OrbitControls } from '@react-three/drei'
 import { Capacitor, ChipPackage, Drift, Inductor, Inverter, MiniPcb, Resistor } from './parts'
+import { useContextGuard } from './useContextGuard'
 import type { LayerId } from './parts'
 
 /** Local studio environment: rendered in-app, no network fetch, crisp metal reflections. */
@@ -44,8 +45,9 @@ export default function ChipScene({ explode, highlight, paused, still, compact, 
   onInteract: () => void
 }) {
   const dpr = useMemo<[number, number]>(() => [1, compact ? 1.25 : 1.6], [compact])
+  const [glKey, guardCreated] = useContextGuard()
   return (
-    <Canvas dpr={dpr} frameloop={paused ? 'demand' : 'always'} camera={{ position: [0.8, 3.4, 8], fov: 34 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
+    <Canvas key={glKey} onCreated={({ gl }) => guardCreated(gl)} dpr={dpr} frameloop={paused ? 'demand' : 'always'} camera={{ position: [0.8, 3.4, 8], fov: 34 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
       <Rig compact={compact} />
       <ambientLight intensity={0.55} />
       <directionalLight position={[3, 6, 4]} intensity={1.8} color="#fff1e6" />

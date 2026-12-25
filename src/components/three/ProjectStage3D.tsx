@@ -4,6 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { ChipPackage, Drift, SmallIc } from './parts'
+import { useContextGuard } from './useContextGuard'
 
 const accents = ['#f2c14e', '#4fd6a0', '#ff7a33']
 
@@ -448,8 +449,9 @@ function Rig() {
 }
 
 export default function ProjectStage3D({ active, paused, still, rotatable = true }: { active: number, paused: boolean, still: boolean, rotatable?: boolean }) {
+  const [glKey, guardCreated] = useContextGuard()
   return (
-    <Canvas dpr={[1, 1.5]} frameloop={paused ? 'demand' : 'always'} camera={{ position: [0.4, 3.2, 7.6], fov: 32 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
+    <Canvas key={glKey} onCreated={({ gl }) => guardCreated(gl)} dpr={[1, 1.5]} frameloop={paused ? 'demand' : 'always'} camera={{ position: [0.4, 3.2, 7.6], fov: 32 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
       <Rig />
       <ambientLight intensity={0.9} />
       <directionalLight position={[3, 6, 4]} intensity={2.1} color="#fff1e6" />
