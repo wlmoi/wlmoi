@@ -238,7 +238,15 @@ export function ParticlePortrait({ src, alt }: ParticlePortraitProps) {
             className="xa-portrait-canvas"
           />
         ) : null}
+        <span className="xa-portrait-sheen" aria-hidden="true" />
+        <span className="xa-portrait-stars" aria-hidden="true" />
+        <span className="xa-portrait-scan" aria-hidden="true" />
       </div>
+      <span className="xa-portrait-strip" aria-hidden="true">
+        <b>WA / P4</b>
+        <i>Midnight Channel</i>
+        <em>Specialist</em>
+      </span>
     </div>
   )
 }

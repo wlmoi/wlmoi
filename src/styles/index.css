@@ -15,9 +15,9 @@
   --border: 0 0% 18%;
   --input: 0 0% 18%;
   --destructive: 0 72% 51%;
-  --font-display: 'Instrument Serif', serif;
-  --font-body: 'Inter', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
+  --font-display: Tahoma, 'Geneva', 'Verdana', sans-serif;
+  --font-body: Tahoma, 'Geneva', 'Verdana', sans-serif;
+  --font-mono: Tahoma, 'Geneva', 'Verdana', sans-serif;
 }
 
 html {
