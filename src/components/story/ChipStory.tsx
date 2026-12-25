@@ -21,58 +21,58 @@ type Chapter = {
 
 const chapters: Chapter[] = [
   {
-    kicker: 'Chapter 01: Identifying needs',
+    kicker: 'Chapter 01: Identifying Needs',
     title: 'Every build starts as a promise: it has to work.',
-    body: 'And a promise starts with listening. Before any RTL or code, I sit with users and stakeholders to identify real needs, turn them into clear objectives and written specifications, and agree on acceptance criteria everyone signs. That target is what every later stage has to hit. Scroll and the stack opens up, stage by stage.',
+    body: 'A promise starts with listening. Before writing RTL or code, I work to understand what users actually need. I translate those needs into clear objectives, measurable specifications, and agreed acceptance criteria. These define what the finished system must achieve.',
     layer: null,
     explode: 0,
     stat: 100,
     statUnit: '% scoped from user needs',
   },
   {
-    kicker: 'Chapter 02: Verify intensely',
-    title: 'Then, verify like you want it to fail.',
-    body: 'Every block gets SystemVerilog testbenches, assertions, and scoreboards that try to break it before silicon ever can. On IGOR, 256 reference vectors tore through the RTL and not one answer came back wrong.',
+    kicker: 'Chapter 02: Exploring Solutions',
+    title: 'The first solution is rarely the best one.',
+    body: 'I research existing approaches, develop alternative concepts, then compare their trade-offs in cost, performance, reliability, and complexity. Every design decision needs a reason that can be explained.',
+    layer: 'lid',
+    explode: 0.45,
+    stat: 4,
+    statUnit: 'trade-off axes compared',
+  },
+  {
+    kicker: 'Chapter 03: Designing the System',
+    title: 'Complexity becomes manageable when every part has a purpose.',
+    body: 'I break the system into functional blocks, define their interfaces, and model how data moves between them. From hardware architecture to software behavior, each component must contribute to the original specifications.',
+    layer: 'interposer',
+    explode: 1,
+    stat: 4,
+    statUnit: 'layers, each with a purpose',
+  },
+  {
+    kicker: 'Chapter 04: Building the Solution',
+    title: 'Turn the design into something real.',
+    body: 'I develop working prototypes through RTL, software, embedded systems, or circuit design, depending on the problem. I implement and test individual components before integrating them into a complete system. Each iteration brings the design closer to its intended behavior.',
     layer: 'die',
+    explode: 1,
+    stat: 77,
+    statUnit: '% buffer area saved on GAN',
+  },
+  {
+    kicker: 'Chapter 05: Verifying the Results',
+    title: 'Trust is earned through evidence.',
+    body: 'I compare actual results against the original acceptance criteria using simulations, reference models, testbenches, and hardware measurements. I investigate failures, test boundary conditions, then repeat the process until the evidence supports the design.',
+    layer: 'substrate',
     explode: 1,
     stat: 256,
     statUnit: 'vectors, zero mismatches',
   },
   {
-    kicker: 'Chapter 03: Coverage closure',
-    title: 'Coverage closes the net.',
-    body: 'Functional and code coverage map every branch and toggle, so untested logic has nowhere to hide. Jetson to FPGA, 98 of 98 request patterns made the round trip.',
-    layer: 'interposer',
-    explode: 1,
-    stat: 98,
-    statUnit: 'of 98 checks passed',
-  },
-  {
-    kicker: 'Chapter 04: Sign-off and silicon',
-    title: 'Only then does it become silicon.',
-    body: 'The GAN accelerator closed DRC, LVS, XOR, and antenna checks with zero violations on an open GF180MCU flow, and the result buffer came back 77% smaller.',
-    layer: 'substrate',
-    explode: 1,
-    stat: 77,
-    statUnit: '% area saved',
-  },
-  {
-    kicker: 'Chapter 05: The software glue',
-    title: 'Hardware is only half of my story.',
-    body: 'I build the software around the silicon too: edge AI apps on Jetson, an interactive RTL explorer on the web, vector search pipelines, and the Python and JavaScript automation from my Alcon internship. Antigravity, Codex, and Claude run in my daily loop, so my workflow stays AI native from testbench to deployment.',
-    layer: 'lid',
-    explode: 1,
-    stat: 5,
-    statUnit: 'software stacks in play',
-  },
-  {
-    kicker: 'Finale: Proven',
-    title: 'Verify. Cover. Route. Ship.',
-    body: 'The result: a live FPGA inference in 138 microseconds, measured on hardware, not hoped for in simulation. Scroll on and see what survived first contact.',
+    kicker: 'Chapter 06: Delivering Meaningful Impact',
+    title: 'A working system should remain useful beyond its first demonstration.',
+    body: 'I document design decisions, communicate limitations, and make the results reproducible. Feedback from real users helps guide further improvements. To me, successful engineering means delivering something reliable that people can actually use.',
     layer: null,
     explode: 0,
     stat: 138,
-    statUnit: 'µs FPGA inference',
+    statUnit: 'µs measured FPGA inference',
     cta: { href: '#work', label: 'See the builds' },
   },
 ]
@@ -184,7 +184,7 @@ export function ChipStory() {
                 <h3>{chapter.title}</h3>
                 <p>{chapter.body}</p>
                 <p className="xh-story-stat-inline"><strong>{chapter.stat}</strong> {chapter.statUnit}</p>
-                {chapterIndex === 4 ? (
+                {chapterIndex === 3 ? (
                   <p className="xh-story-ai-row">
                     {orbitIcons.map((icon) => (
                       <span key={icon.name}><img src={icon.src} alt="" width={20} height={20} loading="lazy" decoding="async" /> {icon.name}</span>
@@ -228,7 +228,7 @@ export function ChipStory() {
           <div className="xh-story-canvas" role="img" aria-label="A layered semiconductor package that disassembles as you scroll">
             <Boundary fallback={<StaticChip />}>
               <Suspense fallback={<StaticChip />}>
-                <ChipStoryScene progress={progress} explode={chapter.explode} highlight={chapter.layer} paused={!visible || bladeActive} compact={compact} showOrbit={index >= 4} />
+                <ChipStoryScene progress={progress} explode={chapter.explode} highlight={chapter.layer} paused={!visible || bladeActive} compact={compact} showOrbit={index >= 3 && index <= 4} />
               </Suspense>
             </Boundary>
           </div>
