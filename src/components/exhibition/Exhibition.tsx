@@ -35,6 +35,8 @@ export function Exhibition() {
   const next = showcase[wrap(index + 1)]
   const prev = showcase[wrap(index - 1)]
 
+  const autoAdvance = useRef<number>(0)
+
   const go = useCallback((to: number, dir?: 'next' | 'prev') => {
     const target = wrap(to)
     setDirection(dir ?? (target > index || (index === showcase.length - 1 && target === 0) ? 'next' : 'prev'))
@@ -43,6 +45,22 @@ export function Exhibition() {
     setPhoto(0)
     setTab('Overview')
   }, [index])
+
+  // Auto-cycle 01, 02, 03, 01 every 30 s while the showcase is on screen. Manual jumps reset the timer.
+  useEffect(() => {
+    if (reducedMotion || !visible) return
+    const id = window.setInterval(() => {
+      if (document.hidden) return
+      if (Date.now() - autoAdvance.current < 29000) return
+      go(index + 1, 'next')
+    }, 30000)
+    return () => window.clearInterval(id)
+  }, [reducedMotion, visible, index, go])
+
+  const goManual = useCallback((to: number, dir?: 'next' | 'prev') => {
+    autoAdvance.current = Date.now()
+    go(to, dir)
+  }, [go])
 
   useEffect(() => {
     const open = () => setMoreOpen(true)
@@ -70,7 +88,7 @@ export function Exhibition() {
     if (!start) return
     const dx = event.clientX - start.x
     const dy = event.clientY - start.y
-    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) go(index + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev')
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) goManual(index + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev')
   }
 
   const image = project.work.images[Math.min(photo, project.work.images.length - 1)]
@@ -104,7 +122,7 @@ export function Exhibition() {
       return
     }
     const targetIdx = showcase.findIndex((item) => item.id === selected)
-    if (targetIdx >= 0) go(targetIdx)
+    if (targetIdx >= 0) goManual(targetIdx)
   }
 
   return (
@@ -123,11 +141,11 @@ export function Exhibition() {
               onChange={onShowcaseSelect}
               align="right"
             />
-            <button type="button" className="xe-arrow" onClick={() => go(index - 1, 'prev')} aria-label={`Previous project, ${prev.short}`}>
+            <button type="button" className="xe-arrow" onClick={() => goManual(index - 1, 'prev')} aria-label={`Previous project, ${prev.short}`}>
               <ArrowLeft size={18} aria-hidden="true" /><span><small>Previous</small>{prev.short}</span>
             </button>
             <p className="xe-count" aria-live="polite"><strong>{String(index + 1).padStart(2, '0')}</strong> of {String(showcase.length).padStart(2, '0')}</p>
-            <button type="button" className="xe-arrow xe-arrow-next" onClick={() => go(index + 1, 'next')} aria-label={`Next project, ${next.short}`}>
+            <button type="button" className="xe-arrow xe-arrow-next" onClick={() => goManual(index + 1, 'next')} aria-label={`Next project, ${next.short}`}>
               <span><small>Next</small>{next.short}</span><ArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
@@ -136,7 +154,7 @@ export function Exhibition() {
         <div role="tablist" aria-label="Choose a project" className="xe-dots">
           {showcase.map((item, i) => (
             <button key={item.id} type="button" role="tab" id={`xe-tab-${item.id}`} aria-selected={i === index} aria-controls="xe-slide" tabIndex={i === index ? 0 : -1}
-              onClick={() => go(i)} onKeyDown={(event) => onTabKey(event, showcase.length, index, (value) => go(value))}>
+              onClick={() => goManual(i)} onKeyDown={(event) => onTabKey(event, showcase.length, index, (value) => goManual(value))}>
               <i aria-hidden="true" /><span>{item.short}</span>
             </button>
           ))}
@@ -180,7 +198,7 @@ export function Exhibition() {
                 </figure>
               )}
 
-              <button type="button" className="xe-peek" onClick={() => go(index + 1, 'next')} aria-label={`Show next project, ${next.short}`}>
+              <button type="button" className="xe-peek" onClick={() => goManual(index + 1, 'next')} aria-label={`Show next project, ${next.short}`}>
                 <span className="xe-peek-img" style={{ backgroundImage: `url(${next.preview})` }} aria-hidden="true" />
                 <span className="xe-peek-text"><small>Up next</small>{next.short}</span>
                 <ArrowRight size={14} aria-hidden="true" />

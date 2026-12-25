@@ -3,6 +3,7 @@ import { Routes, Route } from 'react-router-dom'
 import { Hero } from './components/hero/Hero'
 import { Dock } from './components/navigation/Dock'
 import { ScrollProgress } from './components/navigation/ScrollProgress'
+import { ChipStory } from './components/story/ChipStory'
 import { Exhibition } from './components/exhibition/Exhibition'
 import { Background } from './components/background/Background'
 import { Closing } from './components/closing/Closing'
@@ -68,6 +69,7 @@ function PortfolioPage() {
       <Dock />
       <main id="main-content">
         <Hero />
+        <ChipStory />
         <Exhibition />
         <Background />
         <Closing />

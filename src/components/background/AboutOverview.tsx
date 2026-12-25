@@ -129,9 +129,9 @@ function WaveformCutIn() {
         <path d="M10 56H52V32H94V56H136V32H178V56H220V32H262V56H304V32H350" stroke="#66d9d2" strokeWidth="2.4" />
         <path d="M10 112H80V84H194V112H260V84H350" stroke="#ff6b35" strokeWidth="2.6" />
         <path d="M10 168H64L78 144H162L176 168H248L262 144H350" stroke="#f8fafc" strokeOpacity="0.82" strokeWidth="2" />
-        <text x="14" y="24" fill="#66d9d2" fontSize="10" fontFamily="IBM Plex Mono, monospace">CLK SVA</text>
-        <text x="14" y="78" fill="#ff9868" fontSize="10" fontFamily="IBM Plex Mono, monospace">APB PSEL</text>
-        <text x="14" y="136" fill="#cbd5e1" fontSize="10" fontFamily="IBM Plex Mono, monospace">SPI MOSI</text>
+        <text x="14" y="24" fill="#66d9d2" fontSize="10" fontFamily="Tahoma, Geneva, Verdana, sans-serif">CLK SVA</text>
+        <text x="14" y="78" fill="#ff9868" fontSize="10" fontFamily="Tahoma, Geneva, Verdana, sans-serif">APB PSEL</text>
+        <text x="14" y="136" fill="#cbd5e1" fontSize="10" fontFamily="Tahoma, Geneva, Verdana, sans-serif">SPI MOSI</text>
       </svg>
     </div>
   )
