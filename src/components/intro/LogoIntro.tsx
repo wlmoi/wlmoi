@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 const KEY = 'founding-intro-seen'
-const TURN = 2.6
+const TURN = 2.0
 
 function shouldPlay() {
   try {
@@ -31,7 +31,7 @@ export function LogoIntro() {
     setPhase((current) => {
       if (current !== 'play') return current
       if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current)
-      exitTimerRef.current = window.setTimeout(() => setPhase('off'), 780)
+      exitTimerRef.current = window.setTimeout(() => setPhase('off'), 620)
       return 'leave'
     })
   }, [])
@@ -72,7 +72,7 @@ export function LogoIntro() {
       <div className="xi-content">
         <svg className="xi-traces" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           {TRACES.map((d, i) => <path key={`b${i}`} d={d} className="xi-trace" />)}
-          {TRACES.map((d, i) => <path key={`p${i}`} d={d} className="xi-pulse" style={{ animationDelay: `${0.08 + i * 0.08}s` }} pathLength={1000} />)}
+          {TRACES.slice(0, 5).map((d, i) => <path key={`p${i}`} d={d} className="xi-pulse" style={{ animationDelay: `${0.08 + i * 0.08}s` }} pathLength={1000} />)}
         </svg>
 
         <div className="xi-center-stage" aria-hidden="true">
