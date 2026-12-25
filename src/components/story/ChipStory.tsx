@@ -3,7 +3,8 @@ import type { ReactNode } from 'react'
 import { ArrowDown, ArrowDownRight } from 'lucide-react'
 import { useIntersection } from '../../hooks/useIntersection'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
-import { StaticChip, webglSupported } from '../three/HeroChip'
+import { StaticChip } from '../three/HeroChip'
+import { webglSupported } from '../../lib/webgl'
 import type { LayerId } from '../three/parts'
 
 const ChipStoryScene = lazy(() => import('./ChipStoryScene'))

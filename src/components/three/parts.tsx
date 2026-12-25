@@ -218,13 +218,8 @@ function traceTexture(accent: string) {
   return texture
 }
 
-export type LayerId = 'lid' | 'die' | 'interposer' | 'substrate'
-export const layerLabels: Array<{ id: LayerId, label: string, detail: string }> = [
-  { id: 'lid', label: 'Heat spreader', detail: 'A metal lid that moves heat away from the die.' },
-  { id: 'die', label: 'Silicon die', detail: 'The chip itself, where the logic and memory live.' },
-  { id: 'interposer', label: 'Bumps and interposer', detail: 'Tiny solder bumps connect the die to the package.' },
-  { id: 'substrate', label: 'Package substrate', detail: 'Routes signals out to the pads and pins.' },
-]
+export type { LayerId } from './layerLabels'
+import type { LayerId } from './layerLabels'
 
 /** A layered semiconductor package with an optional exploded view. */
 export function ChipPackage({ explode = 0, highlight = null, hue = 'violet', dieKind = 'grid', size = 1 }: {
