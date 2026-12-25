@@ -354,7 +354,6 @@ export function HeroStage({ initialDeck = 'ai' }: { initialDeck?: KeyboardDeckId
       </div>
 
       <div className="stage-bottomline">
-        <span className="stage-gesture-hint">Drag 3D gaming keyboard, switch decks, click any logo key</span>
         <div className="stage-controls">
           <button type="button" onClick={() => { setViewVersion((value) => value + 1); resetOrientation() }}>Reset view</button>
           <button

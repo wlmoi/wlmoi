@@ -218,9 +218,35 @@ body.intro-active { overflow: hidden; }
 /* Closing */
 .xc-section { padding: clamp(2.5rem, 5vh, 3.5rem) 0 1.5rem; border-top: 1px solid var(--xn-line); background: radial-gradient(ellipse at 15% 0%, rgba(255, 107, 53, 0.12), transparent 55%), radial-gradient(ellipse at 90% 100%, rgba(60, 210, 190, 0.1), transparent 50%); }
 .xc-about { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
-.xc-photo { position: relative; margin: 0; max-width: 250px; }
+.xc-photo-stage { position: relative; max-width: 250px; }
+.xc-photo { position: relative; margin: 0; opacity: 0; }
 .xc-photo > img:first-child { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; object-position: 52% 42%; border-radius: 26px; display: block; border: 1px solid var(--xn-line); }
 .xc-photo-inset { position: absolute; right: -1rem; bottom: -1rem; width: 84px; height: 84px; object-fit: cover; border-radius: 20px; border: 3px solid var(--xn-bg); }
+.xc-photo-shadow { position: absolute; left: 12%; right: 12%; bottom: -0.9rem; height: 18px; border-radius: 50%; background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55), transparent 70%); opacity: 0; transform: scaleX(0.4); pointer-events: none; }
+.xc-photo-stage.is-dropped .xc-photo { animation: xc-photo-drop 1.15s cubic-bezier(0.34, 1.3, 0.5, 1) both; }
+.xc-photo-stage.is-dropped .xc-photo-shadow { animation: xc-photo-shadow 1.15s cubic-bezier(0.34, 1.3, 0.5, 1) both; }
+@keyframes xc-photo-drop {
+  0% { opacity: 0; transform: translateY(-60vh) rotate(-13deg) scale(0.85); }
+  52% { opacity: 1; transform: translateY(0) rotate(2deg) scale(1); }
+  62% { transform: translateY(-4%) rotate(-1.4deg); }
+  70% { transform: translateY(0) rotate(0.9deg); }
+  80% { transform: translateY(-2.4%) rotate(-0.5deg); }
+  88% { transform: translateY(0) rotate(0.3deg); }
+  100% { opacity: 1; transform: translateY(0) rotate(0deg); }
+}
+@keyframes xc-photo-shadow {
+  0% { opacity: 0; transform: scaleX(0.3); }
+  52% { opacity: 0.9; transform: scaleX(1); }
+  62% { opacity: 0.55; transform: scaleX(0.82); }
+  70% { opacity: 0.85; transform: scaleX(0.97); }
+  80% { opacity: 0.6; transform: scaleX(0.9); }
+  100% { opacity: 0.8; transform: scaleX(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xc-photo { opacity: 1; }
+  .xc-photo-stage.is-dropped .xc-photo, .xc-photo-stage.is-dropped .xc-photo-shadow { animation: none !important; }
+  .xc-photo-shadow { opacity: 0.8; transform: none; }
+}
 .xc-about-copy { display: grid; gap: 1rem; justify-items: start; }
 .xc-about-copy h2, .xc-contact h2 { margin: 0; font-size: clamp(1.85rem, 3.2vw, 2.65rem); font-weight: 600; line-height: 1.12; letter-spacing: -0.03em; text-wrap: balance; color: #f8fafc; }
 .xc-about-copy p, .xc-contact p { margin: 0; max-width: 40rem; font-size: 1rem; color: #c5cedb; line-height: 1.65; }
@@ -307,9 +333,6 @@ body.intro-active .xh-hero { transform: scale(0.985); }
 .xh-story-kicker { display: inline-flex; width: fit-content; margin: 0; padding: 0.3rem 0.85rem; background: #ff6b35; color: #090e17; font-family: Tahoma, 'Geneva', 'Verdana', sans-serif; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; transform: skewX(-12deg); box-shadow: 4px 4px 0 rgba(9, 14, 23, 0.95), 7px 7px 0 rgba(102, 217, 210, 0.28); }
 .xh-story-copy h2 { margin: 0; font-size: clamp(1.85rem, 3.6vw, 3.1rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.03em; color: #f8fafc; text-wrap: balance; }
 .xh-story-body { margin: 0; font-size: clamp(0.98rem, 1.3vw, 1.12rem); line-height: 1.7; color: #c5cedb; }
-.xh-story-stat { display: flex; align-items: baseline; gap: 0.6rem; margin: 0.25rem 0 0; padding: 0.55rem 1rem 0.55rem 1.15rem; border-left: 4px solid #66d9d2; background: linear-gradient(90deg, rgba(102, 217, 210, 0.1), transparent 75%); }
-.xh-story-stat strong { font-size: clamp(2.4rem, 4.5vw, 3.8rem); font-weight: 800; line-height: 1; letter-spacing: -0.04em; color: #7ce8e1; font-variant-numeric: tabular-nums; }
-.xh-story-stat span { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: #94a3b8; }
 .xh-story-canvas { position: relative; height: clamp(320px, 62vh, 560px); border-radius: 24px; overflow: hidden; }
 .xh-story-canvas canvas { touch-action: pan-y !important; cursor: grab; }
 .xh-story-canvas canvas:active { cursor: grabbing; }
@@ -330,7 +353,6 @@ body.intro-active .xh-hero { transform: scale(0.985); }
 .xh-story-flat-list { display: grid; gap: 2rem; margin: 0; padding: 0; list-style: none; }
 .xh-story-flat-list h3 { margin: 0.5rem 0 0; font-size: clamp(1.3rem, 2.4vw, 1.8rem); line-height: 1.15; color: #f8fafc; }
 .xh-story-flat-list p { margin: 0.6rem 0 0; color: #c5cedb; line-height: 1.7; max-width: 44rem; }
-.xh-story-stat-inline strong { color: #7ce8e1; font-size: 1.4rem; }
 @media (max-width: 900px) {
   .xh-story-grid { grid-template-columns: 1fr; gap: 0.5rem; align-content: start; padding-top: max(4.5rem, env(safe-area-inset-top)); width: calc(100% - 2rem); }
   .xh-story-canvas { order: -1; height: clamp(250px, 40vh, 380px); }
@@ -708,28 +730,27 @@ body.intro-active .xh-hero { transform: scale(0.985); }
 .xp4-tagline { margin: 0; font-size: clamp(1.0625rem, 1.45vw, 1.2rem); line-height: 1.55; color: #d6dde8; max-width: 38rem; }
 
 /* Persona 4 Sword-Slash Screen Split Overlay */
-.xp4-blade-overlay { position: absolute; inset: -1rem -1rem; z-index: 30; pointer-events: none; overflow: hidden; opacity: 0; }
-.xp4-blade-overlay.is-slashing { opacity: 1; }
-.xp4-blade-half { position: absolute; inset: 0; background: linear-gradient(135deg, rgba(9, 14, 23, 0.94), rgba(20, 30, 48, 0.9)); will-change: transform, opacity; }
-.xp4-blade-top { clip-path: polygon(0 0, 100% 0, 100% 30%, 0 64%); }
-.xp4-blade-bot { clip-path: polygon(0 63.5%, 100% 29.5%, 100% 100%, 0 100%); }
-.xp4-blade-overlay.is-slashing .xp4-blade-top { animation: xp4-split-top 1.05s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
-.xp4-blade-overlay.is-slashing .xp4-blade-bot { animation: xp4-split-bot 1.05s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
-@keyframes xp4-split-top {
-  0%, 22% { transform: translate3d(0, 0, 0); opacity: 0.96; }
-  100% { transform: translate3d(-8%, -108%, 0); opacity: 0; }
+.xp4-storyboard-overlay { position: absolute; inset: -1rem -1rem; z-index: 30; pointer-events: none; overflow: hidden; opacity: 0; display: flex; gap: 6px; }
+.xp4-storyboard-overlay.is-playing { opacity: 1; }
+.xp4-board-panel { position: relative; flex: 1; background: linear-gradient(165deg, #0d1322 0%, #070b16 72%); border-bottom: 4px solid #ffd900; box-shadow: 6px 0 0 rgba(255, 217, 0, 0.12); will-change: transform; }
+.xp4-board-panel::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-8deg, rgba(255, 217, 0, 0.06) 0 2px, transparent 2px 10px); }
+.xp4-board-panel--1, .xp4-board-panel--3 { transform: translateY(-104%); }
+.xp4-board-panel--2, .xp4-board-panel--4 { transform: translateY(104%); border-bottom: 0; border-top: 4px solid #ffd900; }
+.xp4-storyboard-overlay.is-playing .xp4-board-panel--1 { animation: xp4-board-down 1.15s cubic-bezier(0.7, 0, 0.2, 1) 0s both; }
+.xp4-storyboard-overlay.is-playing .xp4-board-panel--2 { animation: xp4-board-up 1.15s cubic-bezier(0.7, 0, 0.2, 1) 0.08s both; }
+.xp4-storyboard-overlay.is-playing .xp4-board-panel--3 { animation: xp4-board-down 1.15s cubic-bezier(0.7, 0, 0.2, 1) 0.16s both; }
+.xp4-storyboard-overlay.is-playing .xp4-board-panel--4 { animation: xp4-board-up 1.15s cubic-bezier(0.7, 0, 0.2, 1) 0.24s both; }
+@keyframes xp4-board-down {
+  0% { transform: translateY(-104%) skewY(-2.5deg); }
+  26% { transform: translateY(0) skewY(0); }
+  64% { transform: translateY(0); }
+  100% { transform: translateY(104%); }
 }
-@keyframes xp4-split-bot {
-  0%, 22% { transform: translate3d(0, 0, 0); opacity: 0.96; }
-  100% { transform: translate3d(8%, 108%, 0); opacity: 0; }
-}
-.xp4-blade-beam { position: absolute; left: -12%; top: 47%; width: 124%; height: 5px; background: linear-gradient(90deg, transparent 0%, #66d9d2 18%, #ffffff 50%, #ff6b35 82%, transparent 100%); box-shadow: 0 0 32px 8px rgba(255, 107, 53, 0.85), 0 0 60px 12px rgba(102, 217, 210, 0.55); transform: rotate(-16deg) scaleX(0); opacity: 0; }
-.xp4-blade-overlay.is-slashing .xp4-blade-beam { animation: xp4-beam-cut 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-@keyframes xp4-beam-cut {
-  0% { transform: rotate(-16deg) scaleX(0); opacity: 0; }
-  26% { transform: rotate(-16deg) scaleX(1.06); opacity: 1; }
-  55% { transform: rotate(-16deg) scaleX(1.1); opacity: 0.9; }
-  100% { transform: rotate(-16deg) scaleX(1.18); opacity: 0; }
+@keyframes xp4-board-up {
+  0% { transform: translateY(104%) skewY(2.5deg); }
+  26% { transform: translateY(0) skewY(0); }
+  64% { transform: translateY(0); }
+  100% { transform: translateY(-104%); }
 }
 
 /* Floating 3D Hardware Tech-Stack Keycap Constellation */
@@ -748,8 +769,6 @@ body.intro-active .xh-hero { transform: scale(0.985); }
   0%, 100% { transform: translate3d(0, 0, 0) rotateX(6deg) rotateY(-4deg); }
   50% { transform: translate3d(0, -8px, 12px) rotateX(-5deg) rotateY(5deg); }
 }
-
-.xp4-head-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 
 /* Effect 6: Clean Frameless Particle Portrait (slower cinematic transition, zero caption clutter) */
 .xa-portrait-card { position: relative; margin: 0; display: grid; padding: 0.55rem; border-radius: 6px; border: 1px solid #ffd900; background: linear-gradient(155deg, rgba(18, 18, 22, 0.96), rgba(7, 7, 9, 0.98)); box-shadow: 10px 10px 0 rgba(255, 217, 0, 0.28), 0 22px 44px -22px rgba(0, 0, 0, 0.9); cursor: pointer; transform: rotate(-1.5deg); transition: border-color 0.25s, transform 0.3s var(--xn-ease), box-shadow 0.3s; }
@@ -776,8 +795,6 @@ body.intro-active .xh-hero { transform: scale(0.985); }
 .xp4-bar-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1rem; }
 .xp4-bar-head h3 { margin: 0; display: inline-flex; align-items: center; gap: 0.7rem; font-size: clamp(1.3125rem, 2.1vw, 1.65rem); font-weight: 700; letter-spacing: -0.025em; color: #f8fafc; }
 .xp4-skew-num { display: inline-flex; align-items: center; padding: 0.16rem 0.6rem; background: rgba(102, 217, 210, 0.16); border: 1px solid rgba(102, 217, 210, 0.5); color: #7ce8e1; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; transform: skewX(-12deg); }
-.xp4-mini-btn { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 38px; padding: 0 0.9rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(17, 25, 39, 0.85); color: #e2e8f0; font-size: 0.84rem; font-weight: 500; cursor: pointer; transition: border-color 0.2s, background 0.2s, color 0.2s, transform 0.18s; }
-.xp4-mini-btn:hover, .xp4-mini-btn[aria-pressed='true'] { border-color: #ff6b35; background: #ff6b35; color: #090e17; transform: translateY(-1px); }
 
 /* Effects 5 & 7: Spiral Gallery Entrance + Visual Image Accordion (Persona Cut-In Reveal) */
 .xp4-chapters { display: grid; }
@@ -821,22 +838,6 @@ body.intro-active .xh-hero { transform: scale(0.985); }
 .xp4-reveal-link { display: inline-flex; align-items: center; gap: 0.35rem; width: fit-content; min-height: 36px; padding: 0 0.85rem; border-radius: 999px; background: #ff6b35; color: #090e17; font-size: 0.875rem; font-weight: 600; text-decoration: none; transition: transform 0.18s, filter 0.18s; }
 .xp4-reveal-link:hover { transform: translateY(-1px); filter: brightness(1.06); }
 
-/* Kinetic Story Beat Stepper (Zero Pill Clutter) */
-.xp4-flow { display: grid; gap: 1rem; padding: clamp(1.2rem, 2.4vw, 1.65rem); border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.11); background: linear-gradient(155deg, rgba(17, 25, 39, 0.82), rgba(9, 14, 23, 0.95)); }
-.xp4-rail-wrap { position: relative; }
-.xp4-rail-progress { position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(255, 255, 255, 0.1); z-index: 0; pointer-events: none; }
-.xp4-rail-progress::after { content: ''; position: absolute; left: 0; top: 0; height: 100%; width: var(--beat-pct, 0%); background: linear-gradient(90deg, #ff6b35, #66d9d2); transition: width 0.38s var(--xn-ease); }
-.xp4-beats { position: relative; z-index: 1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
-.xp4-beat-btn { width: 100%; display: grid; gap: 0.22rem; text-align: left; padding: 0.9rem 1rem; border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(9, 14, 23, 0.92); color: #cbd5e1; cursor: pointer; transition: transform 0.22s var(--xn-ease), border-color 0.22s, background 0.22s; }
-.xp4-beat-btn:hover { border-color: rgba(102, 217, 210, 0.5); transform: translateY(-2px); }
-.xp4-beat-btn.is-active { border-color: #ff6b35; background: linear-gradient(145deg, rgba(255, 107, 53, 0.2), rgba(15, 23, 38, 0.96)); color: #fff; transform: translateY(-3px); box-shadow: 4px 4px 0 rgba(255, 107, 53, 0.25); }
-.xp4-beat-step { font-family: var(--font-mono); font-size: 0.72rem; color: #7ce8e1; }
-.xp4-beat-btn strong { font-size: 1.0625rem; font-weight: 700; letter-spacing: 0.04em; color: #f8fafc; }
-.xp4-beat-title { font-size: 0.875rem; color: #b8c4d4; }
-.xp4-beat-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1rem; padding: 0.85rem 1.05rem; border-radius: 12px; border-left: 3px solid #66d9d2; background: rgba(9, 14, 23, 0.75); animation: xp4-cutin 0.28s var(--xn-ease) both; }
-.xp4-beat-badge { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600; color: #ff9868; letter-spacing: 0.08em; }
-.xp4-beat-stage p { margin: 0; font-size: 1rem; line-height: 1.55; color: #f1f5f9; }
-
 .xa-kicker { display: inline-flex; width: fit-content; margin: 0; padding: 0.28rem 0.85rem; background: #ffd900; color: #0a0a0c; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; transform: skewX(-12deg); box-shadow: 4px 4px 0 rgba(10, 10, 12, 0.9), 7px 7px 0 rgba(255, 217, 0, 0.18); }
 
 /* Embedded Credly Badges inside The Depth Behind the Builds */
@@ -852,14 +853,12 @@ body.intro-active .xh-hero { transform: scale(0.985); }
   .xp4-accordion { flex-direction: column; min-height: 0; }
   .xp4-panel, .xp4-panel.is-open { flex: none; width: 100%; }
   .xp4-panel:not(.is-open) { min-height: 122px; }
-  .xp4-beats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .xp4-rail-progress { display: none; }
   .xb-head { align-items: stretch; flex-direction: column; }
   .xb-tabs-wrap { width: 100%; }
 }
 .xb-expertise--single { grid-template-columns: 1fr; }
 
-/* Multi-deck 3D Interactive Tech-Stack Keyboard inside How a build comes alive */
+/* Multi-deck 3D Interactive Tech-Stack Keyboard */
 .xp4-keyboard-stage { margin-top: 0.35rem; }
 .xp4-keyboard-stage .hero-stage { position: relative !important; display: flex !important; flex-direction: column !important; height: auto !important; min-height: 0 !important; aspect-ratio: auto !important; border-radius: 18px; border: 1px solid rgba(255, 107, 53, 0.28); background: radial-gradient(ellipse at 25% 28%, rgba(255, 107, 53, 0.14), transparent 52%), radial-gradient(ellipse at 78% 36%, rgba(56, 242, 228, 0.14), transparent 54%), radial-gradient(ellipse at 50% 62%, rgba(217, 70, 239, 0.11), #070b14 72%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px -28px rgba(0, 0, 0, 0.9); overflow: visible !important; padding: 0 !important; }
 .xp4-keyboard-stage .stage-mode-switch--decks { position: relative !important; inset: auto !important; top: auto !important; left: auto !important; right: auto !important; transform: none !important; display: flex !important; flex-wrap: wrap; align-items: center; gap: 0.45rem; padding: 1rem 1.15rem 0.5rem !important; z-index: 5; background: transparent !important; border: 0 !important; }
@@ -915,10 +914,9 @@ body.intro-active .xh-hero { transform: scale(0.985); }
   .keyboard-dd-grid { grid-template-columns: 1fr; }
   .xp4-float-deck { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
   .xp4-key3d { padding: 0.62rem 0.72rem 0.72rem; }
-  .xp4-beats { grid-template-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .xp4-panel, .xp4-panel::before, .xp4-panel-reveal, .xp4-beat-btn, .xp4-beat-stage, .xp4-rail-progress::after, .xa-portrait-img, .xa-portrait-canvas, .xp4-key3d, .xp4-blade-half, .xp4-blade-beam, .xi-curtain, .xi-exit-slash, .xi-progress-fill { transition: none !important; animation: none !important; }
+  .xp4-panel, .xp4-panel::before, .xp4-panel-reveal, .xa-portrait-img, .xa-portrait-canvas, .xp4-key3d, .xp4-board-panel, .xi-curtain, .xi-exit-slash, .xi-progress-fill { transition: none !important; animation: none !important; }
 }
 
 /* Persona 4 style neon blade cutscene: the screen is slashed open along a neon seam */

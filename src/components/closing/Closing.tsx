@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Code, FileText, Mail, Trophy } from 'lucide-react'
 import { person, recognitions } from '../../data/portfolio'
 import { ContactForm } from '../contact/ContactForm'
@@ -16,6 +16,8 @@ export function Closing() {
   const [moreAwards, setMoreAwards] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [slide, setSlide] = useState(0)
+  const [photoDropped, setPhotoDropped] = useState(false)
+  const photoRef = useRef<HTMLDivElement>(null)
   const rest = recognitions.filter((item) => !featuredTitles.includes(item.title))
 
   const scrollToSlide = (to: number) => {
@@ -27,6 +29,27 @@ export function Closing() {
     if (child) node.scrollTo({ left: child.offsetLeft - node.offsetLeft, behavior: reduce ? 'auto' : 'smooth' })
     setSlide(target)
   }
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce) {
+      const id = window.setTimeout(() => setPhotoDropped(true), 0)
+      return () => window.clearTimeout(id)
+    }
+    const node = photoRef.current
+    if (!node) return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setPhotoDropped(true)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.35 },
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
   const onScroll = () => {
     const node = track.current
     if (!node) return
@@ -38,10 +61,13 @@ export function Closing() {
     <section id="about" className="xc-section" aria-labelledby="about-title">
       <div className="xc-shell">
         <div className="xc-about">
-          <figure className="xc-photo">
-            <img src="/photos/WilliamAnthonyCasual.jpg" alt="William Anthony standing on a balcony above a hillside farm" width="600" height="800" loading="lazy" />
-            <img className="xc-photo-inset" src="/OUTSTANDING.jpg" alt="William receiving an outstanding student recognition" width="120" height="120" loading="lazy" />
-          </figure>
+          <div ref={photoRef} className={`xc-photo-stage ${photoDropped ? 'is-dropped' : ''}`}>
+            <figure className="xc-photo">
+              <img src="/photos/WilliamAnthonyCasual.jpg" alt="William Anthony standing on a balcony above a hillside farm" width="600" height="800" loading="lazy" />
+              <img className="xc-photo-inset" src="/OUTSTANDING.jpg" alt="William receiving an outstanding student recognition" width="120" height="120" loading="lazy" />
+            </figure>
+            <span className="xc-photo-shadow" aria-hidden="true" />
+          </div>
           <div className="xc-about-copy">
             <p className="xh-eyebrow">Availability</p>
             <h2 id="about-title">Graduating August 2027. Ready September 2027.</h2>

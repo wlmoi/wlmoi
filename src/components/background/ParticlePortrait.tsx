@@ -243,7 +243,7 @@ export function ParticlePortrait({ src, alt }: ParticlePortraitProps) {
         <span className="xa-portrait-scan" aria-hidden="true" />
       </div>
       <span className="xa-portrait-strip" aria-hidden="true">
-        <b>WA / P4</b>
+        <b>WA</b>
         <i>Midnight Channel</i>
         <em>Specialist</em>
       </span>
