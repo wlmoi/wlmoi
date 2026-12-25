@@ -727,6 +727,38 @@ body.intro-active .xh-hero { transform: scale(0.985); }
 .xp4-skew-tag { display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; background: #ff6b35; color: #090e17; font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; transform: skewX(-12deg); box-shadow: 4px 4px 0 rgba(102, 217, 210, 0.45); }
 .xp4-kicker-text { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.14em; color: #7ce8e1; }
 .xp4-hero-copy h2 { margin: 0; font-family: var(--font-body); font-size: clamp(2.15rem, 4vw, 3.25rem); font-weight: 700; line-height: 1.06; letter-spacing: -0.035em; color: #f8fafc; }
+
+/* Kinetic Persona-4 title: words slam in as the storyboard panels clear */
+.xp4-depth-title { text-wrap: balance; }
+.xp4-depth-word { display: inline-block; will-change: transform, opacity; }
+.xp4-depth-title.is-armed .xp4-depth-word { opacity: 0; }
+.xp4-depth-title.is-armed.is-live .xp4-depth-word { animation: xp4-depth-slam 0.62s cubic-bezier(0.19, 1.1, 0.32, 1.12) both; animation-delay: calc(0.9s + var(--w-idx, 0) * 0.09s); }
+@keyframes xp4-depth-slam {
+  0% { opacity: 0; transform: translate3d(0, 0.85em, 0) rotate(-7deg) skewX(-10deg) scale(1.28); }
+  55% { opacity: 1; transform: translate3d(0, -0.06em, 0) rotate(1.6deg) skewX(2deg) scale(0.98); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg) skewX(0deg) scale(1); }
+}
+.xp4-depth-word--mark { position: relative; z-index: 0; padding: 0 0.14em; color: #0a0a0c; }
+.xp4-depth-word--mark::before { content: ''; position: absolute; inset: 0.04em -0.02em 0.02em; z-index: -1; background: #ffd900; box-shadow: 0.07em 0.07em 0 rgba(255, 217, 0, 0.22), 0 0 22px rgba(255, 217, 0, 0.35); transform: skewX(-12deg); transform-origin: left center; }
+.xp4-depth-title.is-armed .xp4-depth-word--mark::before { transform: skewX(-12deg) scaleX(0); }
+.xp4-depth-title.is-armed.is-live .xp4-depth-word--mark::before { animation: xp4-depth-mark 0.34s cubic-bezier(0.7, 0, 0.2, 1) both; animation-delay: calc(0.9s + var(--w-idx, 0) * 0.09s + 0.14s); }
+@keyframes xp4-depth-mark {
+  0% { transform: skewX(-12deg) scaleX(0); }
+  100% { transform: skewX(-12deg) scaleX(1); }
+}
+.xp4-depth-word--neon { background: linear-gradient(92deg, #ff6b35 8%, #ffd900 46%, #66d9d2 92%); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 14px rgba(255, 107, 53, 0.38)); }
+.xp4-depth-title.is-armed.is-live .xp4-depth-word--neon { animation: xp4-depth-slam 0.62s cubic-bezier(0.19, 1.1, 0.32, 1.12) both, xp4-depth-sheen 3.4s linear infinite; animation-delay: calc(0.9s + var(--w-idx, 0) * 0.09s), 1.9s; }
+@keyframes xp4-depth-sheen {
+  0% { background-position: 0% 0; }
+  100% { background-position: 200% 0; }
+}
+.xp4-depth-title::after { content: ''; display: block; height: 5px; width: min(15rem, 58%); margin-top: 0.5rem; background: linear-gradient(90deg, #ffd900 0 52%, #ff6b35 52% 78%, #66d9d2 78% 100%); transform: skewX(-24deg); box-shadow: 0 0 14px rgba(255, 217, 0, 0.3); }
+.xp4-depth-title.is-armed::after { opacity: 0; }
+.xp4-depth-title.is-armed.is-live::after { animation: xp4-depth-bar 0.5s cubic-bezier(0.7, 0, 0.2, 1) 1.55s both; }
+@keyframes xp4-depth-bar {
+  0% { opacity: 0; transform: skewX(-24deg) scaleX(0); }
+  100% { opacity: 1; transform: skewX(-24deg) scaleX(1); }
+}
 .xp4-tagline { margin: 0; font-size: clamp(1.0625rem, 1.45vw, 1.2rem); line-height: 1.55; color: #d6dde8; max-width: 38rem; }
 
 /* Persona 4 Sword-Slash Screen Split Overlay */
@@ -916,7 +948,7 @@ body.intro-active .xh-hero { transform: scale(0.985); }
   .xp4-key3d { padding: 0.62rem 0.72rem 0.72rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .xp4-panel, .xp4-panel::before, .xp4-panel-reveal, .xa-portrait-img, .xa-portrait-canvas, .xp4-key3d, .xp4-board-panel, .xi-curtain, .xi-exit-slash, .xi-progress-fill { transition: none !important; animation: none !important; }
+  .xp4-panel, .xp4-panel::before, .xp4-panel-reveal, .xa-portrait-img, .xa-portrait-canvas, .xp4-key3d, .xp4-board-panel, .xp4-depth-word, .xp4-depth-word--mark::before, .xp4-depth-title::after, .xi-curtain, .xi-exit-slash, .xi-progress-fill { transition: none !important; animation: none !important; }
 }
 
 /* Persona 4 style neon blade cutscene: the screen is slashed open along a neon seam */

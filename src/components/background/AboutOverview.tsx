@@ -115,6 +115,7 @@ export function AboutOverview() {
   const [activeId, setActiveId] = useState<string | null>(null)
   const [spiralActive, setSpiralActive] = useState(false)
   const [boardActive, setBoardActive] = useState(false)
+  const [titleLive, setTitleLive] = useState(false)
   const [cutInKey, setCutInKey] = useState(0)
 
   const stageRef = useRef<HTMLDivElement>(null)
@@ -132,12 +133,16 @@ export function AboutOverview() {
   useEffect(() => {
     if (reducedMotion || boardPlayedRef.current) return
     const node = stageRef.current
-    if (!node || typeof IntersectionObserver === 'undefined') return
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      const fallback = window.setTimeout(() => setTitleLive(true), 0)
+      return () => window.clearTimeout(fallback)
+    }
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries.some((entry) => entry.isIntersecting)) {
           boardPlayedRef.current = true
           setBoardActive(true)
+          setTitleLive(true)
           boardTimerRef.current = window.setTimeout(() => setBoardActive(false), 1450)
           observer.disconnect()
         }
@@ -207,7 +212,16 @@ export function AboutOverview() {
             <span className="xp4-kicker-text">RTL, FPGA, ASIC, and Verification</span>
           </div>
 
-          <h2 id="background-title">The depth behind the builds.</h2>
+          <h2
+            id="background-title"
+            className={`xp4-depth-title ${reducedMotion ? '' : 'is-armed'} ${titleLive ? 'is-live' : ''}`}
+          >
+            <span className="xp4-depth-word" style={{ '--w-idx': 0 } as React.CSSProperties}>The</span>{' '}
+            <span className="xp4-depth-word xp4-depth-word--mark" style={{ '--w-idx': 1 } as React.CSSProperties}>depth</span>{' '}
+            <span className="xp4-depth-word" style={{ '--w-idx': 2 } as React.CSSProperties}>behind</span>{' '}
+            <span className="xp4-depth-word" style={{ '--w-idx': 3 } as React.CSSProperties}>the</span>{' '}
+            <span className="xp4-depth-word xp4-depth-word--neon" style={{ '--w-idx': 4 } as React.CSSProperties}>builds.</span>
+          </h2>
 
           <p className="xp4-tagline">
             I design digital hardware and prove it works, from SystemVerilog simulation to live FPGA boards and routed silicon.
