@@ -15,8 +15,6 @@ type Chapter = {
   body: string
   layer: LayerId | null
   explode: number
-  stat: number
-  statUnit: string
   cta?: { href: string; label: string }
 }
 
@@ -27,8 +25,6 @@ const chapters: Chapter[] = [
     body: 'A promise starts with listening. Before writing RTL or code, I work to understand what users actually need. I translate those needs into clear objectives, measurable specifications, and agreed acceptance criteria. These define what the finished system must achieve.',
     layer: null,
     explode: 0,
-    stat: 100,
-    statUnit: '% scoped from user needs',
   },
   {
     kicker: 'Chapter 02: Exploring Solutions',
@@ -36,8 +32,6 @@ const chapters: Chapter[] = [
     body: 'I research existing approaches, develop alternative concepts, then compare their trade-offs in cost, performance, reliability, and complexity. Every design decision needs a reason that can be explained.',
     layer: 'lid',
     explode: 0.45,
-    stat: 4,
-    statUnit: 'trade-off axes compared',
   },
   {
     kicker: 'Chapter 03: Designing the System',
@@ -45,8 +39,6 @@ const chapters: Chapter[] = [
     body: 'I break the system into functional blocks, define their interfaces, and model how data moves between them. From hardware architecture to software behavior, each component must contribute to the original specifications.',
     layer: 'interposer',
     explode: 1,
-    stat: 4,
-    statUnit: 'layers, each with a purpose',
   },
   {
     kicker: 'Chapter 04: Building the Solution',
@@ -54,8 +46,6 @@ const chapters: Chapter[] = [
     body: 'I develop working prototypes through RTL, software, embedded systems, or circuit design, depending on the problem. I implement and test individual components before integrating them into a complete system. Each iteration brings the design closer to its intended behavior.',
     layer: 'die',
     explode: 1,
-    stat: 77,
-    statUnit: '% buffer area saved on GAN',
   },
   {
     kicker: 'Chapter 05: Verifying the Results',
@@ -63,8 +53,6 @@ const chapters: Chapter[] = [
     body: 'I compare actual results against the original acceptance criteria using simulations, reference models, testbenches, and hardware measurements. I investigate failures, test boundary conditions, then repeat the process until the evidence supports the design.',
     layer: 'substrate',
     explode: 1,
-    stat: 256,
-    statUnit: 'vectors, zero mismatches',
   },
   {
     kicker: 'Chapter 06: Delivering Meaningful Impact',
@@ -72,8 +60,6 @@ const chapters: Chapter[] = [
     body: 'I document design decisions, communicate limitations, and make the results reproducible. Feedback from real users helps guide further improvements. To me, successful engineering means delivering something reliable that people can actually use.',
     layer: null,
     explode: 0,
-    stat: 138,
-    statUnit: 'µs measured FPGA inference',
     cta: { href: '#work', label: 'See the builds' },
   },
 ]
@@ -184,7 +170,6 @@ export function ChipStory() {
                 <p className="xh-story-kicker">{chapter.kicker}</p>
                 <h3>{chapter.title}</h3>
                 <p>{chapter.body}</p>
-                <p className="xh-story-stat-inline"><strong>{chapter.stat}</strong> {chapter.statUnit}</p>
                 {chapterIndex === 3 ? (
                   <p className="xh-story-ai-row">
                     {orbitIcons.map((icon) => (
@@ -217,10 +202,6 @@ export function ChipStory() {
             <p className="xh-story-kicker">{chapter.kicker}</p>
             <h2>{chapter.title}</h2>
             <p className="xh-story-body">{chapter.body}</p>
-            <p className="xh-story-stat" aria-hidden="true">
-              <strong>{chapter.stat}</strong>
-              <span>{chapter.statUnit}</span>
-            </p>
             <p className="sr-only" aria-live="polite">{chapter.kicker}. {chapter.title}</p>
             {chapter.cta ? (
               <a className="xh-btn xh-btn-primary" href={chapter.cta.href}>{chapter.cta.label} <ArrowDown size={15} aria-hidden="true" /></a>
