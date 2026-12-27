@@ -106,6 +106,11 @@ export function ChipStory() {
     lastBladeRef.current = now
     setBladeKey((key) => key + 1)
     setBladeActive(true)
+    const node = sectionRef.current
+    if (node) {
+      const top = node.getBoundingClientRect().top + window.scrollY
+      if (Math.abs(window.scrollY - top) > 4) window.scrollTo({ top: top + 1, behavior: 'auto' })
+    }
     lockScroll(1500)
     if (bladeTimerRef.current !== null) window.clearTimeout(bladeTimerRef.current)
     bladeTimerRef.current = window.setTimeout(() => setBladeActive(false), 1500)
