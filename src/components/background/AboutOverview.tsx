@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { person } from '../../data/portfolio'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { ParticlePortrait } from './ParticlePortrait'
+import { lockScroll } from '../../lib/scrollLock'
 
 const HeroStage = lazy(() => import('../three/HeroStage').then((module) => ({ default: module.HeroStage })))
 
@@ -120,7 +121,6 @@ export function AboutOverview() {
 
   const stageRef = useRef<HTMLDivElement>(null)
   const accordionRef = useRef<HTMLDivElement>(null)
-  const boardPlayedRef = useRef(false)
   const spiralPlayedRef = useRef(false)
   const boardTimerRef = useRef<number | null>(null)
   const spiralTimerRef = useRef<number | null>(null)
@@ -131,7 +131,7 @@ export function AboutOverview() {
   }
 
   useEffect(() => {
-    if (reducedMotion || boardPlayedRef.current) return
+    if (reducedMotion) return
     const node = stageRef.current
     if (!node || typeof IntersectionObserver === 'undefined') {
       const fallback = window.setTimeout(() => setTitleLive(true), 0)
@@ -139,13 +139,15 @@ export function AboutOverview() {
     }
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          boardPlayedRef.current = true
-          setBoardActive(true)
-          setTitleLive(true)
-          boardTimerRef.current = window.setTimeout(() => setBoardActive(false), 1450)
-          observer.disconnect()
-        }
+        if (!entries.some((entry) => entry.isIntersecting)) return
+        // Block wipe replays on every visit, and scroll locks until it completes.
+        setBoardActive((already) => {
+          if (already) return already
+          lockScroll(1650)
+          boardTimerRef.current = window.setTimeout(() => setBoardActive(false), 1600)
+          return true
+        })
+        setTitleLive(true)
       },
       { threshold: 0.14 },
     )
@@ -202,6 +204,8 @@ export function AboutOverview() {
           <div className="xp4-board-panel xp4-board-panel--2" />
           <div className="xp4-board-panel xp4-board-panel--3" />
           <div className="xp4-board-panel xp4-board-panel--4" />
+          <div className="xp4-board-panel xp4-board-panel--5" />
+          <div className="xp4-board-panel xp4-board-panel--6" />
         </div>
       ) : null}
 

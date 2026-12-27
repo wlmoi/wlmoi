@@ -6,6 +6,7 @@ import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { StaticChip } from '../three/HeroChip'
 import { webglSupported } from '../../lib/webgl'
 import type { LayerId } from '../three/parts'
+import { lockScroll } from '../../lib/scrollLock'
 
 const ChipStoryScene = lazy(() => import('./ChipStoryScene'))
 
@@ -105,6 +106,7 @@ export function ChipStory() {
     lastBladeRef.current = now
     setBladeKey((key) => key + 1)
     setBladeActive(true)
+    lockScroll(1500)
     if (bladeTimerRef.current !== null) window.clearTimeout(bladeTimerRef.current)
     bladeTimerRef.current = window.setTimeout(() => setBladeActive(false), 1500)
   }, [])
