@@ -18,7 +18,6 @@ export function Closing() {
   const [slide, setSlide] = useState(0)
   const [photoDropped, setPhotoDropped] = useState(false)
   const photoRef = useRef<HTMLDivElement>(null)
-  const contactRef = useRef<HTMLDivElement>(null)
   const phoneRef = useRef<HTMLDivElement>(null)
   const contactBgRef = useRef<HTMLDivElement>(null)
   const rest = recognitions.filter((item) => !featuredTitles.includes(item.title))
@@ -54,45 +53,26 @@ export function Closing() {
   }, [])
 
   useEffect(() => {
-    const section = contactRef.current
-    const phone = phoneRef.current
+    const stage = phoneRef.current
     const bg = contactBgRef.current
-    if (!section || !phone) return
+    if (!stage) return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      phone.style.transform = 'none'
-      phone.style.opacity = '1'
+      stage.classList.add('is-in')
+      bg?.classList.add('is-blurred')
       return
     }
-    let raf = 0
-    let blurred = false
-    const update = () => {
-      raf = 0
-      const rect = section.getBoundingClientRect()
-      const vh = window.innerHeight || 1
-      const start = vh * 0.94
-      const end = vh * 0.28
-      const p = Math.min(1, Math.max(0, (start - rect.top) / (start - end)))
-      const eased = 1 - Math.pow(1 - p, 3)
-      const lift = (1 - eased) * 42
-      phone.style.transform = `translate3d(0, ${lift.toFixed(2)}vh, 0)`
-      phone.style.opacity = Math.min(1, eased * 1.2).toFixed(3)
-      const shouldBlur = p > 0.4
-      if (bg && shouldBlur !== blurred) {
-        blurred = shouldBlur
-        bg.classList.toggle('is-blurred', shouldBlur)
-      }
-    }
-    const onScroll = () => {
-      if (!raf) raf = window.requestAnimationFrame(update)
-    }
-    update()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('resize', onScroll)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('resize', onScroll)
-      if (raf) window.cancelAnimationFrame(raf)
-    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          stage.classList.add('is-in')
+          bg?.classList.add('is-blurred')
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.3 },
+    )
+    observer.observe(stage)
+    return () => observer.disconnect()
   }, [])
 
   const openComposer = () => {
@@ -159,14 +139,8 @@ export function Closing() {
           </ul>
         </div>
 
-        <div id="contact" className="xc-contact" tabIndex={-1} ref={contactRef}>
+        <div id="contact" className="xc-contact" tabIndex={-1}>
           <div className="xc-contact-bg" ref={contactBgRef} aria-hidden="true" />
-          <div className="xc-contact-copy">
-            <p className="xh-eyebrow">Contact</p>
-            <h2>Let’s build something meaningful.</h2>
-            <p>I’m always interested in learning from others, exchanging ideas, and working on challenging engineering problems. Feel free to reach out.</p>
-          </div>
-
           <div className="xc-phone-stage" ref={phoneRef}>
           <div className="xc-phone" role="group" aria-label="Chat with William">
             <div className="xc-phone-status" aria-hidden="true">
