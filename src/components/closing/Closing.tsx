@@ -74,9 +74,7 @@ export function Closing() {
       const p = Math.min(1, Math.max(0, (start - rect.top) / (start - end)))
       const eased = 1 - Math.pow(1 - p, 3)
       const lift = (1 - eased) * 42
-      const rotY = -26 + eased * 14
-      const rotX = 10 - eased * 4
-      phone.style.transform = `translate3d(0, ${lift.toFixed(2)}vh, 0) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`
+      phone.style.transform = `translate3d(0, ${lift.toFixed(2)}vh, 0)`
       phone.style.opacity = Math.min(1, eased * 1.2).toFixed(3)
       const shouldBlur = p > 0.4
       if (bg && shouldBlur !== blurred) {
@@ -169,7 +167,8 @@ export function Closing() {
             <p>I’m always interested in learning from others, exchanging ideas, and working on challenging engineering problems. Feel free to reach out.</p>
           </div>
 
-          <div className="xc-phone" ref={phoneRef} role="group" aria-label="Chat with William">
+          <div className="xc-phone-stage" ref={phoneRef}>
+          <div className="xc-phone" role="group" aria-label="Chat with William">
             <div className="xc-phone-status" aria-hidden="true">
               <span>09:41</span>
               <span className="xc-phone-status-icons"><i className="xc-sig" /><i className="xc-wifi" /><i className="xc-batt" /></span>
@@ -213,6 +212,8 @@ export function Closing() {
               <button type="button" className="xc-wa-input" onClick={openComposer}>Message</button>
               <span className="xc-wa-mic"><Mic size={17} aria-hidden="true" /></span>
             </div>
+          </div>
+          <img className="xc-phone-hand" src="/photos/reaching-hand.png" alt="" width="640" height="640" loading="lazy" aria-hidden="true" />
           </div>
         </div>
       </div>

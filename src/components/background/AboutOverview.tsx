@@ -220,11 +220,11 @@ export function AboutOverview() {
             id="background-title"
             className={`xp4-depth-title ${reducedMotion ? '' : 'is-armed'} ${titleLive ? 'is-live' : ''}`}
           >
-            <span className="xp4-depth-word" style={{ '--w-idx': 0 } as React.CSSProperties}>The</span>{' '}
-            <span className="xp4-depth-word xp4-depth-word--mark" style={{ '--w-idx': 1 } as React.CSSProperties}>depth</span>{' '}
-            <span className="xp4-depth-word" style={{ '--w-idx': 2 } as React.CSSProperties}>behind</span>{' '}
-            <span className="xp4-depth-word" style={{ '--w-idx': 3 } as React.CSSProperties}>the</span>{' '}
-            <span className="xp4-depth-word xp4-depth-word--neon" style={{ '--w-idx': 4 } as React.CSSProperties}>builds.</span>
+            <span className="xp4-depth-mask"><span className="xp4-depth-word" style={{ '--w-idx': 0 } as React.CSSProperties}>The</span></span>{' '}
+            <span className="xp4-depth-mask"><span className="xp4-depth-word xp4-depth-word--mark" style={{ '--w-idx': 1 } as React.CSSProperties}>depth</span></span>{' '}
+            <span className="xp4-depth-mask"><span className="xp4-depth-word" style={{ '--w-idx': 2 } as React.CSSProperties}>behind</span></span>{' '}
+            <span className="xp4-depth-mask"><span className="xp4-depth-word" style={{ '--w-idx': 3 } as React.CSSProperties}>the</span></span>{' '}
+            <span className="xp4-depth-mask"><span className="xp4-depth-word xp4-depth-word--neon" style={{ '--w-idx': 4 } as React.CSSProperties}>builds.</span></span>
           </h2>
 
           <p className="xp4-tagline">
