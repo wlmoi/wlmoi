@@ -73,7 +73,10 @@ export function Closing() {
       const end = vh * 0.28
       const p = Math.min(1, Math.max(0, (start - rect.top) / (start - end)))
       const eased = 1 - Math.pow(1 - p, 3)
-      phone.style.transform = `translate3d(0, ${((1 - eased) * 42).toFixed(2)}vh, 0)`
+      const lift = (1 - eased) * 42
+      const rotY = -26 + eased * 14
+      const rotX = 10 - eased * 4
+      phone.style.transform = `translate3d(0, ${lift.toFixed(2)}vh, 0) rotateY(${rotY.toFixed(2)}deg) rotateX(${rotX.toFixed(2)}deg)`
       phone.style.opacity = Math.min(1, eased * 1.2).toFixed(3)
       const shouldBlur = p > 0.4
       if (bg && shouldBlur !== blurred) {
@@ -176,7 +179,7 @@ export function Closing() {
               <img className="xc-wa-avatar" src="/photos/WilliamAnthonyCasual.jpg" alt="" width="76" height="76" loading="lazy" />
               <div className="xc-wa-peer">
                 <strong>William Anthony</strong>
-                <span>online</span>
+                <span className="xc-wa-online"><i aria-hidden="true" />online</span>
               </div>
               <div className="xc-wa-header-icons" aria-hidden="true">
                 <Video size={18} />
