@@ -4,7 +4,6 @@ import { ArrowUpRight } from 'lucide-react'
 import { person } from '../../data/portfolio'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { ParticlePortrait } from './ParticlePortrait'
-import { lockScroll } from '../../lib/scrollLock'
 
 const HeroStage = lazy(() => import('../three/HeroStage').then((module) => ({ default: module.HeroStage })))
 
@@ -115,48 +114,17 @@ export function AboutOverview() {
   const reducedMotion = useReducedMotion()
   const [activeId, setActiveId] = useState<string | null>(null)
   const [spiralActive, setSpiralActive] = useState(false)
-  const [boardActive, setBoardActive] = useState(false)
-  const [titleLive, setTitleLive] = useState(false)
   const [cutInKey, setCutInKey] = useState(0)
 
   const stageRef = useRef<HTMLDivElement>(null)
   const accordionRef = useRef<HTMLDivElement>(null)
   const spiralPlayedRef = useRef(false)
-  const boardTimerRef = useRef<number | null>(null)
   const spiralTimerRef = useRef<number | null>(null)
 
   const selectChapter = (id: string) => {
     setActiveId((prev) => (prev === id ? null : id))
     setCutInKey((k) => k + 1)
   }
-
-  useEffect(() => {
-    if (reducedMotion) return
-    const node = stageRef.current
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      const fallback = window.setTimeout(() => setTitleLive(true), 0)
-      return () => window.clearTimeout(fallback)
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return
-        // Block wipe replays on every visit, and scroll locks until it completes.
-        setBoardActive((already) => {
-          if (already) return already
-          lockScroll(1650)
-          boardTimerRef.current = window.setTimeout(() => setBoardActive(false), 1600)
-          return true
-        })
-        setTitleLive(true)
-      },
-      { threshold: 0.14 },
-    )
-    observer.observe(node)
-    return () => {
-      observer.disconnect()
-      if (boardTimerRef.current !== null) window.clearTimeout(boardTimerRef.current)
-    }
-  }, [reducedMotion])
 
   useEffect(() => {
     if (reducedMotion || spiralPlayedRef.current) return
@@ -197,18 +165,6 @@ export function AboutOverview() {
     <div ref={stageRef} className="xp4-stage">
       <div className="xp4-slash-bg" aria-hidden="true" />
 
-      {/* Storyboard panel wipe: comic frames slam in, then clear the stage (plays once on scroll-in) */}
-      {!reducedMotion ? (
-        <div className={`xp4-storyboard-overlay ${boardActive ? 'is-playing' : ''}`} aria-hidden="true">
-          <div className="xp4-board-panel xp4-board-panel--1" />
-          <div className="xp4-board-panel xp4-board-panel--2" />
-          <div className="xp4-board-panel xp4-board-panel--3" />
-          <div className="xp4-board-panel xp4-board-panel--4" />
-          <div className="xp4-board-panel xp4-board-panel--5" />
-          <div className="xp4-board-panel xp4-board-panel--6" />
-        </div>
-      ) : null}
-
       <div className="xp4-hero">
         <div className="xp4-hero-copy">
           <div className="xp4-kicker-bar">
@@ -216,15 +172,8 @@ export function AboutOverview() {
             <span className="xp4-kicker-text">RTL, FPGA, ASIC, and Verification</span>
           </div>
 
-          <h2
-            id="background-title"
-            className={`xp4-depth-title ${reducedMotion ? '' : 'is-armed'} ${titleLive ? 'is-live' : ''}`}
-          >
-            <span className="xp4-depth-mask"><span className="xp4-depth-word" style={{ '--w-idx': 0 } as React.CSSProperties}>The</span></span>{' '}
-            <span className="xp4-depth-mask"><span className="xp4-depth-word xp4-depth-word--mark" style={{ '--w-idx': 1 } as React.CSSProperties}>depth</span></span>{' '}
-            <span className="xp4-depth-mask"><span className="xp4-depth-word" style={{ '--w-idx': 2 } as React.CSSProperties}>behind</span></span>{' '}
-            <span className="xp4-depth-mask"><span className="xp4-depth-word" style={{ '--w-idx': 3 } as React.CSSProperties}>the</span></span>{' '}
-            <span className="xp4-depth-mask"><span className="xp4-depth-word xp4-depth-word--neon" style={{ '--w-idx': 4 } as React.CSSProperties}>builds.</span></span>
+          <h2 id="background-title" className="xp4-depth-title">
+            The <span className="xp4-depth-word--mark">depth</span> behind the <span className="xp4-depth-word--neon">builds.</span>
           </h2>
 
           <p className="xp4-tagline">

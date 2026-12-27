@@ -284,9 +284,8 @@ body.intro-active { overflow: hidden; }
 .xc-form { border-radius: 16px; padding: 1.1rem; }
 
 /* WhatsApp-style phone: scroll-scrubbed rise (transform driven from JS) */
-.xc-phone-stage { position: relative; width: min(380px, 100%); justify-self: center; padding-bottom: 6.5rem; will-change: transform, opacity; }
+.xc-phone-stage { position: relative; width: min(380px, 100%); justify-self: center; will-change: transform, opacity; }
 .xc-phone { position: relative; z-index: 2; border-radius: 38px; border: 1px solid rgba(255, 255, 255, 0.18); background: #0b141a; box-shadow: 0 32px 56px -26px rgba(0, 0, 0, 0.9), 0 0 0 8px rgba(9, 14, 23, 0.6); overflow: hidden; }
-.xc-phone-hand { position: absolute; left: 50%; bottom: -0.5rem; z-index: 3; width: min(80%, 300px); transform: translateX(-50%); pointer-events: none; border-radius: 24px; -webkit-mask-image: radial-gradient(ellipse at 50% 46%, #000 52%, transparent 76%); mask-image: radial-gradient(ellipse at 50% 46%, #000 52%, transparent 76%); }
 .xc-phone-status { display: flex; justify-content: space-between; align-items: center; padding: 10px 20px 4px; background: #202c33; color: #e9edef; font-size: 0.74rem; font-weight: 600; }
 .xc-phone-status-icons { display: inline-flex; gap: 5px; align-items: center; }
 .xc-sig { width: 15px; height: 10px; background: linear-gradient(90deg, #e9edef 2px, transparent 2px, transparent 4px, #e9edef 4px, #e9edef 6px, transparent 6px, transparent 8px, #e9edef 8px, #e9edef 10px, transparent 10px, transparent 12px, #e9edef 12px, #e9edef 14px); clip-path: polygon(0 100%, 0 60%, 14% 60%, 14% 100%, 21% 100%, 21% 40%, 36% 40%, 36% 100%, 43% 100%, 43% 20%, 57% 20%, 57% 100%, 64% 100%, 64% 0, 79% 0, 79% 100%); }
@@ -762,12 +761,8 @@ body.intro-active .xd-dock { opacity: 0; }
 .xp4-kicker-text { font-family: var(--font-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.14em; color: #7ce8e1; }
 .xp4-hero-copy h2 { margin: 0; font-family: var(--font-body); font-size: clamp(2.15rem, 4vw, 3.25rem); font-weight: 700; line-height: 1.06; letter-spacing: -0.035em; color: #f8fafc; }
 
-/* Masked line reveal: each word slides up out of its own overflow mask */
+/* Static, high-contrast title: accent styling only, no entrance choreography */
 .xp4-depth-title { text-wrap: balance; }
-.xp4-depth-mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding: 0.04em 0.02em 0.14em; margin: -0.04em -0.02em -0.14em; }
-.xp4-depth-word { display: inline-block; will-change: transform; }
-.xp4-depth-title.is-armed .xp4-depth-word { transform: translate3d(0, 112%, 0); }
-.xp4-depth-title.is-armed.is-live .xp4-depth-word { transform: translate3d(0, 0, 0); transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1); transition-delay: calc(0.72s + var(--w-idx, 0) * 0.07s); }
 .xp4-depth-word--mark { position: relative; z-index: 0; padding: 0 0.14em; color: #0a0a0c; }
 .xp4-depth-word--mark::before { content: ''; position: absolute; inset: 0.04em -0.02em 0.02em; z-index: -1; background: #ffd900; box-shadow: 0.07em 0.07em 0 rgba(255, 217, 0, 0.22); transform: skewX(-12deg); }
 .xp4-depth-word--neon { background: linear-gradient(92deg, #ff6b35 8%, #ffd900 46%, #66d9d2 92%); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
@@ -775,33 +770,6 @@ body.intro-active .xd-dock { opacity: 0; }
 .xp4-tagline { margin: 0; font-size: clamp(1.0625rem, 1.45vw, 1.2rem); line-height: 1.55; color: #d6dde8; max-width: 38rem; }
 
 /* Persona 4 Sword-Slash Screen Split Overlay */
-.xp4-storyboard-overlay { position: absolute; inset: -1rem -1rem; z-index: 30; pointer-events: none; overflow: hidden; opacity: 0; display: flex; gap: 6px; }
-.xp4-storyboard-overlay.is-playing { opacity: 1; }
-.xp4-board-panel { position: relative; flex: 1; background: linear-gradient(165deg, #0d1322 0%, #070b16 72%); border-bottom: 4px solid #ffd900; box-shadow: 6px 0 0 rgba(255, 217, 0, 0.12); will-change: transform; }
-.xp4-board-panel::before { content: ''; position: absolute; inset: 0; background: repeating-linear-gradient(-8deg, rgba(255, 217, 0, 0.06) 0 2px, transparent 2px 10px); }
-.xp4-board-panel--1, .xp4-board-panel--3 { transform: translateY(-104%); }
-.xp4-board-panel--2, .xp4-board-panel--4 { transform: translateY(104%); border-bottom: 0; border-top: 4px solid #ffd900; }
-.xp4-storyboard-overlay.is-playing .xp4-board-panel--1 { animation: xp4-board-down 1.15s cubic-bezier(0.7, 0, 0.2, 1) 0s both; }
-.xp4-storyboard-overlay.is-playing .xp4-board-panel--2 { animation: xp4-board-up 1.15s cubic-bezier(0.7, 0, 0.2, 1) 0.08s both; }
-.xp4-storyboard-overlay.is-playing .xp4-board-panel--3 { animation: xp4-board-down 1.15s cubic-bezier(0.7, 0, 0.2, 1) 0.16s both; }
-.xp4-storyboard-overlay.is-playing .xp4-board-panel--4 { animation: xp4-board-up 1.15s cubic-bezier(0.7, 0, 0.2, 1) 0.24s both; }
-.xp4-board-panel--5 { transform: translateY(-104%); }
-.xp4-board-panel--6 { transform: translateY(104%); border-bottom: 0; border-top: 4px solid #ffd900; }
-.xp4-storyboard-overlay.is-playing .xp4-board-panel--5 { animation: xp4-board-down 1.15s cubic-bezier(0.7, 0, 0.2, 1) 0.3s both; }
-.xp4-storyboard-overlay.is-playing .xp4-board-panel--6 { animation: xp4-board-up 1.15s cubic-bezier(0.7, 0, 0.2, 1) 0.36s both; }
-@keyframes xp4-board-down {
-  0% { transform: translateY(-104%) skewY(-2.5deg); }
-  26% { transform: translateY(0) skewY(0); }
-  64% { transform: translateY(0); }
-  100% { transform: translateY(104%); }
-}
-@keyframes xp4-board-up {
-  0% { transform: translateY(104%) skewY(2.5deg); }
-  26% { transform: translateY(0) skewY(0); }
-  64% { transform: translateY(0); }
-  100% { transform: translateY(-104%); }
-}
-
 /* Floating 3D Hardware Tech-Stack Keycap Constellation */
 .xp4-float-deck { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; width: 100%; max-width: 42rem; margin-top: 0.35rem; perspective: 950px; }
 .xp4-key3d { position: relative; display: grid; gap: 0.16rem; padding: 0.72rem 0.85rem 0.82rem; border-radius: 13px; border: 1px solid rgba(255, 255, 255, 0.16); background: linear-gradient(155deg, rgba(25, 36, 54, 0.94), rgba(11, 17, 29, 0.98)); transform-style: preserve-3d; box-shadow: 0 6px 0 #070b13, 0 10px 24px -10px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.15); animation: xp4-key-float 4.8s ease-in-out infinite; animation-delay: calc(var(--k-idx, 0) * -0.58s); transition: transform 0.22s var(--xn-ease), border-color 0.22s, box-shadow 0.22s; }
@@ -965,7 +933,7 @@ body.intro-active .xd-dock { opacity: 0; }
   .xp4-key3d { padding: 0.62rem 0.72rem 0.72rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .xp4-panel, .xp4-panel::before, .xp4-panel-reveal, .xa-portrait-img, .xa-portrait-canvas, .xp4-key3d, .xp4-board-panel, .xp4-depth-word, .xi-curtain, .xi-exit-slash, .xi-progress-fill { transition: none !important; animation: none !important; }
+  .xp4-panel, .xp4-panel::before, .xp4-panel-reveal, .xa-portrait-img, .xa-portrait-canvas, .xp4-key3d, .xi-curtain, .xi-exit-slash, .xi-progress-fill { transition: none !important; animation: none !important; }
 }
 
 /* Persona 4 style neon blade cutscene: the screen is slashed open along a neon seam */
