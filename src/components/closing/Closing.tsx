@@ -213,7 +213,6 @@ export function Closing() {
               <span className="xc-wa-mic"><Mic size={17} aria-hidden="true" /></span>
             </div>
           </div>
-          <img className="xc-phone-hand" src="/photos/reaching-hand.png" alt="" width="640" height="640" loading="lazy" aria-hidden="true" />
           </div>
         </div>
       </div>
