@@ -114,42 +114,17 @@ export function AboutOverview() {
   const reducedMotion = useReducedMotion()
   const [activeId, setActiveId] = useState<string | null>(null)
   const [spiralActive, setSpiralActive] = useState(false)
-  const [boardActive, setBoardActive] = useState(false)
   const [cutInKey, setCutInKey] = useState(0)
 
   const stageRef = useRef<HTMLDivElement>(null)
   const accordionRef = useRef<HTMLDivElement>(null)
-  const boardPlayedRef = useRef(false)
   const spiralPlayedRef = useRef(false)
-  const boardTimerRef = useRef<number | null>(null)
   const spiralTimerRef = useRef<number | null>(null)
 
   const selectChapter = (id: string) => {
     setActiveId((prev) => (prev === id ? null : id))
     setCutInKey((k) => k + 1)
   }
-
-  useEffect(() => {
-    if (reducedMotion || boardPlayedRef.current) return
-    const node = stageRef.current
-    if (!node || typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          boardPlayedRef.current = true
-          setBoardActive(true)
-          boardTimerRef.current = window.setTimeout(() => setBoardActive(false), 1450)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.14 },
-    )
-    observer.observe(node)
-    return () => {
-      observer.disconnect()
-      if (boardTimerRef.current !== null) window.clearTimeout(boardTimerRef.current)
-    }
-  }, [reducedMotion])
 
   useEffect(() => {
     if (reducedMotion || spiralPlayedRef.current) return
@@ -190,16 +165,6 @@ export function AboutOverview() {
     <div ref={stageRef} className="xp4-stage">
       <div className="xp4-slash-bg" aria-hidden="true" />
 
-      {/* Storyboard panel wipe: comic frames slam in, then clear the stage (plays once on scroll-in) */}
-      {!reducedMotion ? (
-        <div className={`xp4-storyboard-overlay ${boardActive ? 'is-playing' : ''}`} aria-hidden="true">
-          <div className="xp4-board-panel xp4-board-panel--1" />
-          <div className="xp4-board-panel xp4-board-panel--2" />
-          <div className="xp4-board-panel xp4-board-panel--3" />
-          <div className="xp4-board-panel xp4-board-panel--4" />
-        </div>
-      ) : null}
-
       <div className="xp4-hero">
         <div className="xp4-hero-copy">
           <div className="xp4-kicker-bar">
@@ -207,7 +172,9 @@ export function AboutOverview() {
             <span className="xp4-kicker-text">RTL, FPGA, ASIC, and Verification</span>
           </div>
 
-          <h2 id="background-title">The depth behind the builds.</h2>
+          <h2 id="background-title" className="xp4-depth-title">
+            The <span className="xp4-depth-word--mark">depth</span> behind the <span className="xp4-depth-word--neon">builds.</span>
+          </h2>
 
           <p className="xp4-tagline">
             I design digital hardware and prove it works, from SystemVerilog simulation to live FPGA boards and routed silicon.

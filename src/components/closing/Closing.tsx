@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Code, FileText, Mail, Trophy } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, FileText, Mic, MoreVertical, Phone as PhoneIcon, Smile, Trophy, Video } from 'lucide-react'
 import { person, recognitions } from '../../data/portfolio'
 import { ContactForm } from '../contact/ContactForm'
 
@@ -18,6 +18,8 @@ export function Closing() {
   const [slide, setSlide] = useState(0)
   const [photoDropped, setPhotoDropped] = useState(false)
   const photoRef = useRef<HTMLDivElement>(null)
+  const phoneRef = useRef<HTMLDivElement>(null)
+  const contactBgRef = useRef<HTMLDivElement>(null)
   const rest = recognitions.filter((item) => !featuredTitles.includes(item.title))
 
   const scrollToSlide = (to: number) => {
@@ -49,6 +51,34 @@ export function Closing() {
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    const stage = phoneRef.current
+    const bg = contactBgRef.current
+    if (!stage) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      stage.classList.add('is-in')
+      bg?.classList.add('is-blurred')
+      return
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          stage.classList.add('is-in')
+          bg?.classList.add('is-blurred')
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.3 },
+    )
+    observer.observe(stage)
+    return () => observer.disconnect()
+  }, [])
+
+  const openComposer = () => {
+    setShowForm(true)
+    window.requestAnimationFrame(() => document.getElementById('name')?.focus())
+  }
 
   const onScroll = () => {
     const node = track.current
@@ -110,19 +140,54 @@ export function Closing() {
         </div>
 
         <div id="contact" className="xc-contact" tabIndex={-1}>
-          <div>
-            <h2>Let’s build something meaningful.</h2>
-            <p>I’m always interested in learning from others, exchanging ideas, and working on challenging engineering problems. Feel free to reach out.</p>
+          <div className="xc-contact-bg" ref={contactBgRef} aria-hidden="true" />
+          <div className="xc-phone-stage" ref={phoneRef}>
+          <div className="xc-phone" role="group" aria-label="Chat with William">
+            <div className="xc-phone-status" aria-hidden="true">
+              <span>09:41</span>
+              <span className="xc-phone-status-icons"><i className="xc-sig" /><i className="xc-wifi" /><i className="xc-batt" /></span>
+            </div>
+
+            <div className="xc-wa-header">
+              <img className="xc-wa-avatar" src="/photos/WilliamAnthonyCasual.jpg" alt="" width="76" height="76" loading="lazy" />
+              <div className="xc-wa-peer">
+                <strong>William Anthony</strong>
+                <span className="xc-wa-online"><i aria-hidden="true" />online</span>
+              </div>
+              <div className="xc-wa-header-icons" aria-hidden="true">
+                <Video size={18} />
+                <PhoneIcon size={17} />
+                <MoreVertical size={17} />
+              </div>
+            </div>
+
+            <div className="xc-wa-chat">
+              <span className="xc-wa-crypt">Messages go straight to William’s inbox.</span>
+              <div className="xc-wa-bubble xc-wa-in">
+                <strong>Let’s build something meaningful.</strong>
+                <span>I’m always interested in learning from others, exchanging ideas, and working on challenging engineering problems. Feel free to reach out.</span>
+                <span className="xc-wa-time">09:41</span>
+              </div>
+
+              <div className="xc-wa-chips">
+                <a className="xc-wa-chip" href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+                <a className="xc-wa-chip" href={person.github} target="_blank" rel="noreferrer">GitHub</a>
+                <a className="xc-wa-chip" href={`mailto:${person.email}`}>Email</a>
+                <button type="button" className="xc-wa-chip xc-wa-chip--solid" aria-expanded={showForm} aria-controls="xc-form" onClick={() => setShowForm((value) => !value)}>
+                  {showForm ? 'Hide the form' : 'Send a message'}
+                </button>
+              </div>
+
+              <div id="xc-form" className="xc-form xc-wa-form" hidden={!showForm}>{showForm ? <ContactForm /> : null}</div>
+            </div>
+
+            <div className="xc-wa-composer">
+              <Smile size={20} aria-hidden="true" />
+              <button type="button" className="xc-wa-input" onClick={openComposer}>Message</button>
+              <span className="xc-wa-mic"><Mic size={17} aria-hidden="true" /></span>
+            </div>
           </div>
-          <div className="xc-contact-actions">
-            <a className="xh-btn xh-btn-primary" href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={15} aria-hidden="true" /></a>
-            <a className="xh-btn xh-btn-ghost" href={person.github} target="_blank" rel="noreferrer"><Code size={15} aria-hidden="true" /> GitHub</a>
-            <a className="xh-btn xh-btn-ghost" href={`mailto:${person.email}`}><Mail size={15} aria-hidden="true" /> Email</a>
-            <button type="button" className="xc-expand" aria-expanded={showForm} aria-controls="xc-form" onClick={() => setShowForm((value) => !value)}>
-              {showForm ? 'Hide the message form' : 'Send a message here'} <ChevronDown size={14} aria-hidden="true" />
-            </button>
           </div>
-          <div id="xc-form" className="xc-form liquid-glass" hidden={!showForm}>{showForm ? <ContactForm /> : null}</div>
         </div>
       </div>
     </section>
