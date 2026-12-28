@@ -356,44 +356,31 @@ footer.xf { }
 .xd-dock a[aria-current='location'] { color: #090e17; background: #ff6b35; font-weight: 500; }
 body.intro-active .xd-dock { opacity: 0; }
 
-/* Intro: 100% GPU-composited (transform + opacity only) for butter-smooth low-FPS & slow Wi-Fi */
-.xi-intro { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; overflow: hidden; background: transparent; pointer-events: auto; contain: layout style paint; }
-.xi-intro.is-leaving { pointer-events: none; }
-.xi-curtain { position: absolute; left: 0; right: 0; height: 50.5%; z-index: 0; background: #080d17; transition: transform 0.48s cubic-bezier(0.76, 0, 0.24, 1); will-change: transform; }
-.xi-curtain-top { top: 0; background: linear-gradient(180deg, #070b12 0%, #101b2c 100%); }
-.xi-curtain-bot { bottom: 0; background: linear-gradient(0deg, #070b12 0%, #101b2c 100%); }
-.xi-intro.is-leaving .xi-curtain-top { transform: translate3d(0, -101%, 0); }
-.xi-intro.is-leaving .xi-curtain-bot { transform: translate3d(0, 101%, 0); }
-.xi-exit-slash { position: absolute; left: 0; top: 50%; width: 100%; height: 2px; z-index: 4; background: linear-gradient(90deg, transparent 0%, #66d9d2 24%, #ffffff 50%, #ff6b35 76%, transparent 100%); transform: translate3d(0, -50%, 0) scaleX(0); opacity: 0; pointer-events: none; will-change: transform, opacity; }
-.xi-intro.is-leaving .xi-exit-slash { animation: xi-slash-cut 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-@keyframes xi-slash-cut {
-  0% { transform: translate3d(0, -50%, 0) scaleX(0); opacity: 0; }
-  30% { transform: translate3d(0, -50%, 0) scaleX(1); opacity: 1; }
-  100% { transform: translate3d(0, -50%, 0) scaleX(1.04); opacity: 0; }
-}
-.xi-content { position: relative; z-index: 2; width: 100%; height: 100%; display: grid; place-items: center; transition: opacity 0.28s ease, transform 0.32s var(--xn-ease); will-change: transform, opacity; }
-.xi-intro.is-leaving .xi-content { opacity: 0; transform: scale(1.03); }
-.xi-center-stage { position: relative; z-index: 2; display: grid; place-items: center; gap: 1.25rem; }
-.xi-logo { position: relative; width: min(46vmin, 220px); height: min(46vmin, 220px); display: grid; place-items: center; }
+/* Intro: ultra-sleek, minimal spinning center icon only (100% GPU transform + opacity for smooth low-FPS & potato Wi-Fi) */
+.xi-intro { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; overflow: hidden; background: #070b12; pointer-events: auto; contain: layout style paint; transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1); will-change: opacity; }
+.xi-intro.is-leaving { opacity: 0; pointer-events: none; }
+.xi-spinner-wrap { width: clamp(104px, 26vmin, 168px); height: clamp(104px, 26vmin, 168px); display: grid; place-items: center; transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease; will-change: transform, opacity; }
+.xi-intro.is-leaving .xi-spinner-wrap { transform: scale(1.18); opacity: 0; }
 .xi-crest { width: 100%; height: 100%; overflow: visible; }
-.xi-crest-outer { transform-origin: 100px 100px; animation: xi-crest-rot 0.85s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-.xi-crest-tri { transform-origin: 100px 105px; animation: xi-tri-in 0.72s 0.08s cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform, opacity; }
-@keyframes xi-crest-rot { from { transform: rotate(-18deg) scale(0.88); opacity: 0; } to { transform: rotate(0deg) scale(1); opacity: 1; } }
-@keyframes xi-tri-in { from { transform: scale(0.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.xi-brand { display: grid; justify-items: center; gap: 0.6rem; animation: xe-slide 0.45s 0.1s var(--xn-ease) both; }
-.xi-brand-name { font-family: var(--font-body); font-size: clamp(1rem, 2.2vw, 1.35rem); font-weight: 700; letter-spacing: 0.24em; color: #f8fafc; text-indent: 0.24em; }
-.xi-progress-track { width: min(210px, 56vw); height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
-.xi-progress-fill { display: block; width: 100%; height: 100%; transform-origin: left center; background: linear-gradient(90deg, #ff6b35, #66d9d2); animation: xi-progress 1.28s cubic-bezier(0.32, 0.08, 0.24, 1) forwards; will-change: transform; }
-@keyframes xi-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.xi-skip { position: absolute; z-index: 5; top: max(1.1rem, env(safe-area-inset-top)); right: 1.2rem; min-height: 40px; padding: 0 1.05rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(9, 14, 23, 0.65); color: #e2e8f0; font-size: 0.84rem; font-weight: 500; cursor: pointer; transition: background 0.2s, border-color 0.2s, opacity 0.22s; }
+.xi-ring-outer { transform-origin: 100px 100px; animation: xi-spin-ccw 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; will-change: transform, opacity; }
+.xi-emblem-spin { transform-origin: 100px 100px; animation: xi-spin-cw 1.15s cubic-bezier(0.22, 1, 0.36, 1) forwards; will-change: transform, opacity; }
+@keyframes xi-spin-cw {
+  0% { transform: rotate(-160deg) scale(0.72); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: rotate(360deg) scale(1); opacity: 1; }
+}
+@keyframes xi-spin-ccw {
+  0% { transform: rotate(90deg) scale(0.84); opacity: 0; }
+  30% { opacity: 1; }
+  100% { transform: rotate(-180deg) scale(1); opacity: 1; }
+}
+.xi-skip { position: absolute; z-index: 5; top: max(1.1rem, env(safe-area-inset-top)); right: 1.2rem; min-height: 40px; padding: 0 1.05rem; border-radius: 999px; border: 1px solid rgba(255, 107, 53, 0.34); background: rgba(9, 14, 23, 0.72); color: #ffd9c2; font-size: 0.84rem; font-weight: 500; cursor: pointer; transition: background 0.2s, border-color 0.2s, opacity 0.22s; }
 .xi-skip:hover { background: rgba(255, 107, 53, 0.2); border-color: #ff6b35; color: #fff; }
 .xi-intro.is-leaving .xi-skip { opacity: 0; }
-/* Auto-lite mode for slow Wi-Fi / low-core / low-FPS devices: pure fast fade, zero heavy work */
-.xi-intro.is-lite .xi-curtain { transition: opacity 0.3s ease; }
-.xi-intro.is-lite.is-leaving .xi-curtain-top,
-.xi-intro.is-lite.is-leaving .xi-curtain-bot { transform: none; opacity: 0; }
-.xi-intro.is-lite .xi-progress-fill { animation-duration: 0.85s; }
-.xi-intro.is-lite .xi-orb { animation: none; opacity: 0.95; }
+/* Auto-lite mode for slow Wi-Fi / low-core devices */
+.xi-intro.is-lite { transition-duration: 0.24s; }
+.xi-intro.is-lite .xi-ring-outer,
+.xi-intro.is-lite .xi-emblem-spin { animation-duration: 0.78s; }
 .xh-hero { transition: transform 0.7s var(--xn-ease), opacity 0.7s ease; }
 
 /* Chip story: a scroll-driven disassembly with Persona-style chapter cut-ins. */

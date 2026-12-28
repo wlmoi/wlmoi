@@ -31,28 +31,19 @@ function shouldPlay() {
   return true
 }
 
-const TRACES = [
-  'M0 140 H230 L275 185 H395',
-  'M0 300 H395',
-  'M0 460 H230 L275 415 H395',
-  'M1000 140 H770 L725 185 H605',
-  'M1000 300 H605',
-  'M1000 460 H770 L725 415 H605',
-]
-
 export function LogoIntro() {
   const [isLite] = useState<boolean>(() => detectLiteEnvironment())
   const [phase, setPhase] = useState<'off' | 'play' | 'leave'>(() => (shouldPlay() ? 'play' : 'off'))
 
-  const leaveDurationMs = isLite ? 320 : 480
-  const holdDurationMs = isLite ? 900 : 1350
+  const leaveDurationMs = isLite ? 260 : 380
+  const holdDurationMs = isLite ? 780 : 1150
 
   const beginLeave = useCallback(() => {
     setPhase((current) => (current === 'play' ? 'leave' : current))
   }, [])
 
-  // Hold phase -> start countdown ONLY after the first 2 painted frames so low-FPS / slow devices
-  // always display the smooth intro smoothly instead of skipping past it during main-thread hydration.
+  // Start countdown only after first 2 painted frames so low-FPS / slow devices
+  // always show the sleek spinning emblem smoothly before exiting.
   useEffect(() => {
     if (phase !== 'play') return
     try { sessionStorage.setItem(KEY, '1') } catch { /* ignore */ }
@@ -79,14 +70,12 @@ export function LogoIntro() {
     }
   }, [phase, holdDurationMs, beginLeave])
 
-  // Leave phase -> unmount completely after curtain split finishes
   useEffect(() => {
     if (phase !== 'leave') return
     const exitTimer = window.setTimeout(() => setPhase('off'), leaveDurationMs)
     return () => window.clearTimeout(exitTimer)
   }, [phase, leaveDurationMs])
 
-  // Clean up body class when finished or unmounted
   useEffect(() => {
     if (phase === 'off') {
       document.body.classList.remove('intro-active')
@@ -103,33 +92,27 @@ export function LogoIntro() {
       className={`xi-intro ${isLite ? 'is-lite' : ''} ${phase === 'leave' ? 'is-leaving' : ''}`}
       role="presentation"
     >
-      <div className="xi-curtain xi-curtain-top" aria-hidden="true" />
-      <div className="xi-curtain xi-curtain-bot" aria-hidden="true" />
-      {!isLite ? <div className="xi-exit-slash" aria-hidden="true" /> : null}
-
-      <div className="xi-content">
-        {!isLite ? (
-          <svg className="xi-traces" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-            {TRACES.map((d, i) => <path key={i} d={d} className="xi-trace" />)}
-          </svg>
-        ) : null}
-
-        <div className="xi-center-stage" aria-hidden="true">
-          <div className="xi-logo">
-            <svg className="xi-crest" viewBox="0 0 200 200" fill="none" aria-hidden="true">
-              <rect x="44" y="44" width="112" height="112" rx="22" stroke="#66d9d2" strokeOpacity="0.48" strokeWidth="2.2" className="xi-crest-outer" />
-              <polygon points="100,26 168,148 32,148" stroke="#ff6b35" strokeWidth="3.2" fill="rgba(255,107,53,0.12)" className="xi-crest-tri" />
-              <circle cx="100" cy="108" r="14" fill="#ff7a3d" className="xi-orb" />
-            </svg>
-          </div>
-
-          <div className="xi-brand">
-            <span className="xi-brand-name">WILLIAM ANTHONY</span>
-            <div className="xi-progress-track">
-              <span className="xi-progress-fill" />
-            </div>
-          </div>
-        </div>
+      <div className="xi-spinner-wrap" aria-hidden="true">
+        <svg className="xi-crest" viewBox="0 0 200 200" fill="none">
+          {/* Outer counter-spinning Neon Orange precision ring */}
+          <g className="xi-ring-outer">
+            <rect x="34" y="34" width="132" height="132" rx="30" stroke="#ff6b35" strokeOpacity="0.34" strokeWidth="2.4" />
+            <circle cx="100" cy="34" r="4.5" fill="#ff9868" />
+            <circle cx="100" cy="166" r="4.5" fill="#ff6b35" />
+          </g>
+          {/* Center spinning emblem */}
+          <g className="xi-emblem-spin">
+            <polygon
+              points="100,40 156,140 44,140"
+              stroke="#ff6b35"
+              strokeWidth="4.2"
+              strokeLinejoin="round"
+              fill="rgba(255, 107, 53, 0.14)"
+            />
+            <circle cx="100" cy="108" r="13" fill="#ff7a3d" />
+            <circle cx="100" cy="108" r="5" fill="#fff3eb" />
+          </g>
+        </svg>
       </div>
 
       <button type="button" className="xi-skip" onClick={beginLeave} autoFocus>Skip</button>
