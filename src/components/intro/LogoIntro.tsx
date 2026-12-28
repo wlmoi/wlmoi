@@ -1,7 +1,26 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 const KEY = 'founding-intro-seen'
-const TURN = 2.0
+
+type NetworkInfo = {
+  saveData?: boolean
+  effectiveType?: string
+}
+
+function detectLiteEnvironment(): boolean {
+  try {
+    const nav = navigator as Navigator & {
+      connection?: NetworkInfo
+      deviceMemory?: number
+    }
+    const conn = nav.connection
+    if (conn?.saveData) return true
+    if (conn?.effectiveType && ['slow-2g', '2g', '3g'].includes(conn.effectiveType)) return true
+    if (typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4) return true
+    if (typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4) return true
+  } catch { /* default to standard lightweight intro */ }
+  return false
+}
 
 function shouldPlay() {
   try {
@@ -13,67 +32,87 @@ function shouldPlay() {
 }
 
 const TRACES = [
-  'M0 120 H220 L270 170 H395',
-  'M0 300 H300 L340 260 H395',
-  'M0 470 H200 L260 410 H395',
-  'M1000 130 H780 L730 180 H605',
-  'M1000 300 H700 L660 340 H605',
-  'M1000 460 H800 L740 400 H605',
-  'M500 0 V120 L520 140 V195',
-  'M500 600 V480 L480 460 V405',
+  'M0 140 H230 L275 185 H395',
+  'M0 300 H395',
+  'M0 460 H230 L275 415 H395',
+  'M1000 140 H770 L725 185 H605',
+  'M1000 300 H605',
+  'M1000 460 H770 L725 415 H605',
 ]
 
 export function LogoIntro() {
+  const [isLite] = useState<boolean>(() => detectLiteEnvironment())
   const [phase, setPhase] = useState<'off' | 'play' | 'leave'>(() => (shouldPlay() ? 'play' : 'off'))
-  const exitTimerRef = useRef<number | null>(null)
+
+  const leaveDurationMs = isLite ? 320 : 480
+  const holdDurationMs = isLite ? 900 : 1350
 
   const beginLeave = useCallback(() => {
-    setPhase((current) => {
-      if (current !== 'play') return current
-      if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current)
-      exitTimerRef.current = window.setTimeout(() => setPhase('off'), 620)
-      return 'leave'
-    })
+    setPhase((current) => (current === 'play' ? 'leave' : current))
   }, [])
 
+  // Hold phase -> start countdown ONLY after the first 2 painted frames so low-FPS / slow devices
+  // always display the smooth intro smoothly instead of skipping past it during main-thread hydration.
   useEffect(() => {
-    if (phase === 'off') return
+    if (phase !== 'play') return
     try { sessionStorage.setItem(KEY, '1') } catch { /* ignore */ }
     document.body.classList.add('intro-active')
 
-    const leaveTimer = window.setTimeout(beginLeave, TURN * 1000)
+    let holdTimer: number | null = null
+    let raf2 = 0
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        holdTimer = window.setTimeout(beginLeave, holdDurationMs)
+      })
+    })
+
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') beginLeave()
     }
     window.addEventListener('keydown', onKey)
 
     return () => {
-      window.clearTimeout(leaveTimer)
+      window.cancelAnimationFrame(raf1)
+      window.cancelAnimationFrame(raf2)
+      if (holdTimer !== null) window.clearTimeout(holdTimer)
       window.removeEventListener('keydown', onKey)
     }
-  }, [beginLeave, phase === 'off']) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase, holdDurationMs, beginLeave])
 
+  // Leave phase -> unmount completely after curtain split finishes
   useEffect(() => {
-    if (phase === 'off') document.body.classList.remove('intro-active')
+    if (phase !== 'leave') return
+    const exitTimer = window.setTimeout(() => setPhase('off'), leaveDurationMs)
+    return () => window.clearTimeout(exitTimer)
+  }, [phase, leaveDurationMs])
+
+  // Clean up body class when finished or unmounted
+  useEffect(() => {
+    if (phase === 'off') {
+      document.body.classList.remove('intro-active')
+    }
     return () => {
       document.body.classList.remove('intro-active')
-      if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current)
     }
   }, [phase])
 
   if (phase === 'off') return null
 
   return (
-    <div className={`xi-intro ${phase === 'leave' ? 'is-leaving' : ''}`} role="presentation">
+    <div
+      className={`xi-intro ${isLite ? 'is-lite' : ''} ${phase === 'leave' ? 'is-leaving' : ''}`}
+      role="presentation"
+    >
       <div className="xi-curtain xi-curtain-top" aria-hidden="true" />
       <div className="xi-curtain xi-curtain-bot" aria-hidden="true" />
-      <div className="xi-exit-slash" aria-hidden="true" />
+      {!isLite ? <div className="xi-exit-slash" aria-hidden="true" /> : null}
 
       <div className="xi-content">
-        <svg className="xi-traces" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          {TRACES.map((d, i) => <path key={`b${i}`} d={d} className="xi-trace" />)}
-          {TRACES.slice(0, 5).map((d, i) => <path key={`p${i}`} d={d} className="xi-pulse" style={{ animationDelay: `${0.08 + i * 0.08}s` }} pathLength={1000} />)}
-        </svg>
+        {!isLite ? (
+          <svg className="xi-traces" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            {TRACES.map((d, i) => <path key={i} d={d} className="xi-trace" />)}
+          </svg>
+        ) : null}
 
         <div className="xi-center-stage" aria-hidden="true">
           <div className="xi-logo">

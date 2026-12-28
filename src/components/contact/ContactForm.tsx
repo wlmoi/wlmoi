@@ -14,8 +14,17 @@ const initialState: ContactInput = {
   website: '',
 }
 
-export function ContactForm() {
-  const [form, setForm] = useState(initialState)
+type ContactFormProps = {
+  initialMessage?: string
+  onKeyStroke?: () => void
+  onSent?: () => void
+}
+
+export function ContactForm({ initialMessage = '', onKeyStroke, onSent }: ContactFormProps) {
+  const [form, setForm] = useState<ContactInput>(() => ({
+    ...initialState,
+    message: initialMessage,
+  }))
   const [errors, setErrors] = useState<Partial<Record<keyof ContactInput, string>>>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'fallback'>('idle')
   const [submittedAt, setSubmittedAt] = useState<number | null>(() => {
@@ -28,6 +37,7 @@ export function ContactForm() {
   const setField = <K extends keyof ContactInput>(key: K, value: ContactInput[K]) => {
     setForm((current) => ({ ...current, [key]: value }))
     setErrors((current) => ({ ...current, [key]: undefined }))
+    onKeyStroke?.()
   }
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -72,6 +82,7 @@ export function ContactForm() {
           setSubmittedAt(now)
           setStatus('success')
           setForm(initialState)
+          onSent?.()
           return
         }
       } catch { /* Offer the email fallback after network failures too. */ }
@@ -80,6 +91,7 @@ export function ContactForm() {
     try { window.localStorage.setItem('wa_contact_last_submit', String(now)) } catch { /* Session cooldown remains active. */ }
     setSubmittedAt(now)
     setStatus('fallback')
+    onSent?.()
     window.location.href = buildMailto(payload)
   }
 
