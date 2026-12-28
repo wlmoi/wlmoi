@@ -36,14 +36,14 @@ export function LogoIntro() {
   const [phase, setPhase] = useState<'off' | 'play' | 'leave'>(() => (shouldPlay() ? 'play' : 'off'))
 
   const leaveDurationMs = isLite ? 260 : 380
-  const holdDurationMs = isLite ? 780 : 1150
+  const holdDurationMs = isLite ? 820 : 1220
 
   const beginLeave = useCallback(() => {
     setPhase((current) => (current === 'play' ? 'leave' : current))
   }, [])
 
   // Start countdown only after first 2 painted frames so low-FPS / slow devices
-  // always show the sleek spinning emblem smoothly before exiting.
+  // always display the spinning EE emblem cleanly before exiting.
   useEffect(() => {
     if (phase !== 'play') return
     try { sessionStorage.setItem(KEY, '1') } catch { /* ignore */ }
@@ -93,24 +93,132 @@ export function LogoIntro() {
       role="presentation"
     >
       <div className="xi-spinner-wrap" aria-hidden="true">
-        <svg className="xi-crest" viewBox="0 0 200 200" fill="none">
-          {/* Outer counter-spinning Neon Orange precision ring */}
+        <svg className="xi-crest" viewBox="0 0 220 220" fill="none">
+          <defs>
+            <linearGradient id="xi-ee-grad" x1="20" y1="20" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#ff6b35" />
+              <stop offset="50%" stopColor="#ff9868" />
+              <stop offset="100%" stopColor="#38bdf8" />
+            </linearGradient>
+            <linearGradient id="xi-bolt-grad" x1="88" y1="64" x2="132" y2="156" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#fff3eb" />
+              <stop offset="38%" stopColor="#ff7a3d" />
+              <stop offset="100%" stopColor="#38bdf8" />
+            </linearGradient>
+          </defs>
+
+          {/* Outer counter-spinning QFN IC chip package with Neon Blue & Neon Orange pins */}
           <g className="xi-ring-outer">
-            <rect x="34" y="34" width="132" height="132" rx="30" stroke="#ff6b35" strokeOpacity="0.34" strokeWidth="2.4" />
-            <circle cx="100" cy="34" r="4.5" fill="#ff9868" />
-            <circle cx="100" cy="166" r="4.5" fill="#ff6b35" />
-          </g>
-          {/* Center spinning emblem */}
-          <g className="xi-emblem-spin">
+            {/* Chamfered IC package outline */}
             <polygon
-              points="100,40 156,140 44,140"
-              stroke="#ff6b35"
-              strokeWidth="4.2"
-              strokeLinejoin="round"
-              fill="rgba(255, 107, 53, 0.14)"
+              points="64,34 156,34 186,64 186,156 156,186 64,186 34,156 34,64"
+              stroke="url(#xi-ee-grad)"
+              strokeWidth="2.6"
+              fill="rgba(14, 24, 40, 0.72)"
             />
-            <circle cx="100" cy="108" r="13" fill="#ff7a3d" />
-            <circle cx="100" cy="108" r="5" fill="#fff3eb" />
+
+            {/* Top IC pins (Electric Neon Blue) */}
+            <g stroke="#38bdf8" strokeWidth="3.2" strokeLinecap="round">
+              <line x1="82" y1="16" x2="82" y2="31" />
+              <line x1="100" y1="12" x2="100" y2="31" />
+              <line x1="120" y1="12" x2="120" y2="31" />
+              <line x1="138" y1="16" x2="138" y2="31" />
+            </g>
+
+            {/* Bottom IC pins (Electric Neon Blue) */}
+            <g stroke="#38bdf8" strokeWidth="3.2" strokeLinecap="round">
+              <line x1="82" y1="189" x2="82" y2="204" />
+              <line x1="100" y1="189" x2="100" y2="208" />
+              <line x1="120" y1="189" x2="120" y2="208" />
+              <line x1="138" y1="189" x2="138" y2="204" />
+            </g>
+
+            {/* Left IC pins (Neon Orange) */}
+            <g stroke="#ff6b35" strokeWidth="3.2" strokeLinecap="round">
+              <line x1="16" y1="82" x2="31" y2="82" />
+              <line x1="12" y1="100" x2="31" y2="100" />
+              <line x1="12" y1="120" x2="31" y2="120" />
+              <line x1="16" y1="138" x2="31" y2="138" />
+            </g>
+
+            {/* Right IC pins (Neon Orange) */}
+            <g stroke="#ff6b35" strokeWidth="3.2" strokeLinecap="round">
+              <line x1="189" y1="82" x2="204" y2="82" />
+              <line x1="189" y1="100" x2="208" y2="100" />
+              <line x1="189" y1="120" x2="208" y2="120" />
+              <line x1="189" y1="138" x2="204" y2="138" />
+            </g>
+
+            {/* PCB via nodes at the 4 chamfer corners */}
+            <circle cx="56" cy="56" r="4" fill="#ff6b35" />
+            <circle cx="164" cy="56" r="3.4" stroke="#38bdf8" strokeWidth="2" fill="#070b12" />
+            <circle cx="56" cy="164" r="3.4" stroke="#38bdf8" strokeWidth="2" fill="#070b12" />
+            <circle cx="164" cy="164" r="4" fill="#ff9868" />
+          </g>
+
+          {/* Center spinning Electrical & Electronics Engineering core */}
+          <g className="xi-emblem-spin">
+            {/* Dual-rail power & signal split ring (Neon Orange arc + Electric Blue arc) */}
+            <path
+              d="M 110 52 A 58 58 0 0 1 168 110"
+              stroke="#ff6b35"
+              strokeWidth="3.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 168 110 A 58 58 0 0 1 110 168"
+              stroke="#38bdf8"
+              strokeWidth="3.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 110 168 A 58 58 0 0 1 52 110"
+              stroke="#ff6b35"
+              strokeWidth="3.4"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 52 110 A 58 58 0 0 1 110 52"
+              stroke="#38bdf8"
+              strokeWidth="3.4"
+              strokeLinecap="round"
+            />
+
+            {/* Inner silicon die hexagon + PCB bus taps */}
+            <polygon
+              points="110,64 150,87 150,133 110,156 70,133 70,87"
+              stroke="#38bdf8"
+              strokeOpacity="0.58"
+              strokeWidth="1.9"
+              fill="rgba(56, 189, 248, 0.08)"
+            />
+
+            {/* Precision analog/digital sine-pulse accent inside the die */}
+            <path
+              d="M 76 110 H 88 L 94 97 L 103 123 L 110 110"
+              stroke="#38bdf8"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity="0.78"
+            />
+            <path
+              d="M 110 110 L 117 97 L 126 123 L 132 110 H 144"
+              stroke="#ff7a3d"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              opacity="0.78"
+            />
+
+            {/* Hero Electrical Engineering high-voltage bolt at center */}
+            <polygon
+              points="117,74 91,113 108,113 102,146 129,106 112,106"
+              fill="url(#xi-bolt-grad)"
+              stroke="#fff4ec"
+              strokeWidth="1.3"
+              strokeLinejoin="round"
+            />
           </g>
         </svg>
       </div>
