@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import './styles/index.css'
 import './styles/exhibition.css'
+import './styles/story-slides.css'
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <StrictMode>

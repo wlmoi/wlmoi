@@ -28,9 +28,10 @@ export function Hero() {
           <figure className="xh-photo" data-hero-reveal>
             <img src="/photos/WilliamAnthonyCasual.jpg" alt="William Anthony standing on a balcony above a hillside farm" width="600" height="800" decoding="async" />
           </figure>
-          <p className="xh-lead" data-hero-reveal>I'm William Anthony, an Electrical and Electronics Engineering from Institut Teknologi Bandung. I enjoy chip design and hardware verification, especially the challenge of turning ideas into reliable systems. Outside engineering, you'll find me at the gym or meeting new people.</p>
+          <p className="xh-lead" data-hero-reveal>I'm William Anthony, an Electrical and Electronics Engineering student at Institut Teknologi Bandung. I enjoy chip design and hardware verification, especially the challenge of turning ideas into reliable systems. Outside engineering, you'll find me at the gym or meeting new people.</p>
           <div className="xh-actions" data-hero-reveal>
-            <a href="#work" className="xh-btn xh-btn-primary" onClick={(event) => { event.preventDefault(); scrollToSection('work', reducedMotion); history.replaceState(null, '', '#work') }}>Explore My Work <ArrowDown size={16} aria-hidden="true" /></a>
+            <a href="#story" className="xh-btn xh-btn-primary" onClick={(event) => { event.preventDefault(); scrollToSection('story', reducedMotion); history.replaceState(null, '', '#story') }}>Start the Story <ArrowDown size={16} aria-hidden="true" /></a>
+            <a href="#work" className="xh-link" onClick={(event) => { event.preventDefault(); scrollToSection('work', reducedMotion); history.replaceState(null, '', '#work') }}>Browse Projects <ArrowDown size={14} aria-hidden="true" /></a>
             <a href={person.resumeUrl} className="xh-btn xh-btn-ghost xh-btn-resume"><FileText size={16} aria-hidden="true" /> View My Résumé</a>
             <a href="#contact" className="xh-link" onClick={(event) => { event.preventDefault(); scrollToSection('contact', reducedMotion); history.replaceState(null, '', '#contact') }}>Let’s Connect <ArrowUpRight size={15} aria-hidden="true" /></a>
           </div>

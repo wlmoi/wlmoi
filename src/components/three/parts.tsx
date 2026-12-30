@@ -222,12 +222,13 @@ export type { LayerId } from './layerLabels'
 import type { LayerId } from './layerLabels'
 
 /** A layered semiconductor package with an optional exploded view. */
-export function ChipPackage({ explode = 0, highlight = null, hue = 'violet', dieKind = 'grid', size = 1 }: {
+export function ChipPackage({ explode = 0, highlight = null, hue = 'violet', dieKind = 'grid', size = 1, still = false }: {
   explode?: number
   highlight?: LayerId | null
   hue?: 'violet' | 'mint' | 'cyan' | 'gold'
   dieKind?: 'grid' | 'pe'
   size?: number
+  still?: boolean
 }) {
   const palette = { violet: '#ff6b35', mint: '#38d6b4', cyan: '#48b8ff', gold: '#f2c14e' }[hue]
   const gold = hue === 'gold'
@@ -283,7 +284,7 @@ export function ChipPackage({ explode = 0, highlight = null, hue = 'violet', die
   }, [bumps, pads])
 
   useFrame((_, delta) => {
-    amount.current = THREE.MathUtils.damp(amount.current, explode, 3.2, delta)
+    amount.current = still ? explode : THREE.MathUtils.damp(amount.current, explode, 3.2, delta)
     const e = amount.current
     if (lid.current) lid.current.position.y = 0.46 + e * 1.35
     if (die.current) die.current.position.y = 0.28 + e * 0.55

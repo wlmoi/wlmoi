@@ -185,11 +185,15 @@ function DataStreams({ still }: { still: boolean }) {
   )
 }
 
-function GanModel({ still }: { still: boolean }) {
+function GanModel({ still, storyStep }: { still: boolean, storyStep: number }) {
+  const explodeByStep = [0.08, 0.72, 0.42, 0.2, 0.62]
+  const explode = explodeByStep[Math.max(0, Math.min(explodeByStep.length - 1, storyStep))]
+  const highlight = storyStep === 1 || storyStep === 3 ? 'die' : null
+
   return (
     <Drift rot={[0, 0.14, 0]} float={0.06} speed={0.5} tilt={[0.18, 0, 0]} still={still}>
       <group>
-        <ChipPackage explode={0.42} hue="gold" dieKind="pe" size={1.1} />
+        <ChipPackage explode={explode} highlight={highlight} hue="gold" dieKind="pe" size={1.1} still={still} />
         <DataStreams still={still} />
         {/* Golden pedestal ring with a soft glow disc */}
         <mesh position={[0, -0.85, 0]} rotation={[Math.PI / 2, 0, 0]}>
@@ -448,7 +452,7 @@ function Rig() {
   return null
 }
 
-export default function ProjectStage3D({ active, paused, still, rotatable = true }: { active: number, paused: boolean, still: boolean, rotatable?: boolean }) {
+export default function ProjectStage3D({ active, paused, still, rotatable = true, storyStep = 2 }: { active: number, paused: boolean, still: boolean, rotatable?: boolean, storyStep?: number }) {
   const [glKey, guardCreated] = useContextGuard()
   return (
     <Canvas key={glKey} onCreated={({ gl }) => guardCreated(gl)} dpr={[1, 1.5]} frameloop={paused ? 'demand' : 'always'} camera={{ position: [0.4, 3.2, 7.6], fov: 32 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
@@ -457,7 +461,7 @@ export default function ProjectStage3D({ active, paused, still, rotatable = true
       <directionalLight position={[3, 6, 4]} intensity={2.1} color="#fff1e6" />
       <Lighting active={active} />
       <RimLight active={active} />
-      <Slot index={0} active={active}><GanModel still={still || active !== 0} /></Slot>
+      <Slot index={0} active={active}><GanModel still={still || active !== 0} storyStep={storyStep} /></Slot>
       <Slot index={1} active={active}><IgorModel still={still || active !== 1} /></Slot>
       <Slot index={2} active={active}><IrisModel still={still || active !== 2} /></Slot>
       <OrbitControls enableRotate={rotatable} enableZoom={false} enablePan={false} enableDamping minPolarAngle={0.6} maxPolarAngle={1.7} rotateSpeed={0.6} />
