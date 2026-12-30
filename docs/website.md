@@ -149,6 +149,19 @@ Visual direction references [ladunjexa/reactjs18-3d-portfolio](https://github.co
 - Expertise cards open their corresponding capability entry. Project highlights reveal the matching complete project entry and return filters to All work. All 15 project records, 29 certificates, 18 organization activities, resume, and the requested PPTX placements are retained.
 - Scroll progress indicates position, and the navigation observer uses a zero intersection threshold so long sections can become active.
 
+## Slide-based featured story
+
+`src/components/story/StorySlides.tsx` adds a seven-frame interactive case file between the hero and the project exhibition. It uses `featuredCaseStudy.stages` and metrics as its source of truth, with clickable frame markers, previous/next controls, and Arrow/Page Up/Page Down/Home/End keyboard navigation. The yellow, black, red, halftone editorial treatment is an original visual direction inspired by high-energy game interfaces; it uses no Persona 4 logos, characters, or assets.
+
+The 3D package is shown only on the cover and architecture frame, is labelled conceptual, and follows the reduced-motion setting. `ProjectStage3D` accepts an optional `storyStep` to stage the package's exploded view; existing callers keep their previous default. Slide changes use the existing full-screen Persona-inspired blade-cut transition, which is omitted for reduced-motion users. The actual GDS is shown only on the physical-result frame and opens in the existing image lightbox. IGOR appears as an independent follow-up project. `Exhibition` and normal page scrolling remain intact.
+
+### Improvement review / follow-up priorities
+
+- **Performance first:** the current production build still warns about oversized JavaScript chunks. Map the bundle and find which eager routes or shared Three.js dependencies keep it large before adding more animation; then set an initial-load budget and verify on a mid-range mobile device. Keep the new case-study model lazy and mount it only when the story is visible.
+- **Validate the slide experience:** manually check the 320–700 px layout, focus order, keyboard frame changes, reduced-motion behavior, GDS lightbox, and visible dock overlap. Ensure the project gallery remains easy to reach without completing the story.
+- **Protect trust:** keep reported metrics in `src/data/portfolio.ts`, caption conceptual models distinctly from supplied evidence, and keep the GAN accelerator and IGOR claims separate.
+- **Review dependencies deliberately:** inspect production versus development advisories and update compatible packages in a separate focused change; do not force major upgrades merely to silence an audit report.
+
 ## Interactive skills keyboard
 
 The supplied [Txemalon/3d-portfolio](https://github.com/Txemalon/3d-portfolio) and screenshot inform the white mechanical keycaps and blue case. The model, skill legends, key interaction, and CSS counterpart are implemented locally without copying reference code, models, sounds, or logo assets.
