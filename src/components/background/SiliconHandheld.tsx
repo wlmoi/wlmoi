@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import { ArrowUpRight, CheckCircle2, FileText, Volume2, VolumeX, Zap } from 'lucide-react'
+import { ArrowUpRight, CheckCircle2, ChevronDown, FileText, Gamepad2, Volume2, VolumeX, Zap } from 'lucide-react'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { playKeyTick, playReceiveChime, playSendPop } from '../../lib/chatSound'
 
@@ -261,6 +261,7 @@ function StagePixelVisual({
 
 export function SiliconHandheld() {
   const reducedMotion = useReducedMotion()
+  const [isOpen, setIsOpen] = useState(false)
   const [stageIdx, setStageIdx] = useState(0)
   const [visited, setVisited] = useState<number[]>([0])
   const [activeSkillIdx, setActiveSkillIdx] = useState(0)
@@ -312,29 +313,51 @@ export function SiliconHandheld() {
   }
 
   return (
-    <section className="xsh-wrap" aria-labelledby="xsh-heading">
-      <div className="xsh-top-bar">
-        <div>
-          <p className="xh-eyebrow">Interactive hardware journey</p>
-          <h3 id="xsh-heading" className="xsh-heading">
-            FPGA to RISC-V <span>Silicon Deck</span>
-          </h3>
+    <section className={`xsh-wrap ${isOpen ? 'is-open' : 'is-compact'}`} aria-labelledby="xsh-heading">
+      <div className="xsh-compact-bar">
+        <div className="xsh-compact-info">
+          <span className="xsh-compact-icon" aria-hidden="true"><Gamepad2 size={18} /></span>
+          <div>
+            <p className="xh-eyebrow">WA-01 Silicon Deck • 3 Stages</p>
+            <h3 id="xsh-heading" className="xsh-heading">
+              FPGA to RISC-V <span>Interactive Console</span>
+            </h3>
+            <p className="xsh-compact-meta">2 Mo FPGA RTL • 3 Mo PULPissimo RISC-V • 4 Engineers Trained</p>
+          </div>
         </div>
 
-        {/* Always directly accessible PDF CTA — zero interaction required */}
-        <a
-          href={PDF_HREF}
-          target="_blank"
-          rel="noreferrer"
-          className="xsh-pdf-direct"
-        >
-          <FileText size={16} aria-hidden="true" />
-          <span>Read NDA-Friendly Portfolio (PDF)</span>
-          <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
+        <div className="xsh-compact-actions">
+          {/* Always directly accessible PDF CTA — zero interaction required */}
+          <a
+            href={PDF_HREF}
+            target="_blank"
+            rel="noreferrer"
+            className="xsh-pdf-direct"
+          >
+            <FileText size={15} aria-hidden="true" />
+            <span>Read PDF</span>
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </a>
+
+          <button
+            type="button"
+            className="xsh-launch-btn"
+            aria-expanded={isOpen}
+            aria-controls="xsh-console-body"
+            onClick={() => {
+              const next = !isOpen
+              setIsOpen(next)
+              if (next) playSendPop(soundOn)
+            }}
+          >
+            <span>{isOpen ? 'Close Console' : 'Open Console'}</span>
+            <ChevronDown size={15} className="xsh-launch-chev" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
-      <div className="xsh-console" role="region" aria-label="WA-01 Handheld FPGA to RISC-V Showcase Console">
+      {isOpen ? (
+      <div id="xsh-console-body" className="xsh-console" role="region" aria-label="WA-01 Handheld FPGA to RISC-V Showcase Console">
         {/* Top Cartridge Slot Selector */}
         <div className="xsh-cart-rail" role="tablist" aria-label="Select engineering stage cartridge">
           {STAGES.map((item, idx) => {
@@ -529,6 +552,7 @@ export function SiliconHandheld() {
           </a>
         </div>
       </div>
+      ) : null}
     </section>
   )
 }

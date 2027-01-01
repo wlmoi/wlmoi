@@ -1036,15 +1036,24 @@ body.intro-active .xd-dock { opacity: 0; }
 }
 
 
-/* WA-01 Silicon Deck: Nintendo-inspired tactile handheld FPGA-to-RISC-V engineering console */
-.xsh-wrap { display: grid; gap: 1.15rem; margin-top: 0.4rem; }
-.xsh-top-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; }
-.xsh-heading { margin: 0.35rem 0 0; font-size: clamp(1.45rem, 2.6vw, 2.1rem); line-height: 1.1; color: #f8fafc; }
+/* WA-01 Silicon Deck: compact by default, opens full Nintendo-inspired handheld console on demand */
+.xsh-wrap { display: grid; gap: 0.9rem; margin-top: 0.25rem; }
+.xsh-compact-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem 1.2rem; padding: 0.95rem 1.15rem; border-radius: 18px; border: 1px solid rgba(255, 107, 53, 0.28); background: linear-gradient(145deg, rgba(22, 32, 51, 0.9), rgba(9, 14, 23, 0.92)); transition: border-color 0.2s, box-shadow 0.2s; }
+.xsh-compact-bar:hover, .xsh-wrap.is-open .xsh-compact-bar { border-color: rgba(255, 107, 53, 0.62); box-shadow: 0 14px 32px -18px rgba(255, 107, 53, 0.35); }
+.xsh-compact-info { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
+.xsh-compact-icon { display: grid; place-items: center; width: 42px; height: 42px; flex-shrink: 0; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.35); background: linear-gradient(145deg, rgba(255, 107, 53, 0.18), rgba(56, 189, 248, 0.14)); color: #ff9868; }
+.xsh-heading { margin: 0.18rem 0 0; font-size: clamp(1.05rem, 1.8vw, 1.32rem); line-height: 1.2; color: #f8fafc; }
 .xsh-heading span { color: #ff6b35; }
-.xsh-pdf-direct { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; padding: 0 1.15rem; border-radius: 999px; border: 1px solid rgba(255, 107, 53, 0.65); background: linear-gradient(135deg, #ff6b35, #ff8552); color: #090e17; font-size: 0.84rem; font-weight: 700; text-decoration: none; box-shadow: 0 10px 26px -12px rgba(255, 107, 53, 0.7); transition: transform 0.2s var(--xn-ease), box-shadow 0.2s; }
-.xsh-pdf-direct:hover { transform: translateY(-2px); box-shadow: 0 14px 32px -10px rgba(255, 107, 53, 0.85); }
+.xsh-compact-meta { margin: 0.2rem 0 0; font-size: 0.78rem; color: #94a3b8; line-height: 1.35; }
+.xsh-compact-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.xsh-pdf-direct { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 40px; padding: 0 0.95rem; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.1); color: #bae6fd; font-size: 0.8rem; font-weight: 600; text-decoration: none; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+.xsh-pdf-direct:hover { border-color: #38bdf8; background: rgba(56, 189, 248, 0.22); color: #fff; }
+.xsh-launch-btn { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 40px; padding: 0 1.05rem; border-radius: 999px; border: 1px solid rgba(255, 107, 53, 0.7); background: linear-gradient(135deg, #ff6b35, #ff8552); color: #090e17; font-size: 0.82rem; font-weight: 700; font-family: inherit; cursor: pointer; box-shadow: 0 8px 22px -10px rgba(255, 107, 53, 0.7); transition: transform 0.18s var(--xn-ease), box-shadow 0.2s; }
+.xsh-launch-btn:hover { transform: translateY(-1px); box-shadow: 0 12px 26px -10px rgba(255, 107, 53, 0.85); }
+.xsh-launch-chev { transition: transform 0.22s var(--xn-ease); }
+.xsh-wrap.is-open .xsh-launch-chev { transform: rotate(180deg); }
 
-.xsh-console { display: grid; gap: 1rem; padding: clamp(0.95rem, 2.2vw, 1.4rem); border-radius: 28px; border: 2px solid rgba(255, 107, 53, 0.26); background: linear-gradient(165deg, #162033 0%, #0d1422 55%, #090e17 100%); box-shadow: 0 28px 60px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -4px 0 rgba(0, 0, 0, 0.45); }
+.xsh-console { display: grid; gap: 1rem; padding: clamp(0.95rem, 2.2vw, 1.4rem); border-radius: 28px; border: 2px solid rgba(255, 107, 53, 0.26); background: linear-gradient(165deg, #162033 0%, #0d1422 55%, #090e17 100%); box-shadow: 0 28px 60px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.12), inset 0 -4px 0 rgba(0, 0, 0, 0.45); animation: xsh-wipe 0.26s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 /* Cartridge selector strip */
 .xsh-cart-rail { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.65rem; }
@@ -1145,7 +1154,8 @@ body.intro-active .xd-dock { opacity: 0; }
 }
 @media (max-width: 640px) {
   .xsh-cart-rail { grid-template-columns: 1fr; }
-  .xsh-pdf-direct { width: 100%; justify-content: center; }
+  .xsh-compact-actions { width: 100%; }
+  .xsh-pdf-direct, .xsh-launch-btn { flex: 1; justify-content: center; }
   .xsh-screen { padding: 0.75rem; }
   .xsh-side-hint, .xsh-ab-labels { font-size: 0.7rem; }
 }
