@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react'
 import { person } from '../../data/portfolio'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { ParticlePortrait } from './ParticlePortrait'
+import { SiliconHandheld } from './SiliconHandheld'
 
 const HeroStage = lazy(() => import('../three/HeroStage').then((module) => ({ default: module.HeroStage })))
 
@@ -24,21 +25,21 @@ const storyChapters: StoryChapter[] = [
   {
     id: 'echoverb',
     num: '01',
-    tag: 'Audio DSP on ZCU104',
-    title: 'EchoVerb',
-    stat: '77% less',
-    statLabel: 'FPGA DSP usage',
+    tag: 'Digital hardware',
+    title: 'FPGA to RISC-V',
+    stat: '5 months',
+    statLabel: 'Design and integration',
     image: {
       src: '/proof-of-work/MicroelectronicsFPGAEngineer.jpeg',
-      alt: 'Xilinx ZCU104 FPGA board running EchoVerb',
+      alt: 'FPGA development board',
     },
-    story: 'Shared echo and reverb arithmetic in SystemVerilog, then brought it up live on a ZCU104 board.',
+    story: 'I built a signal processing accelerator in SystemVerilog and integrated it into a PULPissimo system.',
     proofs: [
-      'Simulation matched 24,000 audio samples bit for bit',
-      'Hardware sharing cut FPGA DSP block usage by 77%',
-      'Validated end to end on ZCU104 with I2S2 audio',
+      'Designed and validated the FPGA prototype in two months',
+      'Integrated the accelerator and wrote RISC-V firmware over the next three months',
+      'Documented the workflow and trained four engineers from other divisions',
     ],
-    link: { label: 'Open résumé', href: person.resumeUrl },
+    link: { label: 'Read case study (PDF)', href: '/evidence/William-Anthony-FPGA-PULPissimo.pdf', external: true },
   },
   {
     id: 'int8-gan',
@@ -192,6 +193,8 @@ export function AboutOverview() {
           <HeroStage initialDeck="ai" />
         </Suspense>
       </div>
+
+      <SiliconHandheld />
 
       <div className="xp4-chapters" aria-labelledby="xp4-chapters-heading">
         <div className="xp4-bar-head">
