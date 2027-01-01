@@ -318,16 +318,16 @@ export function SiliconHandheld() {
         <div className="xsh-compact-info">
           <span className="xsh-compact-icon" aria-hidden="true"><Gamepad2 size={18} /></span>
           <div>
-            <p className="xh-eyebrow">WA-01 Silicon Deck • 3 Stages</p>
+            <p className="xh-eyebrow">WA-01 Silicon Deck, 3 Stages</p>
             <h3 id="xsh-heading" className="xsh-heading">
               FPGA to RISC-V <span>Interactive Console</span>
             </h3>
-            <p className="xsh-compact-meta">2 Mo FPGA RTL • 3 Mo PULPissimo RISC-V • 4 Engineers Trained</p>
+            <p className="xsh-compact-meta">2 Mo FPGA RTL, 3 Mo PULPissimo RISC-V, 4 Engineers Trained</p>
           </div>
         </div>
 
         <div className="xsh-compact-actions">
-          {/* Always directly accessible PDF CTA — zero interaction required */}
+          {/* Always directly accessible PDF CTA with zero interaction required */}
           <a
             href={PDF_HREF}
             target="_blank"
@@ -392,7 +392,7 @@ export function SiliconHandheld() {
           <div className="xsh-side xsh-side--left">
             <div className="xsh-led-row">
               <span className="xsh-led" aria-hidden="true" />
-              <span>PWR • NDA-SAFE</span>
+              <span>PWR NDA-SAFE</span>
             </div>
 
             <div className="xsh-dpad" role="group" aria-label="Console directional controls">
@@ -435,7 +435,7 @@ export function SiliconHandheld() {
               </button>
             </div>
 
-            <p className="xsh-side-hint">◀ ▶ Stage • ▲ ▼ Skill</p>
+            <p className="xsh-side-hint">◀ ▶ Stage, ▲ ▼ Skill</p>
           </div>
 
           {/* Center LCD Bezel & Screen */}
@@ -448,7 +448,7 @@ export function SiliconHandheld() {
             <div className="xsh-bezel-head">
               <span className="xsh-model-tag">WA-01 SILICON DECK</span>
               <span className={`xsh-achieve-pill ${allCleared ? 'is-complete' : ''}`}>
-                {allCleared ? 'ALL 3 STAGES EXPLORED' : `STAGE ${stage.num} OF 03 • ${stage.badge}`}
+                {allCleared ? 'ALL 3 STAGES EXPLORED' : `STAGE ${stage.num} OF 03, ${stage.badge}`}
               </span>
               <button
                 type="button"
@@ -545,7 +545,7 @@ export function SiliconHandheld() {
             ))}
           </div>
 
-          <span className="xsh-nda-note">Conceptual architecture only • Internal RTL &amp; register maps kept private</span>
+          <span className="xsh-nda-note">Conceptual architecture only, internal RTL and register maps kept private</span>
 
           <a href={PDF_HREF} target="_blank" rel="noreferrer" className="xsh-footer-pdf">
             Open full PDF <ArrowUpRight size={13} aria-hidden="true" />
