@@ -338,45 +338,55 @@ const QBLOCK_DONE_ROWS = [
   '.KKKKKKKKKKKK.',
 ]
 
-const MOON_ROWS = [
-  '...KKK...',
-  '..KHHK...',
-  '.KHHK....',
-  'KHHK.....',
-  'KHLK.....',
-  'KHLK.....',
-  '.KLLK....',
-  '..KLLKK..',
-  '...KKKK..',
+// Futuristic 16-bit Holographic Ringed Planet (replaces plain moon!)
+const PLANET_ROWS = [
+  '........KKKK....',
+  '......KKCCCHKK..',
+  '.....KCBBBBBHHK.',
+  '...KKCBBSSSBBHKK',
+  '.KKOOCBSSSSBBOK.',
+  'KOOHKBBSSSSBKOOK',
+  '.KK.KBBDDDBBKK..',
+  '....KKBDDDDKK...',
+  '......KKKKKK....',
 ]
-const MOON_PAL: Record<string, string> = {
-  K: '#1b2b4a',
-  H: '#fff3c4',
-  L: '#f2cf7e',
+const PLANET_PAL: Record<string, string> = {
+  K: '#091124',
+  C: '#9bfaff',
+  H: '#56c2ff',
+  B: '#2558b5',
+  S: '#18377a',
+  D: '#0f2354',
+  O: '#ff7a3d',
 }
 
 export function MiniBotExplorer({
   activeIndex,
   visible,
   reducedMotion,
+  jumpRequest,
   onSelectIndex,
   onBonkBonus,
 }: {
   activeIndex: number
   visible: boolean
   reducedMotion: boolean
+  jumpRequest: { idx: number; seq: number } | null
   onSelectIndex: (index: number) => void
   onBonkBonus: (index: number) => void
 }) {
   const [skin, setSkin] = useState<BotSkin>('claude')
   const [soundOn, setSoundOn] = useState(false)
 
+  const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const skinRef = useRef<BotSkin>(skin)
   const soundRef = useRef<boolean>(soundOn)
   const activeIdxRef = useRef<number>(activeIndex)
   const onSelectRef = useRef(onSelectIndex)
   const onBonkRef = useRef(onBonkBonus)
+  const welcomeHopDoneRef = useRef(false)
+  const lastJumpSeqRef = useRef(0)
 
   useEffect(() => { skinRef.current = skin }, [skin])
   useEffect(() => { soundRef.current = soundOn }, [soundOn])
@@ -397,22 +407,21 @@ export function MiniBotExplorer({
     happyTimer: 0,
     targetX: null as number | null,
     targetZone: null as number | null, // Zone queued to unlock on ? block bonk
-    pendingJump: false, // When user clicks any ? box, sprint there AND auto-jump up to bonk it!
+    pendingJump: false, // When user clicks any ? box or gallery control, sprint there AND auto-jump up to bonk it!
     hoverZone: -1,
     keys: { left: false, right: false },
     blockBump: [0, 0, 0, 0],
     bonked: [false, false, false, false],
     particles: [] as Particle[],
     coins: [] as CoinPop[],
-    clouds: [
-      { x: 22, y: 9, w: 22, speed: 2.6 },
-      { x: 124, y: 6, w: 28, speed: 1.9 },
-      { x: 234, y: 12, w: 20, speed: 2.4 },
+    shuttles: [
+      { x: 18, y: 42, speed: 36, dir: 1 as 1 | -1, color: '#38bdf8', trail: '#0ea5e9' },
+      { x: 248, y: 44, speed: 28, dir: -1 as 1 | -1, color: '#ff7a3d', trail: '#c2410c' },
     ],
-    stars: Array.from({ length: 20 }, (_, i) => ({
-      x: (i * 53 + 11) % W,
-      y: 4 + ((i * 19) % 26),
-      big: i % 4 === 0,
+    stars: Array.from({ length: 24 }, (_, i) => ({
+      x: (i * 47 + 9) % W,
+      y: 3 + ((i * 17) % 27),
+      big: i % 5 === 0,
       phase: i * 0.85,
     })),
     time: 0,
@@ -437,26 +446,6 @@ export function MiniBotExplorer({
       })
     }
   }, [])
-
-  // When external showcase action (like clicking Up Next) changes activeIndex, run & auto-jump to bonk that box!
-  useEffect(() => {
-    const prev = activeIdxRef.current
-    activeIdxRef.current = activeIndex
-    if (prev !== activeIndex) {
-      const target = W * ZONES[activeIndex].xFrac
-      simRef.current.idleTime = 0
-      if (reducedMotion) {
-        simRef.current.x = target
-        simRef.current.targetX = null
-        simRef.current.targetZone = null
-        simRef.current.pendingJump = false
-      } else {
-        simRef.current.targetX = target
-        simRef.current.targetZone = activeIndex
-        simRef.current.pendingJump = true
-      }
-    }
-  }, [activeIndex, reducedMotion])
 
   const sendCharacterToBox = useCallback(
     (idx: number) => {
@@ -492,6 +481,32 @@ export function MiniBotExplorer({
     [reducedMotion, launchJump],
   )
 
+  // Keep ref synced when activeIndex changes from outside
+  useEffect(() => {
+    activeIdxRef.current = activeIndex
+  }, [activeIndex])
+
+  // Gallery navigation (Up next / 4-dot rail / swipe) sends Clawd/Codex sprinting & jumping into the target ? box!
+  useEffect(() => {
+    if (!jumpRequest || jumpRequest.seq === lastJumpSeqRef.current) return
+    lastJumpSeqRef.current = jumpRequest.seq
+    sendCharacterToBox(jumpRequest.idx)
+  }, [jumpRequest, sendCharacterToBox])
+
+  // Welcome hop right when visitor arrives at the #work gallery so the jump-to-bonk mechanic is immediately alive!
+  useEffect(() => {
+    if (!visible || reducedMotion || welcomeHopDoneRef.current) return
+    welcomeHopDoneRef.current = true
+    const timer = window.setTimeout(() => {
+      const sim = simRef.current
+      if (sim.onGround && sim.targetX === null) {
+        sim.x = W * ZONES[activeIdxRef.current].xFrac
+        launchJump()
+      }
+    }, 340)
+    return () => window.clearTimeout(timer)
+  }, [visible, reducedMotion, launchJump])
+
   useEffect(() => {
     if (!visible) return
     const sim = simRef.current
@@ -500,10 +515,17 @@ export function MiniBotExplorer({
       const tag = el.tagName
       return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || el.isContentEditable
     }
+    const isGalleryInView = () => {
+      const section = wrapRef.current?.closest('#work')
+      if (!section) return false
+      const r = section.getBoundingClientRect()
+      return r.top < window.innerHeight * 0.72 && r.bottom > window.innerHeight * 0.24
+    }
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isTypingTarget(e.target)) return
+      if (isTypingTarget(e.target) || !isGalleryInView()) return
       const k = e.key.toLowerCase()
+      const focusedInsideWork = Boolean(document.activeElement?.closest('#work'))
       if (k === 'a' || e.key === 'ArrowLeft') {
         sim.keys.left = true
         sim.targetX = null
@@ -514,10 +536,10 @@ export function MiniBotExplorer({
         sim.targetX = null
         sim.pendingJump = false
         sim.idleTime = 0
-      } else if (k === 'w' || e.key === 'ArrowUp') {
+      } else if (k === 'w' || e.key === 'ArrowUp' || (e.code === 'Space' && focusedInsideWork)) {
         if (k === 'w') {
           launchJump()
-        } else if (document.activeElement === canvasRef.current || document.activeElement?.closest('.xm-explorer')) {
+        } else if (focusedInsideWork) {
           e.preventDefault()
           launchJump()
         }
@@ -563,23 +585,16 @@ export function MiniBotExplorer({
       for (let x = 1; x < W; x += 2) ctx.fillRect(x, yStart + 1, 1, 1)
     }
 
-    const drawCloud = (x: number, y: number, w: number) => {
-      const rx = Math.round(x)
-      const ry = Math.round(y)
-      px(rx + 4, ry, w - 8, 2, '#243a63')
-      px(rx + 2, ry + 2, w - 4, 3, '#1a2d4f')
-      px(rx, ry + 4, w, 3, '#13223e')
-      px(rx + 5, ry + 1, w - 11, 1, '#324f82')
-    }
-
-    // Sleek flush checkpoint floor pad (never obscures character legs so Clawd & Codex stay 100% crystal-clear!)
+    // Futuristic sleek holo-pad on silicon track (never obscures character legs!)
     const drawPad = (cx: number, accent: string, hi: string, dark: string, active: boolean) => {
       const x = Math.round(cx)
-      px(x - 12, GROUND_Y - 2, 24, 3, '#090d18')
-      px(x - 11, GROUND_Y - 1, 22, 2, active ? dark : '#1b2b44')
-      px(x - 9, GROUND_Y - 1, 18, 1, active ? accent : '#344c70')
+      px(x - 13, GROUND_Y - 2, 26, 3, '#050a14')
+      px(x - 12, GROUND_Y - 1, 24, 2, active ? dark : '#12243d')
+      px(x - 10, GROUND_Y - 1, 20, 1, active ? accent : '#2a466e')
       if (active) {
-        px(x - 5, GROUND_Y - 1, 10, 1, hi)
+        px(x - 6, GROUND_Y - 1, 12, 1, hi)
+        px(x - 13, GROUND_Y - 2, 2, 1, accent)
+        px(x + 11, GROUND_Y - 2, 2, 1, accent)
       }
     }
 
@@ -615,7 +630,7 @@ export function MiniBotExplorer({
           }
         } else {
           sim.facing = diff > 0 ? 1 : -1
-          sim.vx = sim.facing * 208
+          sim.vx = sim.facing * 224
         }
       } else {
         sim.vx *= Math.pow(0.0012, dt)
@@ -713,12 +728,13 @@ export function MiniBotExplorer({
         }
       }
 
-      sim.clouds.forEach((c) => {
-        c.x += c.speed * dt
-        if (c.x > W + 10) c.x = -c.w - 6
+      sim.shuttles.forEach((sh) => {
+        sh.x += sh.dir * sh.speed * dt
+        if (sh.dir > 0 && sh.x > W + 18) sh.x = -18
+        if (sh.dir < 0 && sh.x < -18) sh.x = W + 18
       })
       for (let i = 0; i < ZONES.length; i++) {
-        sim.blockBump[i] = Math.max(0, sim.blockBump[i] - dt * 5.5)
+        sim.blockBump[i] = Math.max(0, sim.blockBump[i] - dt * 5.2)
       }
       sim.particles = sim.particles.filter((p) => {
         p.x += p.vx * dt
@@ -734,111 +750,187 @@ export function MiniBotExplorer({
         return c.life > 0
       })
 
-      // === RENDER CRISP 16-BIT PIXEL WORLD ===
+      // === RENDER FUTURISTIC 16-BIT CYBER-SILICON PIXEL WORLD ===
       ctx.imageSmoothingEnabled = false
 
-      // 1. Deep High-Contrast Dithered Night Sky (makes bright orange Clawd & bright blue Codex POP!)
-      px(0, 0, W, 20, '#060a15')
-      drawDitherBand(20, '#060a15', '#0a1226')
-      px(0, 22, W, 20, '#0a1226')
-      drawDitherBand(42, '#0a1226', '#101b36')
-      px(0, 44, W, 16, '#101b36')
-      drawDitherBand(60, '#101b36', '#152342')
-      px(0, 62, W, 10, '#152342')
+      // 1. Deep Futuristic Cyber-Horizon Sky with 16-bit Dithered Bands
+      px(0, 0, W, 16, '#030612')
+      drawDitherBand(16, '#030612', '#061026')
+      px(0, 18, W, 16, '#061026')
+      drawDitherBand(34, '#061026', '#0a1b3d')
+      px(0, 36, W, 16, '#0a1b3d')
+      drawDitherBand(52, '#0a1b3d', '#0f2854')
+      px(0, 54, W, 12, '#0f2854')
+      drawDitherBand(66, '#0f2854', '#143568')
+      px(0, 68, W, 4, '#143568')
 
-      // 2. Crescent Moon & Twinkling 4-Point Stars
-      drawSprite(ctx, MOON_ROWS, MOON_PAL, 298, 5)
+      // 2. Futuristic Ringed Cyber-Planet + Orbiting Satellite & Twinkling Starfield + Shooting Comet
+      drawSprite(ctx, PLANET_ROWS, PLANET_PAL, 292, 4)
+      const satAngle = sim.time * 2.2
+      const satX = Math.round(300 + Math.cos(satAngle) * 11)
+      const satY = Math.round(8 + Math.sin(satAngle) * 3)
+      if (Math.sin(satAngle) > -0.2) px(satX, satY, 1, 1, '#fff6d6')
+
       sim.stars.forEach((st) => {
-        const pulse = Math.sin(sim.time * 3 + st.phase)
-        if (st.big && pulse > 0.35) {
-          px(st.x, st.y, 1, 1, '#fff8dc')
-          px(st.x - 1, st.y, 1, 1, '#6eb8ff')
-          px(st.x + 1, st.y, 1, 1, '#6eb8ff')
-          px(st.x, st.y - 1, 1, 1, '#6eb8ff')
-          px(st.x, st.y + 1, 1, 1, '#6eb8ff')
-        } else if (pulse > -0.4) {
-          px(st.x, st.y, 1, 1, pulse > 0.2 ? '#d6ecff' : '#43608a')
+        const pulse = Math.sin(sim.time * 3.2 + st.phase)
+        if (st.big && pulse > 0.32) {
+          px(st.x, st.y, 1, 1, '#ffffff')
+          px(st.x - 1, st.y, 1, 1, '#56c2ff')
+          px(st.x + 1, st.y, 1, 1, '#56c2ff')
+          px(st.x, st.y - 1, 1, 1, '#56c2ff')
+          px(st.x, st.y + 1, 1, 1, '#56c2ff')
+        } else if (pulse > -0.45) {
+          px(st.x, st.y, 1, 1, pulse > 0.25 ? '#9bfaff' : '#355480')
         }
       })
 
-      sim.clouds.forEach((c) => drawCloud(c.x, c.y, c.w))
+      // Subtle periodic shooting cyber-comet in upper sky
+      const cometCycle = (sim.time * 0.22) % 1
+      if (cometCycle < 0.22) {
+        const p = cometCycle / 0.22
+        const cx = Math.round(42 + p * 120)
+        const cy = Math.round(6 + p * 18)
+        px(cx, cy, 2, 1, '#ffffff')
+        px(cx - 3, cy - 1, 3, 1, '#56c2ff')
+        px(cx - 6, cy - 1, 3, 1, '#1d4ed8')
+      }
 
-      // 3. Subtle Dark Parallax Skyline (kept dark so characters have high contrast!)
-      const shiftFar = -Math.round((sim.x - W / 2) * 0.04)
-      const buildings = [
-        { x: 6, w: 20, h: 19, lit: '#ff7a3d' },
-        { x: 38, w: 22, h: 25, lit: '#38bdf8' },
-        { x: 76, w: 18, h: 16, lit: '#52e0a8' },
-        { x: 112, w: 24, h: 27, lit: '#ff7a3d' },
-        { x: 158, w: 22, h: 20, lit: '#38bdf8' },
-        { x: 196, w: 26, h: 28, lit: '#f6c954' },
-        { x: 242, w: 20, h: 18, lit: '#52e0a8' },
-        { x: 276, w: 24, h: 23, lit: '#38bdf8' },
+      // 3. Far Futuristic Arcology Skyline (tapered cyber spires + glowing roof trims, dark bodies for high sprite contrast!)
+      const shiftFar = -Math.round((sim.x - W / 2) * 0.035)
+      const spires = [
+        { x: 4, w: 18, h: 24, spire: 8, trim: '#ff7a3d', style: 'slant' },
+        { x: 32, w: 22, h: 31, spire: 12, trim: '#38bdf8', style: 'twin' },
+        { x: 68, w: 16, h: 20, spire: 6, trim: '#52e0a8', style: 'dome' },
+        { x: 102, w: 26, h: 34, spire: 11, trim: '#38bdf8', style: 'arcology' },
+        { x: 146, w: 20, h: 25, spire: 9, trim: '#ff7a3d', style: 'slant' },
+        { x: 182, w: 28, h: 36, spire: 13, trim: '#f6c954', style: 'arcology' },
+        { x: 228, w: 18, h: 22, spire: 7, trim: '#52e0a8', style: 'dome' },
+        { x: 262, w: 24, h: 30, spire: 11, trim: '#38bdf8', style: 'twin' },
+        { x: 298, w: 20, h: 24, spire: 8, trim: '#ff7a3d', style: 'slant' },
       ]
-      buildings.forEach((b, bi) => {
+      spires.forEach((b, bi) => {
         const bx = b.x + shiftFar
         const by = GROUND_Y - b.h
-        px(bx, by, b.w, b.h, '#0c1528')
-        px(bx, by, b.w, 1, '#1c2f52')
-        px(bx + b.w - 2, by, 2, b.h, '#080e1c')
-        if (b.h >= 24) {
-          px(bx + Math.floor(b.w / 2), by - 4, 1, 4, '#21375c')
-          if (Math.sin(sim.time * 4 + bi) > 0) {
-            px(bx + Math.floor(b.w / 2), by - 5, 1, 1, b.lit)
-          }
+        // Main dark obsidian hull
+        px(bx, by, b.w, b.h, '#070f21')
+        // Sleek chamfered cyber crown
+        if (b.style === 'arcology') {
+          px(bx + 3, by - 4, b.w - 6, 4, '#0a162e')
+          px(bx + 6, by - 7, b.w - 12, 3, '#0e1f40')
+          px(bx + 6, by - 7, b.w - 12, 1, b.trim)
+        } else if (b.style === 'twin') {
+          px(bx + 2, by - 5, 5, 5, '#0a162e')
+          px(bx + b.w - 7, by - 5, 5, 5, '#0a162e')
+          px(bx + 2, by - 5, 5, 1, b.trim)
+          px(bx + b.w - 7, by - 5, 5, 1, b.trim)
+        } else if (b.style === 'slant') {
+          px(bx + 2, by - 3, b.w - 6, 3, '#0a162e')
+          px(bx + 2, by - 3, b.w - 8, 1, b.trim)
+        } else {
+          px(bx + 3, by - 2, b.w - 6, 2, '#0c1b36')
+          px(bx + 5, by - 3, b.w - 10, 1, b.trim)
         }
-        for (let wy = by + 4; wy < GROUND_Y - 4; wy += 5) {
-          for (let wx = bx + 3; wx < bx + b.w - 4; wx += 5) {
-            if ((wx + wy + bi) % 3 !== 0) {
-              px(wx, wy, 2, 2, 'rgba(56, 189, 248, 0.16)')
-            }
+        // Dark right shadow + subtle neon vertical power conduit
+        px(bx + b.w - 2, by, 2, b.h, '#040914')
+        px(bx + 1, by + 2, 1, b.h - 6, 'rgba(56, 189, 248, 0.24)')
+        // Antenna spire + pulsing beacon
+        const sx = bx + Math.floor(b.w / 2)
+        px(sx, by - b.spire, 1, b.spire, '#1e3a66')
+        if (Math.sin(sim.time * 4.5 + bi * 1.3) > -0.1) {
+          px(sx, by - b.spire - 1, 1, 1, b.trim)
+        }
+        // Sleek horizontal sci-fi neon glass bands
+        for (let wy = by + 4; wy < GROUND_Y - 6; wy += 5) {
+          if ((wy + bi) % 2 === 0) {
+            px(bx + 4, wy, b.w - 8, 1, 'rgba(56, 189, 248, 0.16)')
+          } else {
+            px(bx + 4, wy, Math.max(3, Math.floor((b.w - 8) * 0.5)), 1, 'rgba(155, 250, 255, 0.11)')
           }
         }
       })
 
-      // 4. Shaded 16-Bit Mario PCB Brick Floor
-      px(0, GROUND_Y, W, 1, '#8ef8ff')
-      px(0, GROUND_Y + 1, W, 1, '#38bdf8')
-      px(0, GROUND_Y + 2, W, 1, '#144973')
-      const pulseX = Math.round((sim.time * 68) % W)
-      px(pulseX, GROUND_Y, 12, 1, '#fff3c4')
-      px(pulseX + 1, GROUND_Y + 1, 10, 1, '#ff6b35')
+      // 4. Elevated Cyber Maglev Sky-Bridge & Animated Hover-Shuttles
+      px(0, 44, W, 1, '#142c52')
+      px(0, 45, W, 1, '#081226')
+      for (let pxRail = 8; pxRail < W; pxRail += 24) {
+        px(pxRail, 44, 4, 1, '#2a568f')
+      }
+      sim.shuttles.forEach((sh) => {
+        const sx = Math.round(sh.x)
+        // Hover light trail
+        px(sx - sh.dir * 6, sh.y, 4, 1, sh.trail)
+        px(sx - sh.dir * 3, sh.y, 3, 1, sh.color)
+        // Glowing hover-pod nose
+        px(sx, sh.y - 1, 4, 2, '#091224')
+        px(sx, sh.y, 4, 1, sh.color)
+        px(sx + (sh.dir > 0 ? 3 : 0), sh.y, 1, 1, '#ffffff')
+      })
 
-      px(0, GROUND_Y + 3, W, H - GROUND_Y - 3, '#0b1322')
+      // 5. Subtle Futuristic Cyber-Perspective Horizon Grid Seam right above Silicon Floor
+      for (let gx = (shiftFar * 2) % 16; gx < W; gx += 16) {
+        px(gx, GROUND_Y - 4, 1, 4, 'rgba(56, 189, 248, 0.16)')
+      }
+      px(0, GROUND_Y - 3, W, 1, 'rgba(56, 189, 248, 0.12)')
+
+      // 6. Dual-Stream Futuristic Silicon PCB Bus Floor
+      px(0, GROUND_Y, W, 1, '#9bfaff')
+      px(0, GROUND_Y + 1, W, 1, '#38bdf8')
+      px(0, GROUND_Y + 2, W, 1, '#0f3c66')
+      // High-speed dual opposing data packets on ground bus
+      const pulseA = Math.round((sim.time * 82) % W)
+      const pulseB = Math.round(W - ((sim.time * 58) % W))
+      px(pulseA, GROUND_Y, 14, 1, '#fff6d6')
+      px(pulseA + 1, GROUND_Y + 1, 12, 1, '#ff6b35')
+      px(pulseB, GROUND_Y, 10, 1, '#ffffff')
+      px(pulseB + 1, GROUND_Y + 1, 8, 1, '#52e0a8')
+
+      px(0, GROUND_Y + 3, W, H - GROUND_Y - 3, '#070e1c')
       for (let row = 0; row < 2; row++) {
         const y0 = GROUND_Y + 3 + row * 6
-        const xOff = row === 1 ? 6 : 0
-        for (let gx = -xOff; gx < W; gx += 12) {
-          px(gx + 1, y0, 10, 5, '#15243b')
-          px(gx + 1, y0, 10, 1, '#223859')
-          px(gx + 1, y0, 1, 5, '#1d314f')
-          px(gx + 1, y0 + 4, 10, 1, '#0d1729')
-          if ((gx + row * 12) % 36 === 0) {
-            px(gx + 4, y0 + 2, 4, 1, '#ff7a3d')
-            px(gx + 3, y0 + 2, 1, 1, '#f6c954')
-            px(gx + 8, y0 + 2, 1, 1, '#f6c954')
+        const xOff = row === 1 ? 7 : 0
+        for (let gx = -xOff; gx < W; gx += 14) {
+          px(gx + 1, y0, 12, 5, '#0f1d33')
+          px(gx + 1, y0, 12, 1, '#1b3559')
+          px(gx + 1, y0, 1, 5, '#162b4a')
+          px(gx + 1, y0 + 4, 12, 1, '#081020')
+          if ((gx + row * 14) % 42 === 0) {
+            px(gx + 4, y0 + 2, 5, 1, '#ff7a3d')
+            px(gx + 3, y0 + 2, 1, 1, '#ffd966')
+            px(gx + 9, y0 + 2, 1, 1, '#ffd966')
+          } else if ((gx + row * 14) % 28 === 0) {
+            px(gx + 5, y0 + 2, 4, 1, '#38bdf8')
+            px(gx + 4, y0 + 2, 1, 1, '#9bfaff')
           }
         }
       }
 
-      // 5. 4 Interactive ? Boxes + Flush Floor Pads + Hover Pointer Arrow
+      // 7. 4 Interactive Cyber-Crate ? Boxes + Flush Holo-Pads + Vertical Bonk Energy Beam
       ZONES.forEach((zone, idx) => {
         const zx = Math.round(W * zone.xFrac)
         const isCurrent = idx === activeIdxRef.current
         const isHover = idx === sim.hoverZone
-        const bumpOffset = Math.round(Math.sin(sim.blockBump[idx] * Math.PI) * 5)
+        const bump = sim.blockBump[idx]
+        const bumpOffset = Math.round(Math.sin(bump * Math.PI) * 5)
         const floatY = Math.round(Math.sin(sim.time * 2.8 + idx * 1.4) * 1)
+
+        // Vertical neon laser tether pulse straight into the gallery below right when bonked!
+        if (bump > 0.08) {
+          ctx.globalAlpha = Math.min(0.85, bump)
+          px(zx - 1, BLOCK_Y + 13, 3, GROUND_Y - BLOCK_Y - 12, zone.accent)
+          px(zx, BLOCK_Y + 13, 1, GROUND_Y - BLOCK_Y - 12, '#ffffff')
+          ctx.globalAlpha = 1
+        }
 
         drawPad(zx, zone.accent, zone.hi, zone.dark, isCurrent)
 
-        // Crisp twinkling pixel beacon dots above active floor pad (zero boxy gray rectangles!)
+        // Crisp twinkling holo-particles above active floor pad
         if (isCurrent) {
-          const sparkY = GROUND_Y - 5 - (Math.floor(sim.time * 8) % 5)
-          px(zx - 7, sparkY, 1, 1, zone.accent)
-          px(zx + 7, GROUND_Y - 4 - (Math.floor(sim.time * 8 + 2) % 5), 1, 1, zone.hi)
+          const sparkY = GROUND_Y - 5 - (Math.floor(sim.time * 9) % 6)
+          px(zx - 8, sparkY, 1, 1, zone.accent)
+          px(zx + 8, GROUND_Y - 4 - (Math.floor(sim.time * 9 + 3) % 6), 1, 1, zone.hi)
         }
 
-        // Hover bounce arrow right above hovered ? box so players know it's clickable!
+        // Hover targeting arrow right above hovered ? crate
         const by = BLOCK_Y + floatY - bumpOffset
         if (isHover) {
           const ay = by - 5 + Math.round(Math.sin(sim.time * 9) * 1)
@@ -980,7 +1072,7 @@ export function MiniBotExplorer({
   }
 
   return (
-    <div className="xm-explorer" role="region" aria-label="Interactive 16-bit pixel showcase explorer">
+    <div ref={wrapRef} className="xm-explorer" role="region" aria-label="Interactive futuristic 16-bit pixel showcase explorer">
       <div className="xm-bar">
         <div className="xm-avatar-switch" role="group" aria-label="Choose pixel explorer character">
           <button

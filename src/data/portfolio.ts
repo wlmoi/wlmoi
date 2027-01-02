@@ -299,8 +299,8 @@ export const projects: Project[] = [
   },
   {
     id: 'b200-traffic',
-    title: 'B200 Traffic Monitoring',
-    context: 'Computer vision dashboard for detecting and tracking vehicles in Indonesian street footage.',
+    title: 'Responsive Computer Vision for Traffic',
+    context: 'Responsive computer vision dashboard for detecting and tracking vehicles in Indonesian street footage.',
     role: 'Integrated vehicle inference, tracking, video review, and a Streamlit dashboard for inspecting the results.',
     stack: ['Python', 'YOLO11n', 'ByteTrack', 'OpenCV', 'Streamlit'],
     challenge: 'Keep a clear link between each vehicle box, its video timestamp, and the track ID so results can be checked against the footage.',

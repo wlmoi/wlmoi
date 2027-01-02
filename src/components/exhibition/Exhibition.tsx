@@ -29,6 +29,7 @@ export function Exhibition() {
   const [photo, setPhoto] = useState(0)
   const [moreOpen, setMoreOpen] = useState(false)
   const [dashPulse, setDashPulse] = useState(0)
+  const [jumpRequest, setJumpRequest] = useState<{ idx: number; seq: number } | null>(null)
   const [unlocked, setUnlocked] = useState<boolean[]>(() => [true, false, false, false])
   const [canRender] = useState(webglSupported)
   const [coarse] = useState(() => window.matchMedia('(pointer: coarse)').matches)
@@ -49,6 +50,12 @@ export function Exhibition() {
     },
     [index],
   )
+
+  // Gallery navigation (Up next, 4-dot rail, touch swipe) triggers Clawd/Codex to sprint & JUMP into that ? box!
+  const requestJumpTo = useCallback((to: number) => {
+    const target = wrap(to)
+    setJumpRequest((prev) => ({ idx: target, seq: (prev?.seq ?? 0) + 1 }))
+  }, [])
 
   useEffect(() => {
     const open = () => setMoreOpen(true)
@@ -79,7 +86,7 @@ export function Exhibition() {
     const dx = event.clientX - start.x
     const dy = event.clientY - start.y
     if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-      go(index + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev')
+      requestJumpTo(index + (dx < 0 ? 1 : -1))
     }
   }
 
@@ -105,17 +112,28 @@ export function Exhibition() {
           </div>
         </header>
 
-        {/* Interactive 16-bit Pixel Explorer: click any ? box -> Clawd/Codex sprints & jumps to bonk it! */}
+        {/* Interactive Futuristic 16-bit Pixel Explorer fused above the gallery: click any ? box or gallery control -> Clawd/Codex sprints & jumps to bonk it! */}
         <MiniBotExplorer
           activeIndex={index}
           visible={visible}
           reducedMotion={reducedMotion}
+          jumpRequest={jumpRequest}
           onSelectIndex={(nextIdx) => go(nextIdx)}
           onBonkBonus={(bonkedIdx) => {
             setDashPulse((k) => k + 1)
             setUnlocked((prev) => (prev[bonkedIdx] ? prev : prev.map((v, i) => (i === bonkedIdx ? true : v))))
           }}
         />
+
+        {/* Neon energy tether connecting the active ? block directly into the gallery below */}
+        <div
+          key={`conduit-${index}-${dashPulse}`}
+          className={`xe-conduit ${dashPulse > 0 ? 'is-pulsing' : ''}`}
+          style={{ '--conduit-x': `${[14, 38, 62, 86][index]}%` } as CSSProperties}
+          aria-hidden="true"
+        >
+          <span className="xe-conduit-node" />
+        </div>
 
         {/* Unique Museum-HUD Holographic Showcase Gallery + Engineering Dashboard */}
         <div id="xe-slide" className={`xe-slide xe-slide-motion xe-enter-${direction}`} key={project.id} role="tabpanel" aria-roledescription="slide">
@@ -185,7 +203,7 @@ export function Exhibition() {
                 </figure>
               )}
 
-              <button type="button" className="xe-peek" onClick={() => go(index + 1, 'next')} aria-label={`Show next project, ${next.short}`}>
+              <button type="button" className="xe-peek" onClick={() => requestJumpTo(index + 1)} aria-label={`Jump to next project, ${next.short}`}>
                 <span className="xe-peek-img" style={{ backgroundImage: `url(${next.preview})` }} aria-hidden="true" />
                 <span className="xe-peek-text"><small>Up next</small>{next.short}</span>
                 <ArrowRight size={14} aria-hidden="true" />
@@ -198,7 +216,7 @@ export function Exhibition() {
                     type="button"
                     className={`xe-unlock-dot ${i === index ? 'is-active' : ''} ${unlocked[i] ? 'is-unlocked' : ''}`}
                     style={{ '--dot-accent': item.accent } as CSSProperties}
-                    onClick={() => go(i)}
+                    onClick={() => requestJumpTo(i)}
                     aria-label={`Jump to ${item.short}`}
                     aria-pressed={i === index}
                     title={item.short}

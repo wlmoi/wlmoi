@@ -90,8 +90,20 @@ body.intro-active { overflow: hidden; }
 .xh-static-chip .l3 { width: min(30%, 150px); background: linear-gradient(135deg, #ff6b35, #66d9d2); translate: 0 0; }
 .xh-static-chip .l4 { width: min(40%, 200px); background: linear-gradient(135deg, #d5dbeb, #8a93ad); translate: 0 -30px; opacity: 0.92; }
 
-/* Exhibition */
-.xe-section { position: relative; padding: clamp(2.5rem, 5vh, 3.5rem) 0 clamp(2rem, 4vh, 3rem); background: linear-gradient(180deg, var(--xn-bg), #0d1420 40%, var(--xn-bg)); scroll-margin-top: 0; }
+/* Exhibition: Futuristic Cyber-Silicon Architecture Backdrop */
+.xe-section {
+  position: relative;
+  padding: clamp(2.5rem, 5vh, 3.5rem) 0 clamp(2rem, 4vh, 3rem);
+  background:
+    radial-gradient(ellipse 68% 42% at 50% 18%, color-mix(in srgb, var(--xe-accent, #38bdf8) 12%, transparent), transparent 72%),
+    radial-gradient(ellipse 52% 36% at 85% 75%, rgba(56, 189, 248, 0.08), transparent 70%),
+    radial-gradient(ellipse 46% 32% at 12% 72%, rgba(255, 107, 53, 0.07), transparent 68%),
+    linear-gradient(rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.045) 1px, transparent 1px),
+    linear-gradient(180deg, #060a14, #091224 42%, #060a14);
+  background-size: auto, auto, auto, 44px 44px, 44px 44px, auto;
+  scroll-margin-top: 0;
+}
 .xe-shell, .xb-shell, .xc-shell { width: min(1240px, calc(100% - 3rem)); margin: 0 auto; }
 .xe-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.2rem; }
 .xe-head h2, .xb-head h2 { margin: 0.5rem 0 0; font-size: clamp(1.9rem, 3.6vw, 3rem); line-height: 1.05; }
@@ -1178,8 +1190,19 @@ body.intro-active .xd-dock { opacity: 0; }
 .xe-panel--compact { min-height: 132px; }
 .xe-summary-note { padding-top: 0.45rem; color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; }
 
-/* 2D Mario-style Pixel Side-Scroller (Mini Claude / Mini Codex) */
-.xm-explorer { margin: 1.25rem 0 1.4rem; padding: 0.75rem 0.85rem; border-radius: 20px; border: 1px solid rgba(255, 107, 53, 0.28); background: linear-gradient(165deg, rgba(16, 25, 42, 0.92), rgba(8, 13, 24, 0.96)); box-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.85); display: grid; gap: 0.65rem; }
+/* 2D Mario-style Futuristic Pixel Explorer fused directly above the Gallery */
+.xm-explorer { margin: 1.15rem 0 0; padding: 0.75rem 0.85rem; border-radius: 20px; border: 1px solid color-mix(in srgb, var(--xe-accent, #38bdf8) 38%, rgba(56, 189, 248, 0.22)); background: linear-gradient(165deg, rgba(10, 20, 38, 0.94), rgba(5, 10, 20, 0.97)); box-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.9), 0 0 36px -18px color-mix(in srgb, var(--xe-accent, #38bdf8) 35%, transparent); display: grid; gap: 0.65rem; transition: border-color 0.4s ease; }
+
+/* Neon energy tether bridging the bonked ? crate straight into the gallery card below */
+.xe-conduit { position: relative; height: 22px; margin: 0 0 0.35rem; pointer-events: none; }
+.xe-conduit::before { content: ''; position: absolute; left: 4%; right: 4%; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.26) 20%, rgba(56, 189, 248, 0.26) 80%, transparent); }
+.xe-conduit-node { position: absolute; top: 0; bottom: 0; left: var(--conduit-x, 14%); width: 2px; transform: translateX(-50%); background: linear-gradient(180deg, var(--xe-accent, #ff6b35), rgba(255, 255, 255, 0.9) 50%, var(--xe-accent, #ff6b35)); box-shadow: 0 0 12px var(--xe-accent, #ff6b35); transition: left 0.38s var(--xn-ease); }
+.xe-conduit-node::after { content: ''; position: absolute; top: 50%; left: 50%; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, -50%); background: var(--xe-accent, #ff6b35); box-shadow: 0 0 14px var(--xe-accent, #ff6b35); }
+.xe-conduit.is-pulsing .xe-conduit-node { animation: xe-conduit-surge 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes xe-conduit-surge {
+  0% { transform: translateX(-50%) scaleX(3.2); filter: brightness(1.6); }
+  100% { transform: translateX(-50%) scaleX(1); filter: brightness(1); }
+}
 .xm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.55rem 0.9rem; }
 .xm-avatar-switch { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(7, 11, 18, 0.82); border: 1px solid rgba(255, 255, 255, 0.1); }
 .xm-avatar-switch button { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 30px; padding: 0 0.75rem; border: 0; border-radius: 999px; background: transparent; color: #94a3b8; font-size: 0.76rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.18s, color 0.18s; }
@@ -1216,7 +1239,12 @@ body.intro-active .xd-dock { opacity: 0; }
 .xe-stage[data-view='real'] .xe-stage-wm,
 .xe-stage[data-view='live'] .xe-stage-wm { opacity: 0; pointer-events: none; }
 .xe-scan-sweep { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: linear-gradient(115deg, transparent 26%, color-mix(in srgb, var(--xe-accent, #ff6b35) 38%, transparent) 47%, rgba(255, 255, 255, 0.34) 50%, transparent 56%); transform: translate3d(-110%, 0, 0); }
-.xe-stage.is-bonked { border-color: color-mix(in srgb, var(--xe-accent, #ff6b35) 52%, rgba(255, 255, 255, 0.14)); }
+.xe-stage.is-bonked { border-color: color-mix(in srgb, var(--xe-accent, #ff6b35) 60%, rgba(255, 255, 255, 0.2)); animation: xe-stage-pop 0.42s cubic-bezier(0.22, 1.2, 0.36, 1); }
+@keyframes xe-stage-pop {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  38% { transform: translate3d(0, -4px, 0) scale(1.008); }
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+}
 .xe-stage.is-bonked .xe-scan-sweep { animation: xe-holo-scan 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 @keyframes xe-holo-scan {
   0% { opacity: 0.98; transform: translate3d(-110%, 0, 0); }
@@ -1274,5 +1302,5 @@ body.intro-active .xd-dock { opacity: 0; }
   .xe-stage-wm { right: 1.15rem; bottom: 4.4rem; font-size: 2.8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .xed-fill, .xed-board.is-pulsed { animation: none !important; }
+  .xed-fill, .xed-board.is-pulsed, .xe-stage.is-bonked, .xe-stage.is-bonked .xe-scan-sweep, .xe-conduit.is-pulsing .xe-conduit-node { animation: none !important; }
 }

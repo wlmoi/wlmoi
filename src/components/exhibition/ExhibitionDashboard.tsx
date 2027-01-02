@@ -52,16 +52,16 @@ const DASHBOARDS: Record<ShowcaseProject['id'], DashSpec> = {
     ],
   },
   b200: {
-    header: 'PYTHON COMPUTER VISION PIPELINE',
+    header: 'RESPONSIVE TRAFFIC VISION',
     status: 'LIVE TRACKING',
     bars: [
-      { label: 'Vehicle detector accuracy', value: 'YOLO11n', pct: 94, tone: 'blue' },
+      { label: 'Traffic vehicle detector', value: 'YOLO11n', pct: 94, tone: 'blue' },
       { label: 'Multi-object ID persistence', value: 'ByteTrack', pct: 90, tone: 'mint' },
-      { label: 'Frame-to-ID audit coverage', value: '3-min street feed', pct: 100, tone: 'orange' },
+      { label: 'Street footage auditability', value: '3-min street feed', pct: 100, tone: 'orange' },
     ],
     tiles: [
       { label: 'Vision stack', value: 'Python + OpenCV' },
-      { label: 'Dashboard UI', value: 'Streamlit + Replay' },
+      { label: 'Traffic UI', value: 'Streamlit + Replay' },
       { label: 'Input modes', value: 'Video and Photos' },
     ],
   },

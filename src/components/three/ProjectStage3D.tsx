@@ -437,7 +437,7 @@ function b200ScreenTexture() {
   // HUD top bar
   ctx.fillStyle = 'rgba(240, 249, 255, 0.92)'
   ctx.font = '800 22px Tahoma, Geneva, Verdana, sans-serif'
-  ctx.fillText('B200 VISION ENGINE', 24, 42)
+  ctx.fillText('RESPONSIVE TRAFFIC CV', 24, 42)
   ctx.fillStyle = '#38bdf8'
   ctx.font = '600 13px Tahoma, Geneva, Verdana, sans-serif'
   ctx.fillText('YOLO11n + BYTETRACK + OPENCV + STREAMLIT', 24, 66)
