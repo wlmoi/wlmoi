@@ -7,6 +7,7 @@ import { StaticChip } from '../three/HeroChip'
 import { webglSupported } from '../../lib/webgl'
 import type { LayerId } from '../three/parts'
 import { lockScroll } from '../../lib/scrollLock'
+import { isWorkflowBladeSuppressed } from '../../lib/scroll'
 
 const ChipStoryScene = lazy(() => import('./ChipStoryScene'))
 
@@ -101,6 +102,7 @@ export function ChipStory() {
   const prevIndexRef = useRef(0)
 
   const playBlade = useCallback(() => {
+    if (isWorkflowBladeSuppressed()) return
     const now = Date.now()
     if (now - lastBladeRef.current < 6000) return
     lastBladeRef.current = now
@@ -166,7 +168,7 @@ export function ChipStory() {
   // Flat, calm reading mode: no pin, no WebGL, the story still reads end to end.
   if (reducedMotion || !canRender) {
     return (
-      <section className="xh-story xh-story--flat" aria-label="The story of a chip, layer by layer">
+      <section id="workflow" className="xh-story xh-story--flat" aria-label="Engineering workflow, layer by layer">
         <div className="xh-story-flat-shell">
           <div className="xh-story-flat-visual">
             <StaticChip label="Illustration of a layered semiconductor package" />
@@ -201,7 +203,7 @@ export function ChipStory() {
   const pct = Math.round(progress * 100)
 
   return (
-    <section ref={sectionRef} className={`xh-story${bladeActive ? ' xh-story--struck' : ''}`} aria-label="The story of a chip, layer by layer" style={{ height: `${(chapters.length + 0.5) * 100}vh` }}>
+    <section id="workflow" ref={sectionRef} className={`xh-story${bladeActive ? ' xh-story--struck' : ''}`} aria-label="Engineering workflow, layer by layer" style={{ height: `${(chapters.length + 0.5) * 100}vh` }}>
       <div ref={pinRef} className="xh-story-pin">
         <div className="xh-story-stars" aria-hidden="true" />
         <div className="xh-story-grid">
@@ -233,7 +235,6 @@ export function ChipStory() {
             ))}
           </ol>
         </div>
-        <span className="xh-story-hint" aria-hidden="true"><ArrowDown size={13} /> Keep scrolling, the story assembles itself</span>
       </div>
       {bladeActive ? (
         <div className="xh-blade" key={bladeKey} aria-hidden="true">

@@ -42,7 +42,7 @@ export default function ChipScene({ explode, highlight, paused, still, compact, 
   paused: boolean
   still: boolean
   compact: boolean
-  onInteract: () => void
+  onInteract?: () => void
 }) {
   const dpr = useMemo<[number, number]>(() => [1, compact ? 1.25 : 1.6], [compact])
   const [glKey, guardCreated] = useContextGuard()

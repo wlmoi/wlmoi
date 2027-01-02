@@ -83,7 +83,15 @@ export function ProjectList() {
                       <a href={project.previewUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[hsl(var(--accent))]">Open detection replay <ArrowUpRight size={16} aria-hidden="true" /></a>
                     </div>
                     <div id={`preview-${project.id}`} hidden={preview !== project.id}>
-                      {preview === project.id ? <iframe src={project.previewUrl} title={`${project.title} detection replay`} className="mt-4 h-[min(78vh,850px)] min-h-[440px] w-full rounded-xl border border-white/15 bg-slate-950" /> : null}
+                      {preview === project.id ? (
+                        <iframe
+                          src={project.previewUrl}
+                          title={`${project.title} detection replay`}
+                          className="mt-4 h-[min(78vh,850px)] min-h-[440px] w-full rounded-xl border border-white/15 bg-slate-950"
+                          sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : null}
                     </div>
                   </div> : null}
                   {project.resources ? <div className="project-resources">{project.resources.map((resource) => <a key={resource.href} href={resource.href} target="_blank" rel="noreferrer"><span>{resource.title}<small>{resource.format}</small></span><ArrowUpRight size={18} aria-hidden="true" /></a>)}</div> : null}

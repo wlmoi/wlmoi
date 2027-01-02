@@ -27,6 +27,7 @@ export function ContactForm({ initialMessage = '', onKeyStroke, onSent }: Contac
   }))
   const [errors, setErrors] = useState<Partial<Record<keyof ContactInput, string>>>({})
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'fallback'>('idle')
+  const [mountedAt] = useState(() => Date.now())
   const [submittedAt, setSubmittedAt] = useState<number | null>(() => {
     try {
       const stored = Number(window.localStorage.getItem('wa_contact_last_submit'))
@@ -58,6 +59,10 @@ export function ContactForm({ initialMessage = '', onKeyStroke, onSent }: Contac
     if (form.website) return
 
     const now = Date.now()
+    if (now - mountedAt < 1800) {
+      setErrors({ message: 'Please take a moment to review your message before sending.' })
+      return
+    }
     if (submittedAt && now - submittedAt < 60_000) {
       setErrors({ message: 'Please wait a minute before sending another message.' })
       return
@@ -104,16 +109,16 @@ export function ContactForm({ initialMessage = '', onKeyStroke, onSent }: Contac
 
       <div className="grid gap-5 md:grid-cols-2">
         <Field label="Name" htmlFor="name" error={errors.name}>
-          <input id="name" name="name" className="form-control" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'name-error' : undefined} value={form.name} onChange={(e) => setField('name', e.target.value)} autoComplete="name" />
+          <input id="name" name="name" maxLength={120} className="form-control" aria-invalid={Boolean(errors.name)} aria-describedby={errors.name ? 'name-error' : undefined} value={form.name} onChange={(e) => setField('name', e.target.value)} autoComplete="name" />
         </Field>
         <Field label="Email" htmlFor="email" error={errors.email}>
-          <input id="email" type="email" name="email" className="form-control" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} value={form.email} onChange={(e) => setField('email', e.target.value)} autoComplete="email" />
+          <input id="email" type="email" name="email" maxLength={254} className="form-control" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} value={form.email} onChange={(e) => setField('email', e.target.value)} autoComplete="email" />
         </Field>
       </div>
 
       <div className="grid gap-5 md:grid-cols-[1fr_220px]">
         <Field label="Subject" htmlFor="subject" error={errors.subject}>
-          <input id="subject" name="subject" className="form-control" aria-invalid={Boolean(errors.subject)} aria-describedby={errors.subject ? 'subject-error' : undefined} value={form.subject} onChange={(e) => setField('subject', e.target.value)} />
+          <input id="subject" name="subject" maxLength={160} className="form-control" aria-invalid={Boolean(errors.subject)} aria-describedby={errors.subject ? 'subject-error' : undefined} value={form.subject} onChange={(e) => setField('subject', e.target.value)} />
         </Field>
         <Field label="Category" htmlFor="category" error={errors.category}>
           <select id="category" name="category" className="form-control category-select" aria-invalid={Boolean(errors.category)} aria-describedby={errors.category ? 'category-error' : undefined} value={form.category} onChange={(e) => setField('category', e.target.value as ContactInput['category'])}>
@@ -123,7 +128,7 @@ export function ContactForm({ initialMessage = '', onKeyStroke, onSent }: Contac
       </div>
 
       <Field label="Message" htmlFor="message" error={errors.message}>
-        <textarea id="message" name="message" rows={7} className="form-control resize-y" aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'message-error' : undefined} value={form.message} onChange={(e) => setField('message', e.target.value)} />
+        <textarea id="message" name="message" rows={7} maxLength={4000} className="form-control resize-y" aria-invalid={Boolean(errors.message)} aria-describedby={errors.message ? 'message-error' : undefined} value={form.message} onChange={(e) => setField('message', e.target.value)} />
       </Field>
 
       <div className="flex flex-col gap-4 border-t border-white/[0.1] pt-5 sm:flex-row sm:items-center sm:justify-between">

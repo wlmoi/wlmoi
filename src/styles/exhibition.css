@@ -362,7 +362,7 @@ body.intro-active { overflow: hidden; }
 footer.xf { }
 
 /* Dock */
-.xd-dock { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 60; display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: rgba(9, 14, 30, 0.82); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(14px); box-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.7); }
+.xd-dock { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 60; display: flex; max-width: calc(100vw - 1rem); gap: 2px; padding: 5px; border-radius: 999px; background: rgba(9, 14, 30, 0.82); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(14px); box-shadow: 0 14px 40px -12px rgba(0, 0, 0, 0.7); }
 .xd-dock a { position: relative; display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 0.85rem; border-radius: 999px; color: var(--xn-dim); text-decoration: none; font-size: 0.82rem; transition: background 0.25s, color 0.25s; }
 .xd-dock a:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
 .xd-dock a[aria-current='location'] { color: #090e17; background: #ff6b35; font-weight: 500; }
@@ -472,7 +472,7 @@ body.intro-active .xd-dock { opacity: 0; }
   .xb-tabs button { flex: 1 0 auto; text-align: center; padding: 0 0.85rem; min-height: 46px; font-size: 0.84rem; }
   .xc-track { grid-auto-columns: 82%; }
   .xc-more { grid-template-columns: 1fr; }
-  .xd-dock a { padding: 0 0.7rem; }
+  .xd-dock a { min-width: 40px; padding: 0 0.58rem; font-size: 0.78rem; }
   .xd-dock a span { display: none; }
   .xd-dock a[aria-current='location'] span { display: inline; }
   .xi-intro.is-leaving .xi-logo { transform: none; }

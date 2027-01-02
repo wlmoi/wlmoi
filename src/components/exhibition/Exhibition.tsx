@@ -171,7 +171,6 @@ export function Exhibition() {
                   ) : (
                     <div className="xe-fallback-visual" style={{ backgroundImage: `url(${project.preview})` }} />
                   )}
-                  <p className="xe-caption">{coarse ? 'Swipe to switch build.' : 'Drag to inspect 3D build.'}</p>
                 </div>
               ) : view === 'live' && project.liveUrl ? (
                 <div className="xe-live-wrap">
@@ -179,6 +178,8 @@ export function Exhibition() {
                     src={project.liveUrl}
                     title={`${project.title} interactive replay`}
                     className="xe-live-frame"
+                    sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-top-navigation-by-user-activation"
+                    referrerPolicy="no-referrer"
                   />
                 </div>
               ) : (

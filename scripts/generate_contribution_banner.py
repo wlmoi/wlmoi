@@ -84,7 +84,9 @@ def generate(calendar):
         color = colors[level]
         chunks.append(f'<g><title>{escape(day["date"])}: {day["contributionCount"]} contributions</title><path d="M{x:.1f} {y:.1f}l11 2.7v{-h:.1f}l-11 -2.7z" fill="{color}" opacity=".52"/><path d="M{x+11:.1f} {y+2.7:.1f}l-15 13v{-h:.1f}l15 -13z" fill="{color}" opacity=".76"/><path d="M{x:.1f} {y-h:.1f}l11 2.7 -15 13 -11 -2.7z" fill="{color}" stroke="#071723" stroke-width=".6"/></g>')
     start, end = days[0]['date'], days[-1]['date']
-    chunks.append(f'<path class="sweep" d="M480 433h870" stroke="#52e0b8"/><text x="58" y="465" fill="#7290a7" font-size="11">{start} to {end} - Public GitHub activity</text><text x="1140" y="465" fill="#7290a7" font-size="10">LESS</text><text x="1220" y="465" fill="#7290a7" font-size="10" text-anchor="end">MORE</text>')
+    if not (re.fullmatch(r'\d{4}-\d{2}-\d{2}', start) and re.fullmatch(r'\d{4}-\d{2}-\d{2}', end)):
+        raise ValueError('Invalid contribution date range')
+    chunks.append(f'<path class="sweep" d="M480 433h870" stroke="#52e0b8"/><text x="58" y="465" fill="#7290a7" font-size="11">{escape(start)} to {escape(end)} - Public GitHub activity</text><text x="1140" y="465" fill="#7290a7" font-size="10">LESS</text><text x="1220" y="465" fill="#7290a7" font-size="10" text-anchor="end">MORE</text>')
     for i, color in enumerate(colors):
         chunks.append(f'<rect x="{1140+i*17}" y="445" width="12" height="5" rx="2" fill="{color}"/>')
     chunks.append('</g></g></svg>')

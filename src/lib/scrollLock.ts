@@ -2,6 +2,15 @@
 // Restores automatically after `ms`, even if called again mid-lock.
 let unlockTimer: number | null = null
 
+export function unlockScroll() {
+  if (unlockTimer !== null) {
+    window.clearTimeout(unlockTimer)
+    unlockTimer = null
+  }
+  document.documentElement.style.overflow = ''
+  document.body.style.overflow = ''
+}
+
 export function lockScroll(ms: number) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
   const root = document.documentElement
@@ -10,8 +19,6 @@ export function lockScroll(ms: number) {
   body.style.overflow = 'hidden'
   if (unlockTimer !== null) window.clearTimeout(unlockTimer)
   unlockTimer = window.setTimeout(() => {
-    root.style.overflow = ''
-    body.style.overflow = ''
-    unlockTimer = null
+    unlockScroll()
   }, ms)
 }

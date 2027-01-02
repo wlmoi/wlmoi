@@ -1,6 +1,6 @@
 import { Component, Suspense, lazy, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Hand, Layers } from 'lucide-react'
+import { Layers } from 'lucide-react'
 import { useIntersection } from '../../hooks/useIntersection'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { layerLabels } from './layerLabels'
@@ -29,7 +29,6 @@ export function HeroChip() {
   const [canRender] = useState(webglSupported)
   const [exploded, setExploded] = useState(false)
   const [layer, setLayer] = useState<LayerId | null>(null)
-  const [touched, setTouched] = useState(false)
   const [compact, setCompact] = useState(() => window.innerWidth < 760)
   useEffect(() => {
     const onResize = () => setCompact(window.innerWidth < 760)
@@ -40,15 +39,14 @@ export function HeroChip() {
 
   return (
     <div ref={ref} className="xh-chip-stage" data-exploded={exploded}>
-      <div className="xh-chip-canvas" aria-label="Interactive 3D semiconductor package. Drag to rotate." role="group">
+      <div className="xh-chip-canvas" aria-label="Interactive 3D semiconductor package" role="group">
         {canRender ? (
           <Boundary fallback={<StaticChip />}>
             <Suspense fallback={<StaticChip />}>
-              <ChipScene explode={exploded ? 1 : 0} highlight={layer} paused={!visible} still={reducedMotion} compact={compact} onInteract={() => setTouched(true)} />
+              <ChipScene explode={exploded ? 1 : 0} highlight={layer} paused={!visible} still={reducedMotion} compact={compact} />
             </Suspense>
           </Boundary>
         ) : <StaticChip />}
-        {!touched && canRender ? <span className="xh-drag-hint" aria-hidden="true"><Hand size={14} /> Drag to rotate</span> : null}
       </div>
       <div className="xh-chip-controls">
         <button type="button" className="xh-toggle" aria-pressed={exploded} onClick={() => { setExploded((value) => !value); if (exploded) setLayer(null) }}>

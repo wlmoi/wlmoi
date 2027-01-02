@@ -4,4 +4,5 @@ dist/
 .env.*
 !.env.example
 .vercel/
-*.logdocker-compose.override.yml
+*.log
+docker-compose.override.yml

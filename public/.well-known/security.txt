@@ -1,0 +1,4 @@
+Contact: mailto:willomooi@gmail.com
+Canonical: https://wlmoi.vercel.app/.well-known/security.txt
+Preferred-Languages: en, id
+Expires: 2028-01-02T00:00:00.000Z

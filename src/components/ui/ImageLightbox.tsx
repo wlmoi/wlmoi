@@ -1,6 +1,18 @@
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 
+function isSafeImageSrc(raw: string): boolean {
+  const trimmed = raw.trim()
+  if (!trimmed) return false
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true
+  try {
+    const parsed = new URL(trimmed, window.location.origin)
+    return parsed.protocol === 'https:' || parsed.origin === window.location.origin
+  } catch {
+    return false
+  }
+}
+
 export function ImageLightbox() {
   const [image, setImage] = useState<{ src: string; alt: string } | null>(null)
 
@@ -11,7 +23,7 @@ export function ImageLightbox() {
       if (!imageElement) return
       const src = imageElement.dataset.zoomSrc || (imageElement instanceof HTMLImageElement ? imageElement.currentSrc : '')
       const alt = imageElement.dataset.zoomAlt || (imageElement instanceof HTMLImageElement ? imageElement.alt : imageElement.getAttribute('aria-label') || '')
-      if (src) setImage({ src, alt })
+      if (src && isSafeImageSrc(src)) setImage({ src, alt })
     }
 
     const onKeyDown = (event: KeyboardEvent) => {
