@@ -1,4 +1,4 @@
-import { Activity, CheckCircle2, Cpu, Layers } from 'lucide-react'
+import { Activity, CheckCircle2, Cpu, Eye, Layers } from 'lucide-react'
 import type { ShowcaseProject } from '../../data/exhibition'
 
 type DashSpec = {
@@ -51,6 +51,20 @@ const DASHBOARDS: Record<ShowcaseProject['id'], DashSpec> = {
       { label: 'Focus', value: 'RF to DC power' },
     ],
   },
+  b200: {
+    header: 'PYTHON COMPUTER VISION PIPELINE',
+    status: 'LIVE TRACKING',
+    bars: [
+      { label: 'Vehicle detector accuracy', value: 'YOLO11n', pct: 94, tone: 'blue' },
+      { label: 'Multi-object ID persistence', value: 'ByteTrack', pct: 90, tone: 'mint' },
+      { label: 'Frame-to-ID audit coverage', value: '3-min street feed', pct: 100, tone: 'orange' },
+    ],
+    tiles: [
+      { label: 'Vision stack', value: 'Python + OpenCV' },
+      { label: 'Dashboard UI', value: 'Streamlit + Replay' },
+      { label: 'Input modes', value: 'Video and Photos' },
+    ],
+  },
 }
 
 export function ExhibitionDashboard({
@@ -70,7 +84,15 @@ export function ExhibitionDashboard({
     >
       <div className="xed-head">
         <span className="xed-title">
-          {projectId === 'gan' ? <Cpu size={13} aria-hidden="true" /> : projectId === 'igor' ? <Activity size={13} aria-hidden="true" /> : <Layers size={13} aria-hidden="true" />}
+          {projectId === 'gan' ? (
+            <Cpu size={13} aria-hidden="true" />
+          ) : projectId === 'igor' ? (
+            <Activity size={13} aria-hidden="true" />
+          ) : projectId === 'b200' ? (
+            <Eye size={13} aria-hidden="true" />
+          ) : (
+            <Layers size={13} aria-hidden="true" />
+          )}
           {dash.header}
         </span>
         <span className="xed-status">

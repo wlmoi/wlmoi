@@ -6,7 +6,7 @@ import * as THREE from 'three'
 import { ChipPackage, Drift, SmallIc } from './parts'
 import { useContextGuard } from './useContextGuard'
 
-const accents = ['#f2c14e', '#4fd6a0', '#ff7a33']
+const accents = ['#f2c14e', '#4fd6a0', '#ff7a33', '#38bdf8']
 
 /** IGOR board top: solder mask, copper pours, traces, silkscreen labels. */
 function igorBoardTexture() {
@@ -392,6 +392,117 @@ function IrisModel({ still }: { still: boolean }) {
   )
 }
 
+/** B200 Computer Vision Software 3D display texture: dark HUD with live YOLO bounding boxes & road perspective */
+function b200ScreenTexture() {
+  const canvas = document.createElement('canvas')
+  canvas.width = 640
+  canvas.height = 400
+  const ctx = canvas.getContext('2d')!
+  const bg = ctx.createLinearGradient(0, 0, 0, 400)
+  bg.addColorStop(0, '#071326')
+  bg.addColorStop(1, '#0c213d')
+  ctx.fillStyle = bg
+  ctx.fillRect(0, 0, 640, 400)
+  // Perspective road grid lines
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)'
+  ctx.lineWidth = 2
+  for (let i = -4; i <= 4; i++) {
+    ctx.beginPath()
+    ctx.moveTo(320 + i * 24, 120)
+    ctx.lineTo(320 + i * 115, 395)
+    ctx.stroke()
+  }
+  for (let y = 140; y < 400; y += 36) {
+    ctx.beginPath()
+    ctx.moveTo(20, y)
+    ctx.lineTo(620, y)
+    ctx.stroke()
+  }
+  // Simulated YOLO11n + ByteTrack bounding boxes
+  const boxes = [
+    { x: 118, y: 175, w: 132, h: 98, label: 'CAR #14 0.94', color: '#38bdf8' },
+    { x: 318, y: 152, w: 108, h: 86, label: 'MOTO #29 0.91', color: '#ff7a3d' },
+    { x: 446, y: 196, w: 124, h: 96, label: 'BUS #07 0.96', color: '#4fd6a0' },
+  ]
+  boxes.forEach((b) => {
+    ctx.strokeStyle = b.color
+    ctx.lineWidth = 4
+    ctx.strokeRect(b.x, b.y, b.w, b.h)
+    ctx.fillStyle = b.color
+    ctx.fillRect(b.x, b.y - 24, 120, 24)
+    ctx.fillStyle = '#071326'
+    ctx.font = '700 13px Tahoma, Geneva, Verdana, sans-serif'
+    ctx.fillText(b.label, b.x + 6, b.y - 7)
+  })
+  // HUD top bar
+  ctx.fillStyle = 'rgba(240, 249, 255, 0.92)'
+  ctx.font = '800 22px Tahoma, Geneva, Verdana, sans-serif'
+  ctx.fillText('B200 VISION ENGINE', 24, 42)
+  ctx.fillStyle = '#38bdf8'
+  ctx.font = '600 13px Tahoma, Geneva, Verdana, sans-serif'
+  ctx.fillText('YOLO11n + BYTETRACK + OPENCV + STREAMLIT', 24, 66)
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 4
+  return texture
+}
+
+function B200Model({ still }: { still: boolean }) {
+  const screenTex = useMemo(() => b200ScreenTexture(), [])
+  const scanBar = useRef<THREE.Mesh>(null)
+  useEffect(() => () => screenTex.dispose(), [screenTex])
+  useFrame(({ clock }) => {
+    if (still || !scanBar.current) return
+    scanBar.current.position.y = Math.sin(clock.elapsedTime * 1.8) * 0.72
+  })
+  return (
+    <Drift still={still} speed={0.2}>
+      <group rotation={[0.14, -0.24, 0]}>
+        {/* Sleek aluminum workstation monitor frame */}
+        <mesh>
+          <boxGeometry args={[3.35, 2.15, 0.14]} />
+          <meshStandardMaterial color="#172438" metalness={0.62} roughness={0.32} />
+        </mesh>
+        {/* Glowing neon blue bezel rim */}
+        <mesh position={[0, 0, 0.02]}>
+          <boxGeometry args={[3.41, 2.21, 0.06]} />
+          <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={0.45} metalness={0.4} roughness={0.3} />
+        </mesh>
+        {/* Live CV HUD screen */}
+        <mesh position={[0, 0, 0.08]}>
+          <planeGeometry args={[3.14, 1.94]} />
+          <meshStandardMaterial map={screenTex} emissive="#1c4e80" emissiveIntensity={0.35} roughness={0.22} metalness={0.1} />
+        </mesh>
+        {/* Sweeping cyan vision scan line */}
+        <mesh ref={scanBar} position={[0, 0, 0.1]}>
+          <boxGeometry args={[3.12, 0.025, 0.015]} />
+          <meshBasicMaterial color="#8ef8ff" transparent opacity={0.75} />
+        </mesh>
+        {/* Stand & compute base */}
+        <mesh position={[0, -1.32, -0.08]}>
+          <boxGeometry args={[0.38, 0.56, 0.14]} />
+          <meshStandardMaterial color="#253652" metalness={0.7} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, -1.58, 0.05]}>
+          <boxGeometry args={[1.65, 0.08, 0.82]} />
+          <meshStandardMaterial color="#18273e" metalness={0.65} roughness={0.32} />
+        </mesh>
+        {/* Floating camera optics module on top */}
+        <group position={[0, 1.24, 0.04]}>
+          <mesh>
+            <boxGeometry args={[0.68, 0.24, 0.28]} />
+            <meshStandardMaterial color="#101b2e" metalness={0.55} roughness={0.35} />
+          </mesh>
+          <mesh position={[0, 0, 0.16]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.075, 0.075, 0.08, 24]} />
+            <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={1.1} metalness={0.3} roughness={0.15} />
+          </mesh>
+        </group>
+      </group>
+    </Drift>
+  )
+}
+
 function Slot({ index, active, children }: { index: number, active: number, children: ReactNode }) {
   const group = useRef<THREE.Group>(null)
   const state = useRef({ x: index === active ? 0 : 6, s: index === active ? 1 : 0 })
@@ -411,8 +522,8 @@ function Slot({ index, active, children }: { index: number, active: number, chil
 
 function RimLight({ active }: { active: number }) {
   const rim = useRef<THREE.PointLight>(null)
-  const color = useRef(new THREE.Color(accents[active]))
-  const target = useMemo(() => new THREE.Color(['#fff0c2', '#8ff0d4', '#ffc58a'][active]), [active])
+  const color = useRef(new THREE.Color(accents[active] ?? accents[0]))
+  const target = useMemo(() => new THREE.Color(['#fff0c2', '#8ff0d4', '#ffc58a', '#bae6fd'][active] ?? '#fff0c2'), [active])
   useFrame((_, delta) => {
     color.current.lerp(target, Math.min(1, delta * 3.5))
     rim.current?.color.copy(color.current)
@@ -422,8 +533,8 @@ function RimLight({ active }: { active: number }) {
 
 function Lighting({ active }: { active: number }) {
   const key = useRef<THREE.PointLight>(null)
-  const color = useRef(new THREE.Color(accents[active]))
-  const target = useMemo(() => new THREE.Color(accents[active]), [active])
+  const color = useRef(new THREE.Color(accents[active] ?? accents[0]))
+  const target = useMemo(() => new THREE.Color(accents[active] ?? accents[0]), [active])
   useFrame((_, delta) => {
     color.current.lerp(target, Math.min(1, delta * 3.5))
     key.current?.color.copy(color.current)
@@ -460,6 +571,7 @@ export default function ProjectStage3D({ active, paused, still, rotatable = true
       <Slot index={0} active={active}><GanModel still={still || active !== 0} /></Slot>
       <Slot index={1} active={active}><IgorModel still={still || active !== 1} /></Slot>
       <Slot index={2} active={active}><IrisModel still={still || active !== 2} /></Slot>
+      <Slot index={3} active={active}><B200Model still={still || active !== 3} /></Slot>
       <OrbitControls enableRotate={rotatable} enableZoom={false} enablePan={false} enableDamping minPolarAngle={0.6} maxPolarAngle={1.7} rotateSpeed={0.6} />
     </Canvas>
   )

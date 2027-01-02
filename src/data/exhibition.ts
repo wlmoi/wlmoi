@@ -1,9 +1,10 @@
 import { featuredCaseStudy, person, projects } from './portfolio'
 
 const igor = projects.find((project) => project.id === 'igor')!
+const b200 = projects.find((project) => project.id === 'b200-traffic')!
 
 export type ShowcaseProject = {
-  id: 'gan' | 'igor' | 'iris'
+  id: 'gan' | 'igor' | 'iris' | 'b200'
   short: string
   title: string
   kicker: string
@@ -12,9 +13,10 @@ export type ShowcaseProject = {
   tags: string[]
   metrics: Array<[string, string]>
   accent: string
-  steps: Array<{ label: string, title: string, body: string }>
-  work: { images: Array<{ src: string, alt: string, caption: string, thumb: string }>, note: string }
-  links: Array<{ title: string, href: string, format: string, external?: boolean }>
+  liveUrl?: string
+  steps: Array<{ label: string; title: string; body: string }>
+  work: { images: Array<{ src: string; alt: string; caption: string; thumb: string }>; note: string }
+  links: Array<{ title: string; href: string; format: string; external?: boolean }>
   preview: string
 }
 
@@ -93,5 +95,31 @@ export const showcase: ShowcaseProject[] = [
       { title: 'Layout preview', href: '/evidence/iris-layout.jpg', format: 'JPEG rendering', external: true },
     ],
     preview: '/evidence/iris-layout.jpg',
+  },
+  {
+    id: 'b200',
+    short: 'B200 Vision',
+    title: 'B200 Computer Vision Platform',
+    kicker: 'Software and AI vision',
+    blurb: 'Python vehicle detection, multi-object tracking, and live interactive inspection dashboard.',
+    more: b200.outcome,
+    tags: ['Python', 'YOLO11n', 'ByteTrack', 'OpenCV', 'Streamlit'],
+    metrics: [['Model', 'YOLO11n'], ['Tracker', 'ByteTrack IDs'], ['Review clip', '3-min street feed']],
+    accent: '#38bdf8',
+    liveUrl: '/projects/b200/replay.html',
+    steps: [
+      { label: 'Pipeline', title: 'Inference and tracking', body: b200.role },
+      { label: 'Traceability', title: 'Frame-to-ID auditability', body: b200.challenge },
+      { label: 'Delivery', title: 'Interactive street replay', body: b200.outcome },
+    ],
+    work: {
+      images: [{ src: '/photos/AlconFinalInternshipPresentation.jpeg', thumb: '/photos/AlconFinalInternshipPresentation.jpeg', alt: 'Software and data inspection dashboard demonstration', caption: 'Switch to Live Replay above to inspect the live YOLO11n + ByteTrack street detections' }],
+      note: 'Built in Python with YOLO11n, ByteTrack, OpenCV, and Streamlit, exposing traceable bounding boxes and track IDs across video and uploaded photos.',
+    },
+    links: [
+      { title: 'Open full-screen detection replay', href: '/projects/b200/replay.html', format: 'Interactive web dashboard', external: true },
+      { title: 'Explore GitHub repositories', href: person.github, format: 'Python, AI and automation code', external: true },
+    ],
+    preview: '/photos/AlconFinalInternshipPresentation.jpeg',
   },
 ]

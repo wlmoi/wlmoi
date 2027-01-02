@@ -8,248 +8,352 @@ type ZoneSpec = {
   id: string
   xFrac: number
   accent: string
+  hi: string
+  mid: string
+  dark: string
 }
 
+// 4 interactive showcase boxes: 01 GAN (Gold), 02 IGOR (Mint), 03 IRIS (Orange), 04 B200 Software (Electric Blue)
 const ZONES: ZoneSpec[] = [
-  { id: 'gan', xFrac: 0.18, accent: '#f2c14e' },
-  { id: 'igor', xFrac: 0.5, accent: '#4fd6a0' },
-  { id: 'iris', xFrac: 0.82, accent: '#ff7a33' },
+  { id: 'gan', xFrac: 0.14, accent: '#f6c954', hi: '#fff1b8', mid: '#e5a429', dark: '#8f5911' },
+  { id: 'igor', xFrac: 0.38, accent: '#52e0a8', hi: '#c6ffea', mid: '#2db583', dark: '#145c43' },
+  { id: 'iris', xFrac: 0.62, accent: '#ff7a3d', hi: '#ffd4be', mid: '#e0531f', dark: '#7a250b' },
+  { id: 'b200', xFrac: 0.86, accent: '#38bdf8', hi: '#d4f3ff', mid: '#0ea5e9', dark: '#075985' },
 ]
 
-type Particle = { x: number; y: number; vx: number; vy: number; life: number; color: string; size: number }
-type CoinPop = { x: number; y: number; vy: number; life: number; color: string }
+type Particle = { x: number; y: number; vx: number; vy: number; life: number; color: string }
+type CoinPop = { x: number; y: number; vy: number; life: number; hi: string; mid: string; dark: string }
 
-const WORLD_W = 640
-const WORLD_H = 156
-const GROUND_Y = 128
-const BLOCK_Y = 38
+const W = 320
+const H = 88
+const GROUND_Y = 72
+const BLOCK_Y = 16
 
-function drawPixelSprite(
+function drawSprite(
   ctx: CanvasRenderingContext2D,
   rows: string[],
-  palette: Record<string, string>,
-  originX: number,
-  originY: number,
-  pxSize: number,
+  pal: Record<string, string>,
+  ox: number,
+  oy: number,
   flipX = false,
 ) {
   const width = rows[0]?.length ?? 0
+  const rx = Math.round(ox)
+  const ry = Math.round(oy)
   for (let r = 0; r < rows.length; r++) {
     const row = rows[r]
     for (let c = 0; c < row.length; c++) {
       const ch = row[c]
       if (ch === '.' || ch === ' ') continue
-      const color = palette[ch]
+      const color = pal[ch]
       if (!color) continue
-      const drawCol = flipX ? width - 1 - c : c
       ctx.fillStyle = color
-      ctx.fillRect(Math.round(originX + drawCol * pxSize), Math.round(originY + r * pxSize), pxSize, pxSize)
+      ctx.fillRect(rx + (flipX ? width - 1 - c : c), ry + r, 1, 1)
     }
   }
 }
 
-// === PIXEL CLAWD (Anthropic Clawd terracotta mascot — crisp 2px pixel grid, expressive states) ===
+// === ULTRA-CLEAR 16-BIT PIXEL CLAWD (high-contrast terracotta, crisp white eye shine, 4 distinct legs) ===
 const CLAWD_PAL: Record<string, string> = {
-  K: '#12151f',
-  O: '#d97757',
-  L: '#f2a182',
-  S: '#b55436',
-  E: '#11141c',
-  W: '#fff8f2',
-  P: '#ffb79e',
+  K: '#0b0e17', // crisp dark pixel outline
+  H: '#ffc3a8', // bright rim highlight
+  L: '#f59876', // upper sunlit terracotta
+  O: '#e07855', // signature Anthropic Clawd orange
+  S: '#b85334', // contour shadow
+  D: '#8d361c', // back leg depth
+  E: '#0d1019', // sharp glossy eye
+  W: '#ffffff', // crisp eye catchlight
+  P: '#ffaea2', // cute blush cheek
 }
 
-const CLAWD_BODY_IDLE = [
-  '....KKKKKKKKKKKK....',
-  '...KLLLLLLLLLLLLK...',
-  '...KLOOOOOOOOOOLK...',
-  '...KOOOOOOOOOOOOK...',
-  '..KKOOEEOOOOEEOOKK..',
-  '.KOOOOEEOOOOEEOOOOK.',
-  '.KOOOPOOOOOOOOPOOOK.',
-  '..KKOOOOOOOOOOOOKK..',
-  '...KOOOOOOOOOOOOK...',
-  '...KSSSSSSSSSSSSK...',
+const CLAWD_IDLE = [
+  '....KKKKKKKKKKKKKK....',
+  '...KHHHHHHHHHHHHHHK...',
+  '...KHLLLLLLLLLLLLHK...',
+  '...KLOOOOOOOOOOOOLK...',
+  '.KKKOOEWOOOOOOEWOOKKK.',
+  'KHHKOOEEOOOOOOEEOOKHHK',
+  'KSSKOOPOOOOOOOOOPOKSSK',
+  '.KKKOOOOOOOOOOOOOOKKK.',
+  '...KOOOOOOOOOOOOOOK...',
+  '...KSSSSSSSSSSSSSSK...',
+  '....KKKKKKKKKKKKKK....',
 ]
 
-const CLAWD_BODY_LOOK_R = [
-  '....KKKKKKKKKKKK....',
-  '...KLLLLLLLLLLLLK...',
-  '...KLOOOOOOOOOOLK...',
-  '...KOOOOOOOOOOOOK...',
-  '..KKOOOEEOOOOEEOKK..',
-  '.KOOOOOEEOOOOEEOOOK.',
-  '.KOOOPOOOOOOOOPOOOK.',
-  '..KKOOOOOOOOOOOOKK..',
-  '...KOOOOOOOOOOOOK...',
-  '...KSSSSSSSSSSSSK...',
+const CLAWD_LOOK_R = [
+  '....KKKKKKKKKKKKKK....',
+  '...KHHHHHHHHHHHHHHK...',
+  '...KHLLLLLLLLLLLLHK...',
+  '...KLOOOOOOOOOOOOLK...',
+  '.KKKOOOOEWOOOOEEWOKKK.',
+  'KHHKOOOOEEOOOOEEEOKHHK',
+  'KSSKOOOPOOOOOOOOPOKSSK',
+  '.KKKOOOOOOOOOOOOOOKKK.',
+  '...KOOOOOOOOOOOOOOK...',
+  '...KSSSSSSSSSSSSSSK...',
+  '....KKKKKKKKKKKKKK....',
 ]
 
-const CLAWD_BODY_WINK = [
-  '....KKKKKKKKKKKK....',
-  '...KLLLLLLLLLLLLK...',
-  '...KLOOOOOOOOOOLK...',
-  '...KOOOOOOOOOOOOK...',
-  '..KKOOEEOOOOOOOOKK..',
-  '.KOOOOEEOOOOEEOOOOK.',
-  '.KOOOPOOOOOOOOPOOOK.',
-  '..KKOOOOOOOOOOOOKK..',
-  '...KOOOOOOOOOOOOK...',
-  '...KSSSSSSSSSSSSK...',
+const CLAWD_WINK = [
+  '....KKKKKKKKKKKKKK....',
+  '...KHHHHHHHHHHHHHHK...',
+  '...KHLLLLLLLLLLLLHK...',
+  '...KLOOOOOOOOOOOOLK...',
+  '.KKKOOEWOOOOOOOOOOKKK.',
+  'KHHKOOEEOOOOOOEEEOKHHK',
+  'KSSKOOPOOOOOOOOOPOKSSK',
+  '.KKKOOOOOOOOOOOOOOKKK.',
+  '...KOOOOOOOOOOOOOOK...',
+  '...KSSSSSSSSSSSSSSK...',
+  '....KKKKKKKKKKKKKK....',
 ]
 
-const CLAWD_BODY_SLEEP = [
-  '....KKKKKKKKKKKK....',
-  '...KLLLLLLLLLLLLK...',
-  '...KLOOOOOOOOOOLK...',
-  '...KOOOOOOOOOOOOK...',
-  '..KKOOOOOOOOOOOOKK..',
-  '.KOOOOEEOOOOEEOOOOK.',
-  '.KOOOPOOOOOOOOPOOOK.',
-  '..KKOOOOOOOOOOOOKK..',
-  '...KOOOOOOOOOOOOK...',
-  '...KSSSSSSSSSSSSK...',
+const CLAWD_SLEEP = [
+  '....KKKKKKKKKKKKKK....',
+  '...KHHHHHHHHHHHHHHK...',
+  '...KHLLLLLLLLLLLLHK...',
+  '...KLOOOOOOOOOOOOLK...',
+  '.KKKOOOOOOOOOOOOOOKKK.',
+  'KHHKOOEEOOOOOOEEOOKHHK',
+  'KSSKOOPOOOOOOOOOPOKSSK',
+  '.KKKOOOOOOOOOOOOOOKKK.',
+  '...KOOOOOOOOOOOOOOK...',
+  '...KSSSSSSSSSSSSSSK...',
+  '....KKKKKKKKKKKKKK....',
 ]
 
-const CLAWD_BODY_JUMP_HAPPY = [
-  '.KK.KKKKKKKKKKKK.KK.',
-  'KLLKKLLLLLLLLLLKKLLK',
-  'KOOOKLOOOOOOOOLKOOOK',
-  '.KKKOOEEOOOOEEOOKKK.',
-  '...KOEOOEOOEOOEOK...',
-  '...KOOOPOOOOOOPOK...',
-  '...KOOOOOOOOOOOOK...',
-  '...KOOOOOOOOOOOOK...',
-  '...KSSSSSSSSSSSSK...',
-  '....KKKKKKKKKKKK....',
+const CLAWD_JUMP_HAPPY = [
+  '.KK.KKKKKKKKKKKKKK.KK.',
+  'KHHKKHHHHHHHHHHHHKKHHK',
+  'KLLKKHLLLLLLLLLLHKKLLK',
+  '.KKKLOOOEOOOOOEOOLKKK.',
+  '...KOOEOOEOOOEOOEOK...',
+  '...KOOPOOOOOOOOOPOK...',
+  '...KOOOOOOOOOOOOOOK...',
+  '...KOOOOOOOOOOOOOOK...',
+  '...KSSSSSSSSSSSSSSK...',
+  '....KKKKKKKKKKKKKK....',
+  '......................',
 ]
 
 const CLAWD_LEGS: string[][] = [
-  ['....KK.KK..KK.KK....', '....KO.KO..KO.KO....', '....KK.KK..KK.KK....'],
-  ['...KK..KK..KK..KK...', '...KO..KO..KO..KO...', '...KK..KK..KK..KK...'],
-  ['....KK.KK..KK.KK....', '....KO.KO..KO.KO....', '....KK.KK..KK.KK....'],
-  ['.....KK.KK.KK.KK....', '.....KO.KO.KO.KO....', '.....KK.KK.KK.KK....'],
+  [
+    '....KK.KK....KK.KK....',
+    '....KO.KO....KO.KO....',
+    '....KS.KS....KS.KS....',
+    '....KK.KK....KK.KK....',
+  ],
+  [
+    '...KK..KK....KK..KK...',
+    '...KO..KD....KO..KD...',
+    '...KS..KK....KS..KK...',
+    '...KK........KK.......',
+  ],
+  [
+    '....KK.KK....KK.KK....',
+    '....KO.KO....KO.KO....',
+    '....KS.KS....KS.KS....',
+    '....KK.KK....KK.KK....',
+  ],
+  [
+    '.....KK..KK....KK..KK.',
+    '.....KD..KO....KD..KO.',
+    '.....KK..KS....KK..KS.',
+    '.........KK........KK.',
+  ],
 ]
 
 const CLAWD_LEGS_AIR = [
-  '...KK..KK..KK..KK...',
-  '...KK..KK..KK..KK...',
-  '....................',
+  '...KK..KK....KK..KK...',
+  '...KS..KS....KS..KS...',
+  '...KK..KK....KK..KK...',
+  '......................',
 ]
 
-// === PIXEL CODEX CHIBI (Fluffy royal-blue cloud head + dark >_ screen + cute >_ tummy!) ===
+// === ULTRA-CLEAR 16-BIT PIXEL CODEX CHIBI (fluffy 4-bump cloud head + wide crisp >_ screen + >_ tummy!) ===
 const CODEX_PAL: Record<string, string> = {
-  K: '#0b0f1a',
-  H: '#8eb8ff',
-  L: '#5c8eff',
-  B: '#3b6df2',
-  D: '#2247ba',
-  N: '#132248',
-  C: '#88f5ff',
-  W: '#f0f7ff',
+  K: '#070b14', // crisp dark pixel outline
+  A: '#c6e0ff', // luminous cloud crown highlight
+  H: '#84b3ff', // bright sky blue puff
+  B: '#4478ff', // vivid cobalt cloud body
+  S: '#2851cc', // rich lower contour shade
+  D: '#183596', // deep underside shade
+  N: '#111d42', // dark navy terminal visor
+  M: '#0a122c', // visor inner bezel
+  C: '#a6fcff', // blazing bright cyan >_ prompt
+  G: '#47d7f5', // cyan glow pixel
+  W: '#ffffff', // crisp white >_ belly emblem
 }
 
-const CODEX_HEAD_OPEN = [
-  '......KKKKKK........',
-  '....KKHHHHHHKK......',
-  '...KHHLLLLLLHHKK....',
-  '..KHLLLLLLLLLLBHK...',
-  '.KHLBBKKKKKKKBBBLK..',
-  'KHLLBKNNNNNNNKBBBLK.',
-  'KHLBKNNCCNNNNNKBBBK.',
-  'KBLBKNNNCCNNNNKBBBK.',
-  'KBBBKNNCCNNCCCKBBBK.',
-  'KDBBKNNNNNNNNNKDBDK.',
-  '.KDBBBKKKKKKKBBDDK..',
-  '..KDDDBBBBBBBDDDK...',
-  '...KKKKKKKKKKKKK....',
+// 24w x 16h: 100% symmetrical fluffy double-bump cloud head + bold 5-row cyan >_ terminal visor!
+const CODEX_HEAD_BASE = [
+  '......KKKKK..KKKKK......',
+  '....KKAAAAAKKAAAAAKK....',
+  '..KKAAHHHHHAAHHHHHAAKK..',
+  '.KAHHHBBBBBBBBBBBBHHHAK.',
+  'KAHBBKKKKKKKKKKKKKKBBHAK',
+  'KAHBBKNNNNNNNNNNNNKBBHAK',
+  'KHHBBKNNCCNNNNNNNNKBBHHK',
+  'KBBBBKNNNCCNNNNNNNKBBBBK',
+  'KBBBBKNNNNCCNNNNNNKBBBBK',
+  'KBBBBKNNNCCNNCCCCNKBBBBK',
+  'KSBBBKNNCCNNNCCCCNKBBBSK',
+  'KSBBBKNNNNNNNNNNNNKBBBSK',
+  '.KSBBKKKKKKKKKKKKKKBBSK.',
+  '..KSSBBBBBBBBBBBBBBSSK..',
+  '....KKDDSSSSSSSSDDKK....',
+  '......KKKKKKKKKKKK......',
 ]
 
 const CODEX_HEAD_BLINK = [
-  '......KKKKKK........',
-  '....KKHHHHHHKK......',
-  '...KHHLLLLLLHHKK....',
-  '..KHLLLLLLLLLLBHK...',
-  '.KHLBBKKKKKKKBBBLK..',
-  'KHLLBKNNNNNNNKBBBLK.',
-  'KHLBKNNCCNNNNNKBBBK.',
-  'KBLBKNNNCCNNNNKBBBK.',
-  'KBBBKNNCCNNNNNKBBBK.',
-  'KDBBKNNNNNNNNNKDBDK.',
-  '.KDBBBKKKKKKKBBDDK..',
-  '..KDDDBBBBBBBDDDK...',
-  '...KKKKKKKKKKKKK....',
+  '......KKKKK..KKKKK......',
+  '....KKAAAAAKKAAAAAKK....',
+  '..KKAAHHHHHAAHHHHHAAKK..',
+  '.KAHHHBBBBBBBBBBBBHHHAK.',
+  'KAHBBKKKKKKKKKKKKKKBBHAK',
+  'KAHBBKNNNNNNNNNNNNKBBHAK',
+  'KHHBBKNNCCNNNNNNNNKBBHHK',
+  'KBBBBKNNNCCNNNNNNNKBBBBK',
+  'KBBBBKNNNNCCNNNNNNKBBBBK',
+  'KBBBBKNNNCCNNNNNNNKBBBBK',
+  'KSBBBKNNCCNNNNNNNNKBBBSK',
+  'KSBBBKNNNNNNNNNNNNKBBBSK',
+  '.KSBBKKKKKKKKKKKKKKBBSK.',
+  '..KSSBBBBBBBBBBBBBBSSK..',
+  '....KKDDSSSSSSSSDDKK....',
+  '......KKKKKKKKKKKK......',
 ]
 
 const CODEX_HEAD_HAPPY = [
-  '......KKKKKK........',
-  '....KKHHHHHHKK......',
-  '...KHHLLLLLLHHKK....',
-  '..KHLLLLLLLLLLBHK...',
-  '.KHLBBKKKKKKKBBBLK..',
-  'KHLLBKNNNNNNNKBBBLK.',
-  'KHLBKNNCNNNNCNKBBBK.',
-  'KBLBKNCNCNNCNCKBBBK.',
-  'KBBBKNNCNCCCNNKBBBK.',
-  'KDBBKNNNNNNNNNKDBDK.',
-  '.KDBBBKKKKKKKBBDDK..',
-  '..KDDDBBBBBBBDDDK...',
-  '...KKKKKKKKKKKKK....',
+  '......KKKKK..KKKKK......',
+  '....KKAAAAAKKAAAAAKK....',
+  '..KKAAHHHHHAAHHHHHAAKK..',
+  '.KAHHHBBBBBBBBBBBBHHHAK.',
+  'KAHBBKKKKKKKKKKKKKKBBHAK',
+  'KAHBBKNNNNNNNNNNNNKBBHAK',
+  'KHHBBKNNNNNNNNNNNNKBBHHK',
+  'KBBBBKNNNCNNNNNCNNKBBBBK',
+  'KBBBBKNNCNCNNNCNCNKBBBBK',
+  'KBBBBKNCNNNCNCNNNCKBBBBK',
+  'KSBBBKNNNNNNNNNNNNKBBBSK',
+  'KSBBBKNNNNNNNNNNNNKBBBSK',
+  '.KSBBKKKKKKKKKKKKKKBBSK.',
+  '..KSSBBBBBBBBBBBBBBSSK..',
+  '....KKDDSSSSSSSSDDKK....',
+  '......KKKKKKKKKKKK......',
 ]
 
 const CODEX_BODIES: string[][] = [
   [
-    '....KKBBBBBBKK......',
-    '...KBBKBBWBBKBBK....',
-    '...KBBKBWWBWWKBK....',
-    '...KDKBBDWBBBKDK....',
-    '....KKDDBBBDDKK.....',
-    '.....KBBK.KBBK......',
-    '.....KDDK.KDDK......',
-    '......KK...KK.......',
+    '.....KKHBBBBBBHKK.......',
+    '....KHBBKBBWBBKBBK......',
+    '...KHBKBBWWBWWKBBK......',
+    '...KBSKBBWBBBBKSBK......',
+    '....KKKSSBBBBSSKKK......',
+    '......KBBK..KBBK........',
+    '......KSSK..KSSK........',
+    '.......KK....KK.........',
   ],
   [
-    '....KKBBBBBBKK......',
-    '...KBBKBBWBBKBBK....',
-    '..KBBKBBWWBWWKBK....',
-    '..KDK.BBDWBBBKDK....',
-    '....KKDDBBBDDKK.....',
-    '....KBBK...KBBK.....',
-    '....KDDK...KDDK.....',
-    '.....KK.....KK......',
+    '.....KKHBBBBBBHKK.......',
+    '....KHBBKBBWBBKBBK......',
+    '...KHBKBBWWBWWKBBK......',
+    '...KDK.BBWBBBBKSBK......',
+    '....KKKSSBBBBSSKKK......',
+    '.....KBBK....KBBK.......',
+    '.....KSSK....KSSK.......',
+    '......KK......KK........',
   ],
   [
-    '....KKBBBBBBKK......',
-    '...KBBKBBWBBKBBK....',
-    '...KBBKBWWBWWKBK....',
-    '...KDKBBDWBBBKDK....',
-    '....KKDDBBBDDKK.....',
-    '.....KBBK.KBBK......',
-    '.....KDDK.KDDK......',
-    '......KK...KK.......',
+    '.....KKHBBBBBBHKK.......',
+    '....KHBBKBBWBBKBBK......',
+    '...KHBKBBWWBWWKBBK......',
+    '...KBSKBBWBBBBKSBK......',
+    '....KKKSSBBBBSSKKK......',
+    '......KBBK..KBBK........',
+    '......KSSK..KSSK........',
+    '.......KK....KK.........',
   ],
   [
-    '....KKBBBBBBKK......',
-    '...KBBKBBWBBKBBK....',
-    '...KBBKBWWBWWKBBK...',
-    '...KDKBBDWBBB.KDK...',
-    '....KKDDBBBDDKK.....',
-    '......KBBKKBBK......',
-    '......KDDKKDDK......',
-    '.......KK..KK.......',
+    '.....KKHBBBBBBHKK.......',
+    '....KHBBKBBWBBKBBK......',
+    '...KHBKBBWWBWWKBBK......',
+    '...KBSKBBWBBBB.KDK......',
+    '....KKKSSBBBBSSKKK......',
+    '.......KBBKKBBK.........',
+    '.......KSSKKSSK.........',
+    '........KK..KK..........',
   ],
 ]
 
 const CODEX_BODY_AIR = [
-  '..KK.KBBBBBBK.KK....',
-  '..KBBKBBBWBBKBBK....',
-  '...KKKBWWBWWKKK.....',
-  '.....KBBDWBBK.......',
-  '.....KDDBBDDK.......',
-  '....KBBK..KBBK......',
-  '.....KK....KK.......',
-  '....................',
+  '...KK.KHBBBBBBHK.KK.....',
+  '..KHBKKBBBWBBBBKKBHK....',
+  '...KKKBBBWWBWWBBKKK.....',
+  '......KBBWBBBBBK........',
+  '......KSSBBBBSSK........',
+  '.....KBBK....KBBK.......',
+  '......KK......KK........',
+  '........................',
 ]
+
+// 14x14 Shaded 16-bit Mario ? Block
+const QBLOCK_PAL_BASE: Record<string, string> = {
+  K: '#090d18',
+  N: '#111b2d',
+  W: '#fff8ec',
+}
+
+const QBLOCK_ROWS = [
+  '.KKKKKKKKKKKK.',
+  'KHHHHHHHHHHHMK',
+  'KHNHHHHHHHHNKK',
+  'KHNNNNNNNNNNDK',
+  'KHNNNHHHHNNNDK',
+  'KHNNHNNNWHNNDK',
+  'KHNNNNNNWHNNDK',
+  'KHNNNNNWHNNNDK',
+  'KHNNNNNHNNNNDK',
+  'KHNNNNNNNNNNDK',
+  'KHNNNNNHNNNNDK',
+  'KHNHNNNNNNHNDK',
+  'KMDDDDDDDDDDDK',
+  '.KKKKKKKKKKKK.',
+]
+
+const QBLOCK_DONE_ROWS = [
+  '.KKKKKKKKKKKK.',
+  'KMMMMMMMMMMMDK',
+  'KMNMDDDDDDMNKK',
+  'KMNNNNNNNNNNDK',
+  'KMNNNNNHNNNNDK',
+  'KMNNNNHHHNNNDK',
+  'KMNNHHHHHHHNDK',
+  'KMNNNNHHHNNNDK',
+  'KMNNNHHNHHNNDK',
+  'KMNNNNNNNNNNDK',
+  'KMNNNNNNNNNNDK',
+  'KMNMNNNNNNMNDK',
+  'KDDDDDDDDDDDDK',
+  '.KKKKKKKKKKKK.',
+]
+
+const MOON_ROWS = [
+  '...KKK...',
+  '..KHHK...',
+  '.KHHK....',
+  'KHHK.....',
+  'KHLK.....',
+  'KHLK.....',
+  '.KLLK....',
+  '..KLLKK..',
+  '...KKKK..',
+]
+const MOON_PAL: Record<string, string> = {
+  K: '#1b2b4a',
+  H: '#fff3c4',
+  L: '#f2cf7e',
+}
 
 export function MiniBotExplorer({
   activeIndex,
@@ -262,7 +366,7 @@ export function MiniBotExplorer({
   visible: boolean
   reducedMotion: boolean
   onSelectIndex: (index: number) => void
-  onBonkBonus: () => void
+  onBonkBonus: (index: number) => void
 }) {
   const [skin, setSkin] = useState<BotSkin>('claude')
   const [soundOn, setSoundOn] = useState(false)
@@ -280,7 +384,7 @@ export function MiniBotExplorer({
   useEffect(() => { onBonkRef.current = onBonkBonus }, [onBonkBonus])
 
   const simRef = useRef({
-    x: WORLD_W * ZONES[activeIndex].xFrac,
+    x: W * ZONES[activeIndex].xFrac,
     y: GROUND_Y,
     vx: 0,
     vy: 0,
@@ -292,75 +396,100 @@ export function MiniBotExplorer({
     idleTime: 0,
     happyTimer: 0,
     targetX: null as number | null,
+    targetZone: null as number | null, // Zone queued to unlock on ? block bonk
+    pendingJump: false, // When user clicks any ? box, sprint there AND auto-jump up to bonk it!
+    hoverZone: -1,
     keys: { left: false, right: false },
-    blockBump: [0, 0, 0],
-    bonked: [false, false, false],
+    blockBump: [0, 0, 0, 0],
+    bonked: [false, false, false, false],
     particles: [] as Particle[],
     coins: [] as CoinPop[],
     clouds: [
-      { x: 64, y: 20, w: 34, speed: 6 },
-      { x: 256, y: 14, w: 42, speed: 4.5 },
-      { x: 470, y: 24, w: 30, speed: 5.5 },
+      { x: 22, y: 9, w: 22, speed: 2.6 },
+      { x: 124, y: 6, w: 28, speed: 1.9 },
+      { x: 234, y: 12, w: 20, speed: 2.4 },
     ],
-    stars: Array.from({ length: 22 }, (_, i) => ({
-      x: (i * 97 + 19) % WORLD_W,
-      y: 8 + ((i * 37) % 44),
-      s: i % 3 === 0 ? 2 : 1,
-      phase: i * 0.7,
+    stars: Array.from({ length: 20 }, (_, i) => ({
+      x: (i * 53 + 11) % W,
+      y: 4 + ((i * 19) % 26),
+      big: i % 4 === 0,
+      phase: i * 0.85,
     })),
     time: 0,
   })
 
-  useEffect(() => {
-    const prev = activeIdxRef.current
-    activeIdxRef.current = activeIndex
-    if (prev !== activeIndex) {
-      const target = WORLD_W * ZONES[activeIndex].xFrac
-      simRef.current.idleTime = 0
-      if (reducedMotion) {
-        simRef.current.x = target
-        simRef.current.targetX = null
-      } else {
-        simRef.current.targetX = target
-      }
-    }
-  }, [activeIndex, reducedMotion])
-
-  const triggerJump = useCallback(() => {
+  const launchJump = useCallback(() => {
     const sim = simRef.current
     sim.idleTime = 0
     if (!sim.onGround) return
-    sim.vy = -310
+    // Tall enough to bonk the floating ? box crisply for both Clawd & Codex!
+    sim.vy = -176
     sim.onGround = false
     playKeyTick(soundRef.current)
     for (let i = 0; i < 6; i++) {
       sim.particles.push({
-        x: sim.x + (Math.random() - 0.5) * 20,
-        y: GROUND_Y - 2,
-        vx: (Math.random() - 0.5) * 70,
-        vy: -16 - Math.random() * 40,
+        x: sim.x + (Math.random() - 0.5) * 10,
+        y: GROUND_Y - 1,
+        vx: (Math.random() - 0.5) * 38,
+        vy: -10 - Math.random() * 20,
         life: 0.36,
-        color: skinRef.current === 'claude' ? '#f2a182' : '#88f5ff',
-        size: 3,
+        color: skinRef.current === 'claude' ? '#ffc3a8' : '#9bfaff',
       })
     }
   }, [])
 
-  const walkToZone = useCallback(
-    (idx: number) => {
-      const target = WORLD_W * ZONES[idx].xFrac
+  // When external showcase action (like clicking Up Next) changes activeIndex, run & auto-jump to bonk that box!
+  useEffect(() => {
+    const prev = activeIdxRef.current
+    activeIdxRef.current = activeIndex
+    if (prev !== activeIndex) {
+      const target = W * ZONES[activeIndex].xFrac
       simRef.current.idleTime = 0
       if (reducedMotion) {
         simRef.current.x = target
         simRef.current.targetX = null
+        simRef.current.targetZone = null
+        simRef.current.pendingJump = false
       } else {
         simRef.current.targetX = target
+        simRef.current.targetZone = activeIndex
+        simRef.current.pendingJump = true
       }
-      activeIdxRef.current = idx
-      onSelectRef.current(idx)
-      playSendPop(soundRef.current)
+    }
+  }, [activeIndex, reducedMotion])
+
+  const sendCharacterToBox = useCallback(
+    (idx: number) => {
+      const sim = simRef.current
+      const target = W * ZONES[idx].xFrac
+      sim.idleTime = 0
+
+      if (reducedMotion) {
+        sim.x = target
+        sim.targetX = null
+        sim.targetZone = null
+        sim.pendingJump = false
+        sim.bonked[idx] = true
+        activeIdxRef.current = idx
+        onSelectRef.current(idx)
+        onBonkRef.current(idx)
+        playReceiveChime(soundRef.current)
+        return
+      }
+
+      sim.targetZone = idx
+      if (Math.abs(sim.x - target) <= 8) {
+        sim.x = target
+        sim.targetX = null
+        sim.pendingJump = false
+        launchJump()
+      } else {
+        sim.targetX = target
+        sim.pendingJump = true
+        playSendPop(soundRef.current)
+      }
     },
-    [reducedMotion],
+    [reducedMotion, launchJump],
   )
 
   useEffect(() => {
@@ -378,17 +507,19 @@ export function MiniBotExplorer({
       if (k === 'a' || e.key === 'ArrowLeft') {
         sim.keys.left = true
         sim.targetX = null
+        sim.pendingJump = false
         sim.idleTime = 0
       } else if (k === 'd' || e.key === 'ArrowRight') {
         sim.keys.right = true
         sim.targetX = null
+        sim.pendingJump = false
         sim.idleTime = 0
       } else if (k === 'w' || e.key === 'ArrowUp') {
         if (k === 'w') {
-          triggerJump()
+          launchJump()
         } else if (document.activeElement === canvasRef.current || document.activeElement?.closest('.xm-explorer')) {
           e.preventDefault()
-          triggerJump()
+          launchJump()
         }
       }
     }
@@ -407,7 +538,7 @@ export function MiniBotExplorer({
       sim.keys.left = false
       sim.keys.right = false
     }
-  }, [visible, triggerJump])
+  }, [visible, launchJump])
 
   useEffect(() => {
     const canvas = canvasRef.current
@@ -418,16 +549,38 @@ export function MiniBotExplorer({
     let rafId = 0
     let lastTs = performance.now()
 
-    const pxRect = (x: number, y: number, w: number, h: number, color: string) => {
+    const px = (x: number, y: number, w: number, h: number, color: string) => {
       ctx.fillStyle = color
       ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h))
     }
 
-    const drawPixelCloud = (x: number, y: number, w: number) => {
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.09)'
-      pxRect(x + 6, y, w - 12, 4, 'rgba(56, 189, 248, 0.1)')
-      pxRect(x + 2, y + 4, w - 4, 5, 'rgba(56, 189, 248, 0.08)')
-      pxRect(x, y + 8, w, 4, 'rgba(56, 189, 248, 0.06)')
+    const drawDitherBand = (yStart: number, topCol: string, botCol: string) => {
+      px(0, yStart, W, 1, topCol)
+      ctx.fillStyle = botCol
+      for (let x = 0; x < W; x += 2) ctx.fillRect(x, yStart, 1, 1)
+      px(0, yStart + 1, W, 1, botCol)
+      ctx.fillStyle = topCol
+      for (let x = 1; x < W; x += 2) ctx.fillRect(x, yStart + 1, 1, 1)
+    }
+
+    const drawCloud = (x: number, y: number, w: number) => {
+      const rx = Math.round(x)
+      const ry = Math.round(y)
+      px(rx + 4, ry, w - 8, 2, '#243a63')
+      px(rx + 2, ry + 2, w - 4, 3, '#1a2d4f')
+      px(rx, ry + 4, w, 3, '#13223e')
+      px(rx + 5, ry + 1, w - 11, 1, '#324f82')
+    }
+
+    // Sleek flush checkpoint floor pad (never obscures character legs so Clawd & Codex stay 100% crystal-clear!)
+    const drawPad = (cx: number, accent: string, hi: string, dark: string, active: boolean) => {
+      const x = Math.round(cx)
+      px(x - 12, GROUND_Y - 2, 24, 3, '#090d18')
+      px(x - 11, GROUND_Y - 1, 22, 2, active ? dark : '#1b2b44')
+      px(x - 9, GROUND_Y - 1, 18, 1, active ? accent : '#344c70')
+      if (active) {
+        px(x - 5, GROUND_Y - 1, 10, 1, hi)
+      }
     }
 
     const renderFrame = (now: number) => {
@@ -436,11 +589,10 @@ export function MiniBotExplorer({
       const sim = simRef.current
       sim.time += dt
       sim.happyTimer = Math.max(0, sim.happyTimer - dt)
-      sim.landSquash = Math.max(0, sim.landSquash - dt * 6)
+      sim.landSquash = Math.max(0, sim.landSquash - dt * 7)
 
-      // Smooth Mario acceleration & deceleration
-      const maxSpeed = 195
-      const accel = 980
+      const maxSpeed = 108
+      const accel = 580
       if (sim.keys.left && !sim.keys.right) {
         sim.vx = Math.max(-maxSpeed, sim.vx - accel * dt)
         sim.facing = -1
@@ -452,69 +604,73 @@ export function MiniBotExplorer({
       } else if (sim.targetX !== null) {
         const diff = sim.targetX - sim.x
         sim.idleTime = 0
-        if (Math.abs(diff) <= 3.5) {
+        if (Math.abs(diff) <= 4.2) {
           sim.x = sim.targetX
           sim.vx = 0
           sim.targetX = null
+          // Auto-jump right into the ? box upon arrival!
+          if (sim.pendingJump && sim.onGround) {
+            sim.pendingJump = false
+            launchJump()
+          }
         } else {
           sim.facing = diff > 0 ? 1 : -1
-          sim.vx = sim.facing * 205
+          sim.vx = sim.facing * 208
         }
       } else {
-        sim.vx *= Math.pow(0.0015, dt)
-        if (Math.abs(sim.vx) < 4) sim.vx = 0
+        sim.vx *= Math.pow(0.0012, dt)
+        if (Math.abs(sim.vx) < 2) sim.vx = 0
         if (sim.onGround) sim.idleTime += dt
       }
 
-      sim.x = Math.max(28, Math.min(WORLD_W - 28, sim.x + sim.vx * dt))
+      sim.x = Math.max(16, Math.min(W - 16, sim.x + sim.vx * dt))
 
-      // 4-frame run cycle + cute running pixel dust puffs
-      const isMoving = Math.abs(sim.vx) > 16 && sim.onGround
+      const isMoving = Math.abs(sim.vx) > 8 && sim.onGround
       if (isMoving) {
-        sim.walkFrame += dt * 11
+        sim.walkFrame += dt * 12
         sim.stepDustTimer += dt
-        if (sim.stepDustTimer > 0.15) {
+        if (sim.stepDustTimer > 0.13) {
           sim.stepDustTimer = 0
           sim.particles.push({
-            x: sim.x - sim.facing * 10,
-            y: GROUND_Y - 2,
-            vx: -sim.facing * (18 + Math.random() * 20),
-            vy: -10 - Math.random() * 14,
+            x: sim.x - sim.facing * 6,
+            y: GROUND_Y - 1,
+            vx: -sim.facing * (10 + Math.random() * 12),
+            vy: -6 - Math.random() * 8,
             life: 0.28,
-            color: 'rgba(186, 230, 253, 0.75)',
-            size: 2,
+            color: '#9ec5e6',
           })
         }
       } else {
         sim.walkFrame = 0
       }
 
-      // Jump gravity & ? block bonk
       if (!sim.onGround) {
-        sim.vy += 880 * dt
+        sim.vy += 450 * dt
         sim.y += sim.vy * dt
 
-        const headTop = sim.y - (skinRef.current === 'claude' ? 28 : 42)
-        if (sim.vy < 0 && headTop <= BLOCK_Y + 22 && headTop >= BLOCK_Y - 6) {
+        const headTop = sim.y - (skinRef.current === 'claude' ? 15 : 24)
+        if (sim.vy < 0 && headTop <= BLOCK_Y + 14 && headTop >= BLOCK_Y - 5) {
           ZONES.forEach((zone, idx) => {
-            const bx = WORLD_W * zone.xFrac
-            if (Math.abs(sim.x - bx) < 26) {
-              sim.vy = 52
+            const bx = W * zone.xFrac
+            if (Math.abs(sim.x - bx) < 15) {
+              sim.vy = 28
               sim.blockBump[idx] = 1
               sim.bonked[idx] = true
-              sim.happyTimer = 1.4
+              sim.happyTimer = 1.45
+              sim.targetZone = null
+              activeIdxRef.current = idx
+              onSelectRef.current(idx)
+              onBonkRef.current(idx)
               playReceiveChime(soundRef.current)
-              onBonkRef.current()
-              sim.coins.push({ x: bx, y: BLOCK_Y - 4, vy: -145, life: 0.75, color: zone.accent })
-              for (let p = 0; p < 10; p++) {
+              sim.coins.push({ x: bx, y: BLOCK_Y - 2, vy: -86, life: 0.72, hi: zone.hi, mid: zone.accent, dark: zone.dark })
+              for (let p = 0; p < 12; p++) {
                 sim.particles.push({
                   x: bx,
-                  y: BLOCK_Y + 6,
-                  vx: (Math.random() - 0.5) * 135,
-                  vy: -60 - Math.random() * 85,
-                  life: 0.55,
-                  color: p % 2 === 0 ? zone.accent : '#ffffff',
-                  size: 3,
+                  y: BLOCK_Y + 4,
+                  vx: (Math.random() - 0.5) * 78,
+                  vy: -32 - Math.random() * 46,
+                  life: 0.54,
+                  color: p % 2 === 0 ? zone.hi : zone.accent,
                 })
               }
             }
@@ -526,24 +682,30 @@ export function MiniBotExplorer({
           sim.vy = 0
           sim.onGround = true
           sim.landSquash = 1
+          // Fallback: if a click-queued target zone somehow landed before bonking, sync cleanly
+          if (sim.targetZone !== null) {
+            const z = sim.targetZone
+            sim.targetZone = null
+            activeIdxRef.current = z
+            onSelectRef.current(z)
+          }
           for (let i = 0; i < 4; i++) {
             sim.particles.push({
-              x: sim.x + (i < 2 ? -10 : 10),
-              y: GROUND_Y - 2,
-              vx: (i < 2 ? -1 : 1) * (24 + Math.random() * 25),
-              vy: -12 - Math.random() * 14,
+              x: sim.x + (i < 2 ? -5 : 5),
+              y: GROUND_Y - 1,
+              vx: (i < 2 ? -1 : 1) * (12 + Math.random() * 14),
+              vy: -6 - Math.random() * 8,
               life: 0.25,
-              color: '#94a3b8',
-              size: 2,
+              color: '#8aa4c2',
             })
           }
         }
       }
 
-      // Sync active 3D build below smoothly when walking across zones
-      if (sim.targetX === null) {
-        const frac = sim.x / WORLD_W
-        const nextZone = frac < 0.34 ? 0 : frac < 0.67 ? 1 : 2
+      // Sync active build smoothly across 4 zones when walking manually
+      if (sim.targetX === null && sim.targetZone === null) {
+        const frac = sim.x / W
+        const nextZone = frac < 0.26 ? 0 : frac < 0.5 ? 1 : frac < 0.74 ? 2 : 3
         if (nextZone !== activeIdxRef.current) {
           activeIdxRef.current = nextZone
           onSelectRef.current(nextZone)
@@ -551,172 +713,216 @@ export function MiniBotExplorer({
         }
       }
 
-      // Drift pixel clouds & update effects
       sim.clouds.forEach((c) => {
         c.x += c.speed * dt
-        if (c.x > WORLD_W + 20) c.x = -c.w - 10
+        if (c.x > W + 10) c.x = -c.w - 6
       })
-      for (let i = 0; i < 3; i++) {
-        sim.blockBump[i] = Math.max(0, sim.blockBump[i] - dt * 5.2)
+      for (let i = 0; i < ZONES.length; i++) {
+        sim.blockBump[i] = Math.max(0, sim.blockBump[i] - dt * 5.5)
       }
       sim.particles = sim.particles.filter((p) => {
         p.x += p.vx * dt
         p.y += p.vy * dt
-        p.vy += 240 * dt
+        p.vy += 120 * dt
         p.life -= dt
         return p.life > 0
       })
       sim.coins = sim.coins.filter((c) => {
         c.y += c.vy * dt
-        c.vy += 380 * dt
+        c.vy += 220 * dt
         c.life -= dt
         return c.life > 0
       })
 
-      // === DRAW PIXEL-ART WORLD ===
+      // === RENDER CRISP 16-BIT PIXEL WORLD ===
       ctx.imageSmoothingEnabled = false
-      const skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H)
-      skyGrad.addColorStop(0, '#070d19')
-      skyGrad.addColorStop(1, '#0f1c31')
-      ctx.fillStyle = skyGrad
-      ctx.fillRect(0, 0, WORLD_W, WORLD_H)
 
-      // Twinkling pixel stars & drifting clouds
+      // 1. Deep High-Contrast Dithered Night Sky (makes bright orange Clawd & bright blue Codex POP!)
+      px(0, 0, W, 20, '#060a15')
+      drawDitherBand(20, '#060a15', '#0a1226')
+      px(0, 22, W, 20, '#0a1226')
+      drawDitherBand(42, '#0a1226', '#101b36')
+      px(0, 44, W, 16, '#101b36')
+      drawDitherBand(60, '#101b36', '#152342')
+      px(0, 62, W, 10, '#152342')
+
+      // 2. Crescent Moon & Twinkling 4-Point Stars
+      drawSprite(ctx, MOON_ROWS, MOON_PAL, 298, 5)
       sim.stars.forEach((st) => {
-        const alpha = 0.22 + 0.6 * (0.5 + 0.5 * Math.sin(sim.time * 2.4 + st.phase))
-        ctx.fillStyle = `rgba(186, 230, 253, ${alpha.toFixed(2)})`
-        ctx.fillRect(st.x, st.y, st.s, st.s)
-      })
-      sim.clouds.forEach((c) => drawPixelCloud(c.x, c.y, c.w))
-
-      // Parallax pixel city skyline
-      const pxShift = -Math.round((sim.x - WORLD_W / 2) * 0.055)
-      ;[22, 94, 174, 278, 386, 484, 564].forEach((bx, idx) => {
-        const h = 24 + (idx % 3) * 15
-        pxRect(bx + pxShift, GROUND_Y - h, 42, h, 'rgba(20, 34, 56, 0.72)')
-        pxRect(bx + pxShift + 8, GROUND_Y - h + 6, 4, 4, 'rgba(56, 189, 248, 0.16)')
-        pxRect(bx + pxShift + 20, GROUND_Y - h + 6, 4, 4, 'rgba(56, 189, 248, 0.16)')
+        const pulse = Math.sin(sim.time * 3 + st.phase)
+        if (st.big && pulse > 0.35) {
+          px(st.x, st.y, 1, 1, '#fff8dc')
+          px(st.x - 1, st.y, 1, 1, '#6eb8ff')
+          px(st.x + 1, st.y, 1, 1, '#6eb8ff')
+          px(st.x, st.y - 1, 1, 1, '#6eb8ff')
+          px(st.x, st.y + 1, 1, 1, '#6eb8ff')
+        } else if (pulse > -0.4) {
+          px(st.x, st.y, 1, 1, pulse > 0.2 ? '#d6ecff' : '#43608a')
+        }
       })
 
-      // PCB Brick Ground with traveling circuit-trace pulse!
-      pxRect(0, GROUND_Y, WORLD_W, WORLD_H - GROUND_Y, '#142134')
-      pxRect(0, GROUND_Y, WORLD_W, 3, '#38bdf8')
-      const tracePulseX = Math.round((sim.time * 110) % WORLD_W)
-      pxRect(tracePulseX, GROUND_Y, 26, 3, '#ff7a3d')
+      sim.clouds.forEach((c) => drawCloud(c.x, c.y, c.w))
 
-      for (let gx = 0; gx < WORLD_W; gx += 20) {
-        pxRect(gx, GROUND_Y + 3, 18, 11, '#18283e')
-        pxRect(gx + 10, GROUND_Y + 16, 18, 11, '#111d2e')
-        if (gx % 40 === 0) {
-          pxRect(gx + 6, GROUND_Y + 7, 6, 2, 'rgba(255, 107, 53, 0.42)')
+      // 3. Subtle Dark Parallax Skyline (kept dark so characters have high contrast!)
+      const shiftFar = -Math.round((sim.x - W / 2) * 0.04)
+      const buildings = [
+        { x: 6, w: 20, h: 19, lit: '#ff7a3d' },
+        { x: 38, w: 22, h: 25, lit: '#38bdf8' },
+        { x: 76, w: 18, h: 16, lit: '#52e0a8' },
+        { x: 112, w: 24, h: 27, lit: '#ff7a3d' },
+        { x: 158, w: 22, h: 20, lit: '#38bdf8' },
+        { x: 196, w: 26, h: 28, lit: '#f6c954' },
+        { x: 242, w: 20, h: 18, lit: '#52e0a8' },
+        { x: 276, w: 24, h: 23, lit: '#38bdf8' },
+      ]
+      buildings.forEach((b, bi) => {
+        const bx = b.x + shiftFar
+        const by = GROUND_Y - b.h
+        px(bx, by, b.w, b.h, '#0c1528')
+        px(bx, by, b.w, 1, '#1c2f52')
+        px(bx + b.w - 2, by, 2, b.h, '#080e1c')
+        if (b.h >= 24) {
+          px(bx + Math.floor(b.w / 2), by - 4, 1, 4, '#21375c')
+          if (Math.sin(sim.time * 4 + bi) > 0) {
+            px(bx + Math.floor(b.w / 2), by - 5, 1, 1, b.lit)
+          }
+        }
+        for (let wy = by + 4; wy < GROUND_Y - 4; wy += 5) {
+          for (let wx = bx + 3; wx < bx + b.w - 4; wx += 5) {
+            if ((wx + wy + bi) % 3 !== 0) {
+              px(wx, wy, 2, 2, 'rgba(56, 189, 248, 0.16)')
+            }
+          }
+        }
+      })
+
+      // 4. Shaded 16-Bit Mario PCB Brick Floor
+      px(0, GROUND_Y, W, 1, '#8ef8ff')
+      px(0, GROUND_Y + 1, W, 1, '#38bdf8')
+      px(0, GROUND_Y + 2, W, 1, '#144973')
+      const pulseX = Math.round((sim.time * 68) % W)
+      px(pulseX, GROUND_Y, 12, 1, '#fff3c4')
+      px(pulseX + 1, GROUND_Y + 1, 10, 1, '#ff6b35')
+
+      px(0, GROUND_Y + 3, W, H - GROUND_Y - 3, '#0b1322')
+      for (let row = 0; row < 2; row++) {
+        const y0 = GROUND_Y + 3 + row * 6
+        const xOff = row === 1 ? 6 : 0
+        for (let gx = -xOff; gx < W; gx += 12) {
+          px(gx + 1, y0, 10, 5, '#15243b')
+          px(gx + 1, y0, 10, 1, '#223859')
+          px(gx + 1, y0, 1, 5, '#1d314f')
+          px(gx + 1, y0 + 4, 10, 1, '#0d1729')
+          if ((gx + row * 12) % 36 === 0) {
+            px(gx + 4, y0 + 2, 4, 1, '#ff7a3d')
+            px(gx + 3, y0 + 2, 1, 1, '#f6c954')
+            px(gx + 8, y0 + 2, 1, 1, '#f6c954')
+          }
         }
       }
 
-      // Draw 3 Clean Visual Warp Pedestals + Floating Shimmering ? Blocks (NO cluttered ground text!)
+      // 5. 4 Interactive ? Boxes + Flush Floor Pads + Hover Pointer Arrow
       ZONES.forEach((zone, idx) => {
-        const zx = Math.round(WORLD_W * zone.xFrac)
+        const zx = Math.round(W * zone.xFrac)
         const isCurrent = idx === activeIdxRef.current
-        const bumpOffset = Math.sin(sim.blockBump[idx] * Math.PI) * 9
-        const idleFloat = Math.round(Math.sin(sim.time * 2.8 + idx * 1.4) * 2)
+        const isHover = idx === sim.hoverZone
+        const bumpOffset = Math.round(Math.sin(sim.blockBump[idx] * Math.PI) * 5)
+        const floatY = Math.round(Math.sin(sim.time * 2.8 + idx * 1.4) * 1)
 
+        drawPad(zx, zone.accent, zone.hi, zone.dark, isCurrent)
+
+        // Crisp twinkling pixel beacon dots above active floor pad (zero boxy gray rectangles!)
         if (isCurrent) {
-          const beam = ctx.createLinearGradient(0, BLOCK_Y + 22, 0, GROUND_Y)
-          beam.addColorStop(0, 'rgba(255, 107, 53, 0.01)')
-          beam.addColorStop(1, 'rgba(255, 107, 53, 0.17)')
-          ctx.fillStyle = beam
-          ctx.fillRect(zx - 32, BLOCK_Y + 22, 64, GROUND_Y - BLOCK_Y - 22)
+          const sparkY = GROUND_Y - 5 - (Math.floor(sim.time * 8) % 5)
+          px(zx - 7, sparkY, 1, 1, zone.accent)
+          px(zx + 7, GROUND_Y - 4 - (Math.floor(sim.time * 8 + 2) % 5), 1, 1, zone.hi)
         }
 
-        // Pixel Warp Pedestal
-        pxRect(zx - 20, GROUND_Y - 11, 40, 11, isCurrent ? zone.accent : '#24344d')
-        pxRect(zx - 24, GROUND_Y - 15, 48, 5, isCurrent ? '#fff3eb' : '#334866')
-        pxRect(zx - 14, GROUND_Y - 9, 28, 7, '#0b1422')
+        // Hover bounce arrow right above hovered ? box so players know it's clickable!
+        const by = BLOCK_Y + floatY - bumpOffset
+        if (isHover) {
+          const ay = by - 5 + Math.round(Math.sin(sim.time * 9) * 1)
+          px(zx - 2, ay, 5, 1, zone.hi)
+          px(zx - 1, ay + 1, 3, 1, zone.accent)
+          px(zx, ay + 2, 1, 1, zone.accent)
+        }
 
-        // Shimmering Mario-style ? Block
-        const by = Math.round(BLOCK_Y + idleFloat - bumpOffset)
         const done = sim.bonked[idx]
-        pxRect(zx - 11, by, 22, 22, done ? '#20314a' : zone.accent)
-        pxRect(zx - 9, by + 2, 18, 18, '#111b2b')
-        // Corner pixel rivets
-        pxRect(zx - 9, by + 2, 2, 2, zone.accent)
-        pxRect(zx + 7, by + 2, 2, 2, zone.accent)
-        pxRect(zx - 9, by + 18, 2, 2, zone.accent)
-        pxRect(zx + 7, by + 18, 2, 2, zone.accent)
-        // Subtle gleam pixel
-        if (!done && Math.sin(sim.time * 4 + idx) > 0.3) {
-          pxRect(zx - 6, by + 4, 3, 2, '#fff8f2')
+        const shimmer = isHover || Math.sin(sim.time * 5 + idx) > 0.45
+        const qPal: Record<string, string> = {
+          ...QBLOCK_PAL_BASE,
+          H: shimmer && !done ? '#fff7d6' : zone.hi,
+          M: done ? '#355070' : zone.accent,
+          D: done ? '#1a2c44' : zone.dark,
         }
-
-        ctx.font = 'bold 12px monospace'
-        ctx.textAlign = 'center'
-        ctx.fillStyle = done ? '#66d9d2' : zone.accent
-        ctx.fillText(done ? '★' : '?', zx, by + 15)
+        drawSprite(ctx, done ? QBLOCK_DONE_ROWS : QBLOCK_ROWS, qPal, zx - 7, by)
       })
 
-      // Spinning pixel coin / star bursts from bonked ? blocks
+      // 6. Spinning 4-Frame 16-Bit Gold Pixel Coins
       sim.coins.forEach((coin) => {
-        const spinW = Math.max(2, Math.round(Math.abs(Math.cos(sim.time * 18)) * 10))
-        pxRect(coin.x - spinW / 2, coin.y - 6, spinW, 12, coin.color)
-        if (spinW >= 6) {
-          pxRect(coin.x - 1, coin.y - 4, 2, 8, '#fff8f2')
-        }
+        const cx = Math.round(coin.x)
+        const cy = Math.round(coin.y)
+        const spinPhase = Math.floor(sim.time * 16) % 4
+        const widths = [6, 4, 2, 4]
+        const cw = widths[spinPhase]
+        const x0 = cx - Math.floor(cw / 2)
+        px(x0 - 1, cy - 4, cw + 2, 8, '#090d18')
+        px(x0, cy - 3, cw, 6, coin.mid)
+        px(x0, cy - 3, Math.max(1, Math.floor(cw / 2)), 5, coin.hi)
+        if (cw >= 4) px(x0 + cw - 1, cy - 2, 1, 5, coin.dark)
       })
 
-      // === DRAW CUTE PIXEL CHIBI CLAWD OR CODEX ===
+      // 7. === CRYSTAL-CLEAR 16-BIT CHIBI CLAWD OR CODEX ===
       const frameIdx = Math.floor(sim.walkFrame) % 4
-      const bob = isMoving ? (frameIdx % 2 === 1 ? 2 : 0) : onGroundBob(sim.onGround, sim.time)
-      const squashOffset = Math.round(sim.landSquash * 2)
+      const bob = isMoving ? (frameIdx % 2 === 1 ? 1 : 0) : sim.onGround ? Math.round((Math.sin(sim.time * 3.4) + 1) * 0.5) : 0
+      const squashY = sim.landSquash > 0.3 ? 1 : 0
 
-      // Ground shadow
-      const shadowScale = Math.max(0.42, 1 - (GROUND_Y - sim.y) / 105)
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)'
-      ctx.fillRect(Math.round(sim.x - 14 * shadowScale), GROUND_Y - 2, Math.round(28 * shadowScale), 3)
+      // Ground shadow (no translucent boxy rectangle around sprite!)
+      const shW = Math.max(8, Math.round(16 * (1 - (GROUND_Y - sim.y) / 60)))
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.55)'
+      ctx.fillRect(Math.round(sim.x - shW / 2), GROUND_Y - 1, shW, 2)
 
       if (skinRef.current === 'claude') {
-        const px = 2
-        const spriteW = 20 * px
-        const spriteH = 13 * px
-        const ox = Math.round(sim.x - spriteW / 2)
-        const oy = Math.round(sim.y - spriteH - bob + squashOffset)
+        const ox = Math.round(sim.x - 11)
+        const oy = Math.round(sim.y - 15 - bob + squashY)
 
         const isSleeping = sim.onGround && !isMoving && sim.happyTimer <= 0 && sim.idleTime > 5.5
         const isWinking = sim.onGround && !isMoving && sim.happyTimer <= 0 && !isSleeping && Math.sin(sim.time * 2.1) > 0.94
 
-        let bodyRows = CLAWD_BODY_IDLE
+        let bodyRows = CLAWD_IDLE
         let flip = false
         if (!sim.onGround || sim.happyTimer > 0) {
-          bodyRows = CLAWD_BODY_JUMP_HAPPY
+          bodyRows = CLAWD_JUMP_HAPPY
         } else if (isSleeping) {
-          bodyRows = CLAWD_BODY_SLEEP
+          bodyRows = CLAWD_SLEEP
         } else if (isWinking) {
-          bodyRows = CLAWD_BODY_WINK
+          bodyRows = CLAWD_WINK
         } else if (isMoving) {
-          bodyRows = CLAWD_BODY_LOOK_R
+          bodyRows = CLAWD_LOOK_R
           flip = sim.facing < 0
         }
 
         const legRows = !sim.onGround ? CLAWD_LEGS_AIR : CLAWD_LEGS[frameIdx]
-        drawPixelSprite(ctx, [...bodyRows, ...legRows], CLAWD_PAL, ox, oy, px, flip)
+        drawSprite(ctx, [...bodyRows, ...legRows], CLAWD_PAL, ox, oy, flip)
 
         if (sim.happyTimer > 0) {
           const sp = Math.sin(sim.time * 18) > 0
-          pxRect(ox - 5, oy + (sp ? 1 : 6), 4, 4, '#ffd966')
-          pxRect(ox + spriteW + 2, oy + (sp ? 7 : 2), 4, 4, '#fff7f2')
-          pxRect(ox + spriteW / 2 - 2, oy - 7, 4, 4, '#ffd966')
+          px(ox - 3, oy + (sp ? 0 : 3), 1, 3, '#ffd966')
+          px(ox - 4, oy + (sp ? 1 : 4), 3, 1, '#fff8dc')
+          px(ox + 23, oy + (sp ? 4 : 1), 1, 3, '#fff8dc')
+          px(ox + 22, oy + (sp ? 5 : 2), 3, 1, '#ff9868')
         }
         if (isSleeping) {
-          const zFloat = Math.round((sim.time * 12) % 14)
-          ctx.font = 'bold 9px monospace'
-          ctx.textAlign = 'center'
-          ctx.fillStyle = 'rgba(255, 217, 102, 0.85)'
-          ctx.fillText('zZz', sim.x + 16, oy - 2 - zFloat)
+          const zf = Math.round((sim.time * 7) % 8)
+          const zx = ox + 19
+          const zy = oy - 2 - zf
+          px(zx, zy, 3, 1, '#ffd966')
+          px(zx + 1, zy + 1, 1, 1, '#ffd966')
+          px(zx, zy + 2, 3, 1, '#ffd966')
         }
       } else {
-        const px = 2
-        const spriteW = 20 * px
-        const spriteH = 21 * px
-        const ox = Math.round(sim.x - spriteW / 2)
-        const oy = Math.round(sim.y - spriteH - bob + squashOffset)
+        const ox = Math.round(sim.x - 12)
+        const oy = Math.round(sim.y - 24 - bob + squashY)
 
         const cursorOff = Math.sin(sim.time * 5.2) < -0.35
         const headRows =
@@ -724,29 +930,31 @@ export function MiniBotExplorer({
             ? CODEX_HEAD_HAPPY
             : cursorOff && sim.onGround
               ? CODEX_HEAD_BLINK
-              : CODEX_HEAD_OPEN
+              : CODEX_HEAD_BASE
 
         const bodyRows = !sim.onGround ? CODEX_BODY_AIR : CODEX_BODIES[frameIdx]
-        const headShift = sim.facing > 0 ? 1 : -1
+        const headShift = sim.facing > 0 ? 1 : 0
 
-        drawPixelSprite(ctx, headRows, CODEX_PAL, ox + headShift, oy, px, false)
-        drawPixelSprite(ctx, bodyRows, CODEX_PAL, ox, oy + 13 * px, px, sim.facing < 0)
+        drawSprite(ctx, headRows, CODEX_PAL, ox + headShift, oy, false)
+        drawSprite(ctx, bodyRows, CODEX_PAL, ox + 1, oy + 16, sim.facing < 0)
 
         if (!sim.onGround) {
-          const flameH = Math.sin(sim.time * 28) > 0 ? 6 : 4
-          pxRect(sim.x - 4, oy + spriteH - 4, 8, flameH, '#88f5ff')
+          const fh = Math.sin(sim.time * 28) > 0 ? 3 : 2
+          px(sim.x - 2, oy + 23, 4, fh, '#9bfaff')
+          px(sim.x - 1, oy + 23, 2, 1, '#ffffff')
         }
         if (sim.happyTimer > 0) {
           const sp = Math.sin(sim.time * 18) > 0
-          pxRect(ox - 4, oy + (sp ? 6 : 12), 4, 4, '#88f5ff')
-          pxRect(ox + spriteW + 1, oy + (sp ? 12 : 4), 4, 4, '#ffffff')
+          px(ox - 2, oy + (sp ? 2 : 5), 1, 3, '#9bfaff')
+          px(ox - 3, oy + (sp ? 3 : 6), 3, 1, '#ffffff')
+          px(ox + 25, oy + (sp ? 6 : 2), 1, 3, '#ffffff')
+          px(ox + 24, oy + (sp ? 7 : 3), 3, 1, '#9bfaff')
         }
       }
 
-      // Pixel particles
       sim.particles.forEach((p) => {
-        ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2.2))
-        pxRect(p.x, p.y, p.size, p.size, p.color)
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2.4))
+        px(p.x, p.y, 2, 2, p.color)
       })
       ctx.globalAlpha = 1
 
@@ -764,17 +972,15 @@ export function MiniBotExplorer({
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId)
     }
-  }, [visible, reducedMotion, skin])
+  }, [visible, reducedMotion, skin, launchJump])
 
-  const onCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect()
-    const frac = (e.clientX - rect.left) / rect.width
-    const idx = frac < 0.34 ? 0 : frac < 0.67 ? 1 : 2
-    walkToZone(idx)
+  const zoneFromClientX = (clientX: number, rect: DOMRect) => {
+    const frac = (clientX - rect.left) / rect.width
+    return frac < 0.26 ? 0 : frac < 0.5 ? 1 : frac < 0.74 ? 2 : 3
   }
 
   return (
-    <div className="xm-explorer" role="region" aria-label="Interactive pixel showcase explorer">
+    <div className="xm-explorer" role="region" aria-label="Interactive 16-bit pixel showcase explorer">
       <div className="xm-bar">
         <div className="xm-avatar-switch" role="group" aria-label="Choose pixel explorer character">
           <button
@@ -811,6 +1017,7 @@ export function MiniBotExplorer({
               onPointerDown={() => {
                 simRef.current.keys.left = true
                 simRef.current.targetX = null
+                simRef.current.pendingJump = false
                 simRef.current.idleTime = 0
               }}
               onPointerUp={() => { simRef.current.keys.left = false }}
@@ -823,7 +1030,7 @@ export function MiniBotExplorer({
               type="button"
               className="xm-jump-btn"
               aria-label="Jump"
-              onClick={triggerJump}
+              onClick={launchJump}
             >
               <ArrowUp size={14} aria-hidden="true" /> Jump
             </button>
@@ -833,6 +1040,7 @@ export function MiniBotExplorer({
               onPointerDown={() => {
                 simRef.current.keys.right = true
                 simRef.current.targetX = null
+                simRef.current.pendingJump = false
                 simRef.current.idleTime = 0
               }}
               onPointerUp={() => { simRef.current.keys.right = false }}
@@ -861,17 +1069,22 @@ export function MiniBotExplorer({
 
       <canvas
         ref={canvasRef}
-        width={WORLD_W}
-        height={WORLD_H}
+        width={W}
+        height={H}
         className="xm-canvas"
         tabIndex={0}
-        onClick={onCanvasClick}
-        aria-label="Pixel side-scroller stage. Use A and D or Left and Right arrows to walk, and W or Up arrow to jump."
+        onMouseMove={(e) => {
+          simRef.current.hoverZone = zoneFromClientX(e.clientX, e.currentTarget.getBoundingClientRect())
+        }}
+        onMouseLeave={() => {
+          simRef.current.hoverZone = -1
+        }}
+        onClick={(e) => {
+          const idx = zoneFromClientX(e.clientX, e.currentTarget.getBoundingClientRect())
+          sendCharacterToBox(idx)
+        }}
+        aria-label="Click any of the four question blocks to send Clawd or Codex running and jumping to unlock that project, or walk with WASD and Arrow keys."
       />
     </div>
   )
-}
-
-function onGroundBob(onGround: boolean, t: number) {
-  return onGround ? Math.round((Math.sin(t * 3.4) + 1) * 0.6) : 0
 }

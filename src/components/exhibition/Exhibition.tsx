@@ -1,14 +1,12 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import type { CSSProperties, KeyboardEvent, PointerEvent } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Maximize2 } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, ChevronDown, Maximize2, Play } from 'lucide-react'
 import { showcase } from '../../data/exhibition'
 import { projects } from '../../data/portfolio'
 import { useIntersection } from '../../hooks/useIntersection'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { webglSupported } from '../../lib/webgl'
 import { ProjectList } from '../projects/ProjectList'
-import { DropdownMenu } from '../ui/DropdownMenu'
-import type { DropdownOption } from '../ui/DropdownMenu'
 import { ExhibitionDashboard } from './ExhibitionDashboard'
 import { MiniBotExplorer } from './MiniBotExplorer'
 
@@ -25,18 +23,19 @@ export function Exhibition() {
   const { ref, visible } = useIntersection<HTMLDivElement>({ threshold: 0.1 })
   const [index, setIndex] = useState(0)
   const [direction, setDirection] = useState<'next' | 'prev'>('next')
-  const [view, setView] = useState<'3d' | 'real'>('3d')
+  const [view, setView] = useState<'3d' | 'real' | 'live'>('3d')
   const [tab, setTab] = useState<DetailTab>('Technical')
   const [step, setStep] = useState(0)
   const [photo, setPhoto] = useState(0)
   const [moreOpen, setMoreOpen] = useState(false)
   const [dashPulse, setDashPulse] = useState(0)
+  const [unlocked, setUnlocked] = useState<boolean[]>(() => [true, false, false, false])
   const [canRender] = useState(webglSupported)
   const [coarse] = useState(() => window.matchMedia('(pointer: coarse)').matches)
   const swipe = useRef<{ x: number; y: number } | null>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
   const project = showcase[index]
   const next = showcase[wrap(index + 1)]
-  const prev = showcase[wrap(index - 1)]
 
   const go = useCallback(
     (to: number, dir?: 'next' | 'prev') => {
@@ -45,6 +44,8 @@ export function Exhibition() {
       setIndex(target)
       setStep(0)
       setPhoto(0)
+      // Automatically keep view valid when switching away from a project with Live Replay
+      setView((curr) => (curr === 'live' && !showcase[target].liveUrl ? '3d' : curr))
     },
     [index],
   )
@@ -82,33 +83,17 @@ export function Exhibition() {
     }
   }
 
+  const onStageMove = (event: PointerEvent<HTMLDivElement>) => {
+    if (coarse || reducedMotion || !stageRef.current) return
+    const rect = stageRef.current.getBoundingClientRect()
+    const x = ((event.clientX - rect.left) / rect.width) * 100
+    const y = ((event.clientY - rect.top) / rect.height) * 100
+    stageRef.current.style.setProperty('--mx', `${x.toFixed(1)}%`)
+    stageRef.current.style.setProperty('--my', `${y.toFixed(1)}%`)
+  }
+
   const image = project.work.images[Math.min(photo, project.work.images.length - 1)]
   const hiddenCount = projects.length
-
-  const showcaseOptions: DropdownOption[] = [
-    ...showcase.map((item, i) => ({
-      value: item.id,
-      label: item.short,
-      meta: item.kicker,
-      badge: String(i + 1).padStart(2, '0'),
-    })),
-    {
-      value: '__all__',
-      label: `Browse all ${hiddenCount} projects`,
-      meta: 'GARDA, IGOR, SPI Verification, DSP and more',
-      badge: String(hiddenCount),
-    },
-  ]
-
-  const onShowcaseSelect = (selected: string) => {
-    if (selected === '__all__') {
-      setMoreOpen(true)
-      requestAnimationFrame(() => document.getElementById('xe-all')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
-      return
-    }
-    const targetIdx = showcase.findIndex((item) => item.id === selected)
-    if (targetIdx >= 0) go(targetIdx)
-  }
 
   return (
     <section id="work" className="xe-section" aria-labelledby="work-title" style={{ '--xe-accent': project.accent } as CSSProperties}>
@@ -116,58 +101,47 @@ export function Exhibition() {
         <header className="xe-head">
           <div>
             <p className="xh-eyebrow">Work showcase</p>
-            <h2 id="work-title">Three builds, one exhibition.</h2>
-          </div>
-
-          <div className="xe-nav xe-nav--clean">
-            <DropdownMenu
-              label="Showcase"
-              value={project.id}
-              options={showcaseOptions}
-              onChange={onShowcaseSelect}
-              align="right"
-            />
-            <div className="xe-stepper" role="group" aria-label="Slide controls">
-              <button
-                type="button"
-                className="xe-step-btn"
-                onClick={() => go(index - 1, 'prev')}
-                aria-label={`Previous project, ${prev.short}`}
-              >
-                <ArrowLeft size={16} aria-hidden="true" />
-              </button>
-              <span className="xe-step-readout" aria-live="polite">
-                <strong>{String(index + 1).padStart(2, '0')}</strong> of {String(showcase.length).padStart(2, '0')}
-              </span>
-              <button
-                type="button"
-                className="xe-step-btn"
-                onClick={() => go(index + 1, 'next')}
-                aria-label={`Next project, ${next.short}`}
-              >
-                <ArrowRight size={16} aria-hidden="true" />
-              </button>
-            </div>
+            <h2 id="work-title">Four builds, one exhibition.</h2>
           </div>
         </header>
 
-        {/* Interactive 2D Mario-style Pixel Side-Scroller driving the 3D showcase below */}
+        {/* Interactive 16-bit Pixel Explorer: click any ? box -> Clawd/Codex sprints & jumps to bonk it! */}
         <MiniBotExplorer
           activeIndex={index}
           visible={visible}
           reducedMotion={reducedMotion}
           onSelectIndex={(nextIdx) => go(nextIdx)}
-          onBonkBonus={() => setDashPulse((k) => k + 1)}
+          onBonkBonus={(bonkedIdx) => {
+            setDashPulse((k) => k + 1)
+            setUnlocked((prev) => (prev[bonkedIdx] ? prev : prev.map((v, i) => (i === bonkedIdx ? true : v))))
+          }}
         />
 
-        {/* Smooth sliding 3D Object + Engineering Dashboard Showcase */}
+        {/* Unique Museum-HUD Holographic Showcase Gallery + Engineering Dashboard */}
         <div id="xe-slide" className={`xe-slide xe-slide-motion xe-enter-${direction}`} key={project.id} role="tabpanel" aria-roledescription="slide">
           <div className="xe-stage-wrap" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { swipe.current = null }}>
-            <div className="xe-stage" data-view={view}>
+            <div
+              ref={stageRef}
+              key={`stage-${project.id}-${dashPulse}`}
+              className={`xe-stage ${dashPulse > 0 ? 'is-bonked' : ''}`}
+              data-view={view}
+              onPointerMove={onStageMove}
+            >
               <div className="xe-glow" aria-hidden="true" />
+              <div className="xe-spotlight" aria-hidden="true" />
+              <div className="xe-hud-corners" aria-hidden="true"><i /><i /><i /><i /></div>
+              <span className="xe-stage-wm" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+              <div className="xe-scan-sweep" aria-hidden="true" />
+
               <div className="xe-switch" role="group" aria-label="Choose a view">
                 <button type="button" aria-pressed={view === '3d'} onClick={() => setView('3d')}>3D Object</button>
-                <button type="button" aria-pressed={view === 'real'} onClick={() => setView('real')}>Real Work</button>
+                {project.liveUrl ? (
+                  <button type="button" aria-pressed={view === 'live'} onClick={() => setView('live')}>
+                    <Play size={12} className="inline mr-1" aria-hidden="true" /> Live Replay
+                  </button>
+                ) : (
+                  <button type="button" aria-pressed={view === 'real'} onClick={() => setView('real')}>Real Work</button>
+                )}
               </div>
 
               {view === '3d' ? (
@@ -180,6 +154,14 @@ export function Exhibition() {
                     <div className="xe-fallback-visual" style={{ backgroundImage: `url(${project.preview})` }} />
                   )}
                   <p className="xe-caption">{coarse ? 'Swipe to switch build.' : 'Drag to inspect 3D build.'}</p>
+                </div>
+              ) : view === 'live' && project.liveUrl ? (
+                <div className="xe-live-wrap">
+                  <iframe
+                    src={project.liveUrl}
+                    title={`${project.title} interactive replay`}
+                    className="xe-live-frame"
+                  />
                 </div>
               ) : (
                 <figure className="xe-real" key={`${project.id}-${photo}`}>
@@ -208,6 +190,21 @@ export function Exhibition() {
                 <span className="xe-peek-text"><small>Up next</small>{next.short}</span>
                 <ArrowRight size={14} aria-hidden="true" />
               </button>
+
+              <div className="xe-unlock-rail" role="group" aria-label="Jump to exhibit">
+                {showcase.map((item, i) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`xe-unlock-dot ${i === index ? 'is-active' : ''} ${unlocked[i] ? 'is-unlocked' : ''}`}
+                    style={{ '--dot-accent': item.accent } as CSSProperties}
+                    onClick={() => go(i)}
+                    aria-label={`Jump to ${item.short}`}
+                    aria-pressed={i === index}
+                    title={item.short}
+                  />
+                ))}
+              </div>
             </div>
           </div>
 
@@ -218,10 +215,8 @@ export function Exhibition() {
               <p className="xe-blurb">{project.blurb}</p>
             </div>
 
-            {/* Clean Visual Engineering Telemetry Dashboard (replaces noisy text pill tags) */}
             <ExhibitionDashboard projectId={project.id} pulseKey={dashPulse} />
 
-            {/* Compact, to-the-point Technical / Resources / Summary tabs */}
             <div className="xe-tabs" role="tablist" aria-label={`${project.short} details`}>
               {detailTabs.map((name, i) => (
                 <button

@@ -1194,7 +1194,36 @@ body.intro-active .xd-dock { opacity: 0; }
 .xm-sound-btn { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04); color: #cbd5e1; cursor: pointer; }
 .xm-sound-btn:hover { border-color: #ff6b35; color: #ff9868; }
 
-.xm-canvas { display: block; width: 100%; height: auto; aspect-ratio: 640 / 156; border-radius: 14px; border: 1px solid rgba(56, 189, 248, 0.24); background: #070d19; image-rendering: pixelated; cursor: pointer; outline: none; }
+.xm-canvas { display: block; width: 100%; height: auto; aspect-ratio: 320 / 88; border-radius: 14px; border: 1px solid rgba(56, 189, 248, 0.24); background: #060a15; image-rendering: pixelated; cursor: pointer; outline: none; }
+
+/* Unique gallery polish: Museum HUD corners, interactive cursor spotlight, holographic bonk scan, and cartridge unlock rail */
+.xe-spotlight { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--xe-accent, #ff6b35) 18%, transparent), transparent 68%); transition: opacity 0.35s ease; }
+.xe-stage:hover .xe-spotlight { opacity: 1; }
+.xe-hud-corners { position: absolute; inset: 10px; z-index: 2; pointer-events: none; }
+.xe-hud-corners i { position: absolute; width: 14px; height: 14px; border-color: color-mix(in srgb, var(--xe-accent, #ff6b35) 55%, rgba(255, 255, 255, 0.2)); border-style: solid; border-width: 0; transition: border-color 0.4s ease; }
+.xe-hud-corners i:nth-child(1) { top: 0; left: 0; border-top-width: 2px; border-left-width: 2px; border-top-left-radius: 6px; }
+.xe-hud-corners i:nth-child(2) { top: 0; right: 0; border-top-width: 2px; border-right-width: 2px; border-top-right-radius: 6px; }
+.xe-hud-corners i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 2px; border-left-width: 2px; border-bottom-left-radius: 6px; }
+.xe-hud-corners i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 2px; border-right-width: 2px; border-bottom-right-radius: 6px; }
+.xe-stage-wm { position: absolute; right: 1.3rem; bottom: 2.35rem; z-index: 0; font-family: var(--font-mono); font-size: clamp(3.4rem, 6vw, 5.2rem); font-weight: 800; line-height: 0.9; letter-spacing: -0.05em; color: color-mix(in srgb, var(--xe-accent, #ff6b35) 14%, transparent); pointer-events: none; user-select: none; }
+.xe-unlock-rail { position: absolute; right: 1rem; bottom: 0.95rem; z-index: 3; display: inline-flex; align-items: center; gap: 0.42rem; padding: 0.36rem 0.55rem; border-radius: 999px; background: rgba(8, 13, 30, 0.78); border: 1px solid rgba(255, 255, 255, 0.12); }
+.xe-unlock-dot { width: 10px; height: 10px; padding: 0; border-radius: 99px; border: 1.5px solid color-mix(in srgb, var(--dot-accent, #ff6b35) 55%, rgba(255, 255, 255, 0.2)); background: transparent; cursor: pointer; transition: width 0.26s var(--xn-ease), background 0.25s, box-shadow 0.25s, border-color 0.25s; }
+.xe-unlock-dot.is-unlocked { background: color-mix(in srgb, var(--dot-accent, #ff6b35) 55%, transparent); }
+.xe-unlock-dot.is-active { width: 26px; background: var(--dot-accent, #ff6b35); border-color: var(--dot-accent, #ff6b35); box-shadow: 0 0 12px color-mix(in srgb, var(--dot-accent, #ff6b35) 75%, transparent); }
+.xe-unlock-dot:hover { border-color: #fff; }
+.xe-stage[data-view='real'] .xe-unlock-rail,
+.xe-stage[data-view='live'] .xe-unlock-rail,
+.xe-stage[data-view='real'] .xe-stage-wm,
+.xe-stage[data-view='live'] .xe-stage-wm { opacity: 0; pointer-events: none; }
+.xe-scan-sweep { position: absolute; inset: 0; z-index: 4; pointer-events: none; opacity: 0; background: linear-gradient(115deg, transparent 26%, color-mix(in srgb, var(--xe-accent, #ff6b35) 38%, transparent) 47%, rgba(255, 255, 255, 0.34) 50%, transparent 56%); transform: translate3d(-110%, 0, 0); }
+.xe-stage.is-bonked { border-color: color-mix(in srgb, var(--xe-accent, #ff6b35) 52%, rgba(255, 255, 255, 0.14)); }
+.xe-stage.is-bonked .xe-scan-sweep { animation: xe-holo-scan 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+@keyframes xe-holo-scan {
+  0% { opacity: 0.98; transform: translate3d(-110%, 0, 0); }
+  100% { opacity: 0; transform: translate3d(115%, 0, 0); }
+}
+.xe-live-wrap { position: absolute; inset: 0; padding: 4.1rem 0.9rem 0.9rem; display: flex; }
+.xe-live-frame { width: 100%; height: 100%; border: 1px solid rgba(56, 189, 248, 0.28); border-radius: 14px; background: #070d19; }
 .xm-canvas:focus-visible { border-color: #ff6b35; box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.35); }
 
 .xm-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
@@ -1241,6 +1270,8 @@ body.intro-active .xd-dock { opacity: 0; }
   .xm-touch-pad { width: 100%; justify-content: space-between; }
   .xm-touch-pad button { flex: 1; min-height: 40px; }
   .xed-tiles { grid-template-columns: 1fr; }
+  .xe-unlock-rail { top: 1.25rem; right: 1rem; bottom: auto; }
+  .xe-stage-wm { right: 1.15rem; bottom: 4.4rem; font-size: 2.8rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .xed-fill, .xed-board.is-pulsed { animation: none !important; }
