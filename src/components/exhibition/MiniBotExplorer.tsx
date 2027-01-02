@@ -1178,7 +1178,7 @@ export function MiniBotExplorer({
             }}
           >
             <span className="xm-dot xm-dot--claude" aria-hidden="true" />
-            Clawd
+            Claude
           </button>
           <button
             type="button"
@@ -1268,7 +1268,7 @@ export function MiniBotExplorer({
           const idx = zoneFromClientX(e.clientX, e.currentTarget.getBoundingClientRect())
           sendCharacterToBox(idx)
         }}
-        aria-label="Click any of the four question blocks to send Clawd or Codex running and jumping to unlock that project, or walk with WASD and Arrow keys."
+        aria-label="Click any of the four question blocks to send Claude or Codex running and jumping to unlock that project, or walk with WASD and Arrow keys."
       />
     </div>
   )
