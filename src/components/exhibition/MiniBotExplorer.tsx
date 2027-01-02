@@ -415,12 +415,20 @@ export function MiniBotExplorer({
     particles: [] as Particle[],
     coins: [] as CoinPop[],
     shuttles: [
-      { x: 18, y: 42, speed: 36, dir: 1 as 1 | -1, color: '#38bdf8', trail: '#0ea5e9' },
-      { x: 248, y: 44, speed: 28, dir: -1 as 1 | -1, color: '#ff7a3d', trail: '#c2410c' },
+      { x: 18, y: 42, speed: 42, dir: 1 as 1 | -1, color: '#38bdf8', trail: '#0ea5e9' },
+      { x: 248, y: 44, speed: 32, dir: -1 as 1 | -1, color: '#ff6b35', trail: '#c2410c' },
+      { x: 132, y: 50, speed: 54, dir: 1 as 1 | -1, color: '#52e0a8', trail: '#0f766e' },
+      { x: 290, y: 52, speed: 24, dir: -1 as 1 | -1, color: '#f6c954', trail: '#b45309' },
     ],
-    stars: Array.from({ length: 24 }, (_, i) => ({
+    rain: Array.from({ length: 14 }, (_, i) => ({
+      x: (i * 29 + 7) % W,
+      y: (i * 19 + 3) % (GROUND_Y - 6),
+      speed: 44 + (i % 3) * 14,
+      tone: i % 3 === 0 ? 'rgba(155, 250, 255, 0.24)' : 'rgba(56, 189, 248, 0.16)',
+    })),
+    stars: Array.from({ length: 26 }, (_, i) => ({
       x: (i * 47 + 9) % W,
-      y: 3 + ((i * 17) % 27),
+      y: 3 + ((i * 17) % 24),
       big: i % 5 === 0,
       phase: i * 0.85,
     })),
@@ -730,8 +738,17 @@ export function MiniBotExplorer({
 
       sim.shuttles.forEach((sh) => {
         sh.x += sh.dir * sh.speed * dt
-        if (sh.dir > 0 && sh.x > W + 18) sh.x = -18
-        if (sh.dir < 0 && sh.x < -18) sh.x = W + 18
+        if (sh.dir > 0 && sh.x > W + 22) sh.x = -22
+        if (sh.dir < 0 && sh.x < -22) sh.x = W + 22
+      })
+      sim.rain.forEach((dr) => {
+        dr.y += dr.speed * dt
+        dr.x -= dr.speed * 0.18 * dt
+        if (dr.y > GROUND_Y - 3) {
+          dr.y = 2
+          dr.x = (dr.x + 67 + W) % W
+        }
+        if (dr.x < 0) dr.x += W
       })
       for (let i = 0; i < ZONES.length; i++) {
         sim.blockBump[i] = Math.max(0, sim.blockBump[i] - dt * 5.2)
@@ -750,30 +767,49 @@ export function MiniBotExplorer({
         return c.life > 0
       })
 
-      // === RENDER FUTURISTIC 16-BIT CYBER-SILICON PIXEL WORLD ===
+      // === RENDER 16-BIT MIDNIGHT FUTURISTIC CYBERPUNK CITY ===
       ctx.imageSmoothingEnabled = false
 
-      // 1. Deep Futuristic Cyber-Horizon Sky with 16-bit Dithered Bands
-      px(0, 0, W, 16, '#030612')
-      drawDitherBand(16, '#030612', '#061026')
-      px(0, 18, W, 16, '#061026')
-      drawDitherBand(34, '#061026', '#0a1b3d')
-      px(0, 36, W, 16, '#0a1b3d')
-      drawDitherBand(52, '#0a1b3d', '#0f2854')
-      px(0, 54, W, 12, '#0f2854')
-      drawDitherBand(66, '#0f2854', '#143568')
-      px(0, 68, W, 4, '#143568')
+      // 1. Deep Midnight Cyberpunk Sky with Warm/Cyan City Horizon Haze
+      px(0, 0, W, 14, '#020510')
+      drawDitherBand(14, '#020510', '#050d22')
+      px(0, 16, W, 15, '#050d22')
+      drawDitherBand(31, '#050d22', '#0a1938')
+      px(0, 33, W, 15, '#0a1938')
+      drawDitherBand(48, '#0a1938', '#112852')
+      px(0, 50, W, 11, '#112852')
+      drawDitherBand(61, '#112852', '#19376b')
+      px(0, 63, W, 5, '#19376b')
+      // Subtle cyber-city light pollution horizon strip (neon-orange & cyan mist)
+      px(0, 68, W, 2, '#1c3b6b')
+      px(0, 70, W, 2, '#243a61')
+      ctx.fillStyle = 'rgba(255, 107, 53, 0.14)'
+      ctx.fillRect(0, 64, W, 8)
 
-      // 2. Futuristic Ringed Cyber-Planet + Orbiting Satellite & Twinkling Starfield + Shooting Comet
-      drawSprite(ctx, PLANET_ROWS, PLANET_PAL, 292, 4)
+      // 2. Diagonal Sweeping Cyberpunk Sky-Searchlights (pixel-stepped translucent beams!)
+      const sweepA = Math.sin(sim.time * 0.55) * 18
+      const sweepB = Math.cos(sim.time * 0.42) * 16
+      for (let sy = 4; sy < 62; sy += 2) {
+        const t = (62 - sy) / 58
+        const ax = Math.round(78 + t * (28 + sweepA))
+        const bx = Math.round(238 - t * (26 + sweepB))
+        const bw = Math.max(2, Math.round(2 + t * 5))
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.08)'
+        ctx.fillRect(ax, sy, bw, 2)
+        ctx.fillStyle = 'rgba(255, 107, 53, 0.07)'
+        ctx.fillRect(bx, sy, bw, 2)
+      }
+
+      // 3. Ringed Cyber-Planet + Orbiting Satellite + Twinkling Stars + Shooting Data-Comet
+      drawSprite(ctx, PLANET_ROWS, PLANET_PAL, 290, 3)
       const satAngle = sim.time * 2.2
-      const satX = Math.round(300 + Math.cos(satAngle) * 11)
-      const satY = Math.round(8 + Math.sin(satAngle) * 3)
+      const satX = Math.round(298 + Math.cos(satAngle) * 11)
+      const satY = Math.round(7 + Math.sin(satAngle) * 3)
       if (Math.sin(satAngle) > -0.2) px(satX, satY, 1, 1, '#fff6d6')
 
       sim.stars.forEach((st) => {
         const pulse = Math.sin(sim.time * 3.2 + st.phase)
-        if (st.big && pulse > 0.32) {
+        if (st.big && pulse > 0.3) {
           px(st.x, st.y, 1, 1, '#ffffff')
           px(st.x - 1, st.y, 1, 1, '#56c2ff')
           px(st.x + 1, st.y, 1, 1, '#56c2ff')
@@ -784,117 +820,163 @@ export function MiniBotExplorer({
         }
       })
 
-      // Subtle periodic shooting cyber-comet in upper sky
       const cometCycle = (sim.time * 0.22) % 1
       if (cometCycle < 0.22) {
         const p = cometCycle / 0.22
-        const cx = Math.round(42 + p * 120)
-        const cy = Math.round(6 + p * 18)
+        const cx = Math.round(32 + p * 126)
+        const cy = Math.round(5 + p * 17)
         px(cx, cy, 2, 1, '#ffffff')
         px(cx - 3, cy - 1, 3, 1, '#56c2ff')
-        px(cx - 6, cy - 1, 3, 1, '#1d4ed8')
+        px(cx - 6, cy - 1, 3, 1, '#ff7a3d')
       }
 
-      // 3. Far Futuristic Arcology Skyline (tapered cyber spires + glowing roof trims, dark bodies for high sprite contrast!)
-      const shiftFar = -Math.round((sim.x - W / 2) * 0.035)
+      // 4. Far Parallax Megastructure Layer (Blade-Runner Pyramid Arcology + Mega-Monoliths)
+      const shiftDeep = -Math.round((sim.x - W / 2) * 0.022)
+      // Central cyber-pyramid arcology in distance
+      const pyrX = 148 + shiftDeep
+      for (let step = 0; step < 12; step++) {
+        const pw = 42 - step * 3
+        px(pyrX - Math.floor(pw / 2), GROUND_Y - 12 - step * 3, pw, 3, '#0b1836')
+      }
+      px(pyrX - 3, GROUND_Y - 49, 6, 1, '#38bdf8')
+      px(pyrX, GROUND_Y - 56, 1, 7, '#1d4075')
+      if (Math.sin(sim.time * 3.5) > 0) px(pyrX, GROUND_Y - 57, 1, 1, '#ff6b35')
+      // Distant megatower silhouettes
+      const farTowers = [
+        { x: 24, w: 18, h: 42, cap: '#38bdf8' },
+        { x: 86, w: 22, h: 46, cap: '#ff6b35' },
+        { x: 214, w: 20, h: 44, cap: '#52e0a8' },
+        { x: 266, w: 22, h: 40, cap: '#38bdf8' },
+      ]
+      farTowers.forEach((ft, fi) => {
+        const fx = ft.x + shiftDeep
+        const fy = GROUND_Y - ft.h
+        px(fx, fy, ft.w, ft.h, '#09142e')
+        px(fx + 2, fy - 3, ft.w - 4, 3, '#0c1b3d')
+        px(fx + 3, fy - 3, ft.w - 6, 1, 'rgba(56, 189, 248, 0.35)')
+        px(fx + Math.floor(ft.w / 2), fy - 10, 1, 7, '#193561')
+        if (Math.sin(sim.time * 4 + fi * 1.7) > 0) px(fx + Math.floor(ft.w / 2), fy - 11, 1, 1, ft.cap)
+      })
+
+      // 5. Midground Cyberpunk Neon Metropolis (dark obsidian hulls + vivid pulsing neon signs & holo-trims!)
+      const shiftMid = -Math.round((sim.x - W / 2) * 0.05)
       const spires = [
-        { x: 4, w: 18, h: 24, spire: 8, trim: '#ff7a3d', style: 'slant' },
-        { x: 32, w: 22, h: 31, spire: 12, trim: '#38bdf8', style: 'twin' },
-        { x: 68, w: 16, h: 20, spire: 6, trim: '#52e0a8', style: 'dome' },
-        { x: 102, w: 26, h: 34, spire: 11, trim: '#38bdf8', style: 'arcology' },
-        { x: 146, w: 20, h: 25, spire: 9, trim: '#ff7a3d', style: 'slant' },
-        { x: 182, w: 28, h: 36, spire: 13, trim: '#f6c954', style: 'arcology' },
-        { x: 228, w: 18, h: 22, spire: 7, trim: '#52e0a8', style: 'dome' },
-        { x: 262, w: 24, h: 30, spire: 11, trim: '#38bdf8', style: 'twin' },
-        { x: 298, w: 20, h: 24, spire: 8, trim: '#ff7a3d', style: 'slant' },
+        { x: 2, w: 20, h: 26, spire: 9, trim: '#ff6b35', sign: '#ff6b35', signY: 9, style: 'slant' },
+        { x: 30, w: 24, h: 34, spire: 12, trim: '#38bdf8', sign: '#38bdf8', signY: 11, style: 'twin' },
+        { x: 64, w: 18, h: 22, spire: 7, trim: '#52e0a8', sign: '#f6c954', signY: 7, style: 'dome' },
+        { x: 96, w: 28, h: 37, spire: 13, trim: '#38bdf8', sign: '#ff6b35', signY: 10, style: 'arcology' },
+        { x: 138, w: 22, h: 27, spire: 9, trim: '#ff6b35', sign: '#52e0a8', signY: 8, style: 'slant' },
+        { x: 174, w: 30, h: 39, spire: 14, trim: '#f6c954', sign: '#38bdf8', signY: 11, style: 'arcology' },
+        { x: 218, w: 20, h: 24, spire: 8, trim: '#52e0a8', sign: '#ff6b35', signY: 7, style: 'dome' },
+        { x: 252, w: 26, h: 33, spire: 11, trim: '#38bdf8', sign: '#f6c954', signY: 10, style: 'twin' },
+        { x: 290, w: 22, h: 27, spire: 9, trim: '#ff6b35', sign: '#38bdf8', signY: 8, style: 'slant' },
       ]
       spires.forEach((b, bi) => {
-        const bx = b.x + shiftFar
+        const bx = b.x + shiftMid
         const by = GROUND_Y - b.h
-        // Main dark obsidian hull
-        px(bx, by, b.w, b.h, '#070f21')
-        // Sleek chamfered cyber crown
+        // Dark midnight obsidian hull so Clawd & Codex remain razor-sharp!
+        px(bx, by, b.w, b.h, '#050b18')
+        px(bx + b.w - 2, by, 2, b.h, '#030710')
+        // Chamfered cyber crown + neon roof rim
         if (b.style === 'arcology') {
-          px(bx + 3, by - 4, b.w - 6, 4, '#0a162e')
-          px(bx + 6, by - 7, b.w - 12, 3, '#0e1f40')
+          px(bx + 3, by - 4, b.w - 6, 4, '#081226')
+          px(bx + 6, by - 7, b.w - 12, 3, '#0b1933')
           px(bx + 6, by - 7, b.w - 12, 1, b.trim)
         } else if (b.style === 'twin') {
-          px(bx + 2, by - 5, 5, 5, '#0a162e')
-          px(bx + b.w - 7, by - 5, 5, 5, '#0a162e')
+          px(bx + 2, by - 5, 5, 5, '#081226')
+          px(bx + b.w - 7, by - 5, 5, 5, '#081226')
           px(bx + 2, by - 5, 5, 1, b.trim)
           px(bx + b.w - 7, by - 5, 5, 1, b.trim)
         } else if (b.style === 'slant') {
-          px(bx + 2, by - 3, b.w - 6, 3, '#0a162e')
+          px(bx + 2, by - 3, b.w - 6, 3, '#081226')
           px(bx + 2, by - 3, b.w - 8, 1, b.trim)
         } else {
-          px(bx + 3, by - 2, b.w - 6, 2, '#0c1b36')
+          px(bx + 3, by - 2, b.w - 6, 2, '#0a162e')
           px(bx + 5, by - 3, b.w - 10, 1, b.trim)
         }
-        // Dark right shadow + subtle neon vertical power conduit
-        px(bx + b.w - 2, by, 2, b.h, '#040914')
-        px(bx + 1, by + 2, 1, b.h - 6, 'rgba(56, 189, 248, 0.24)')
-        // Antenna spire + pulsing beacon
+        // Vertical glowing cyberpunk neon edge light strip
+        px(bx + 1, by + 1, 1, b.h - 4, bi % 2 === 0 ? 'rgba(56, 189, 248, 0.42)' : 'rgba(255, 107, 53, 0.36)')
+        // Antenna spire + blinking aviation beacon
         const sx = bx + Math.floor(b.w / 2)
-        px(sx, by - b.spire, 1, b.spire, '#1e3a66')
-        if (Math.sin(sim.time * 4.5 + bi * 1.3) > -0.1) {
+        px(sx, by - b.spire, 1, b.spire, '#1e3c69')
+        if (Math.sin(sim.time * 4.8 + bi * 1.4) > -0.1) {
           px(sx, by - b.spire - 1, 1, 1, b.trim)
         }
-        // Sleek horizontal sci-fi neon glass bands
-        for (let wy = by + 4; wy < GROUND_Y - 6; wy += 5) {
+        // Animated holographic rooftop ring on arcology megatowers
+        if (b.style === 'arcology') {
+          const ringY = by - 9 + Math.round(Math.sin(sim.time * 2.5 + bi) * 1)
+          px(bx + 5, ringY, b.w - 10, 1, 'rgba(155, 250, 255, 0.55)')
+        }
+        // Glowing mini cyberpunk neon billboard / vertical holo-sign
+        const signGlow = Math.sin(sim.time * 5.4 + bi * 2.1) > -0.82
+        if (signGlow) {
+          const sw = Math.min(9, b.w - 9)
+          px(bx + 4, by + b.signY, sw, 4, '#081326')
+          px(bx + 4, by + b.signY, sw, 1, b.sign)
+          px(bx + 5, by + b.signY + 2, Math.max(3, sw - 2), 1, '#fff6e8')
+          px(bx + 4, by + b.signY + 3, sw, 1, b.sign)
+        }
+        // Subtle cyber window matrix
+        for (let wy = by + 4; wy < GROUND_Y - 5; wy += 4) {
+          if (wy >= by + b.signY - 1 && wy <= by + b.signY + 5) continue
           if ((wy + bi) % 2 === 0) {
             px(bx + 4, wy, b.w - 8, 1, 'rgba(56, 189, 248, 0.16)')
           } else {
-            px(bx + 4, wy, Math.max(3, Math.floor((b.w - 8) * 0.5)), 1, 'rgba(155, 250, 255, 0.11)')
+            px(bx + b.w - 8, wy, 4, 1, 'rgba(255, 180, 126, 0.14)')
           }
         }
       })
 
-      // 4. Elevated Cyber Maglev Sky-Bridge & Animated Hover-Shuttles
-      px(0, 44, W, 1, '#142c52')
-      px(0, 45, W, 1, '#081226')
-      for (let pxRail = 8; pxRail < W; pxRail += 24) {
-        px(pxRail, 44, 4, 1, '#2a568f')
+      // 6. Dual-Deck Elevated Cyberpunk Maglev Skyway & 4 Animated Hover-Cars
+      px(0, 44, W, 1, '#183766')
+      px(0, 45, W, 1, '#060e1f')
+      px(0, 52, W, 1, '#11294f')
+      for (let pxRail = 6; pxRail < W; pxRail += 20) {
+        px(pxRail, 44, 3, 1, '#38bdf8')
+        px(pxRail + 10, 52, 2, 1, 'rgba(255, 107, 53, 0.55)')
       }
       sim.shuttles.forEach((sh) => {
         const sx = Math.round(sh.x)
-        // Hover light trail
-        px(sx - sh.dir * 6, sh.y, 4, 1, sh.trail)
-        px(sx - sh.dir * 3, sh.y, 3, 1, sh.color)
-        // Glowing hover-pod nose
-        px(sx, sh.y - 1, 4, 2, '#091224')
+        px(sx - sh.dir * 8, sh.y, 4, 1, 'rgba(56, 189, 248, 0.25)')
+        px(sx - sh.dir * 5, sh.y, 4, 1, sh.trail)
+        px(sx - sh.dir * 2, sh.y, 3, 1, sh.color)
+        px(sx, sh.y - 1, 4, 2, '#071022')
         px(sx, sh.y, 4, 1, sh.color)
         px(sx + (sh.dir > 0 ? 3 : 0), sh.y, 1, 1, '#ffffff')
       })
 
-      // 5. Subtle Futuristic Cyber-Perspective Horizon Grid Seam right above Silicon Floor
-      for (let gx = (shiftFar * 2) % 16; gx < W; gx += 16) {
-        px(gx, GROUND_Y - 4, 1, 4, 'rgba(56, 189, 248, 0.16)')
-      }
-      px(0, GROUND_Y - 3, W, 1, 'rgba(56, 189, 248, 0.12)')
+      // 7. Fine Atmospheric Midnight Cyber-Rain Streaks
+      sim.rain.forEach((dr) => {
+        const rx = Math.round(dr.x)
+        const ry = Math.round(dr.y)
+        ctx.fillStyle = dr.tone
+        ctx.fillRect(rx, ry, 1, 2)
+        ctx.fillRect(rx - 1, ry + 2, 1, 1)
+      })
 
-      // 6. Dual-Stream Futuristic Silicon PCB Bus Floor
-      px(0, GROUND_Y, W, 1, '#9bfaff')
+      // 8. Wet Neon-Reflected Cyber-Silicon Street Floor
+      px(0, GROUND_Y, W, 1, '#a6fcff')
       px(0, GROUND_Y + 1, W, 1, '#38bdf8')
-      px(0, GROUND_Y + 2, W, 1, '#0f3c66')
-      // High-speed dual opposing data packets on ground bus
-      const pulseA = Math.round((sim.time * 82) % W)
-      const pulseB = Math.round(W - ((sim.time * 58) % W))
-      px(pulseA, GROUND_Y, 14, 1, '#fff6d6')
-      px(pulseA + 1, GROUND_Y + 1, 12, 1, '#ff6b35')
-      px(pulseB, GROUND_Y, 10, 1, '#ffffff')
-      px(pulseB + 1, GROUND_Y + 1, 8, 1, '#52e0a8')
+      px(0, GROUND_Y + 2, W, 1, '#0d3661')
+      // High-speed opposing neon-orange & cyber-mint light packets
+      const pulseA = Math.round((sim.time * 88) % W)
+      const pulseB = Math.round(W - ((sim.time * 62) % W))
+      px(pulseA, GROUND_Y, 15, 1, '#fff6d6')
+      px(pulseA + 1, GROUND_Y + 1, 13, 1, '#ff6b35')
+      px(pulseB, GROUND_Y, 11, 1, '#ffffff')
+      px(pulseB + 1, GROUND_Y + 1, 9, 1, '#52e0a8')
 
-      px(0, GROUND_Y + 3, W, H - GROUND_Y - 3, '#070e1c')
+      px(0, GROUND_Y + 3, W, H - GROUND_Y - 3, '#050b18')
       for (let row = 0; row < 2; row++) {
         const y0 = GROUND_Y + 3 + row * 6
         const xOff = row === 1 ? 7 : 0
         for (let gx = -xOff; gx < W; gx += 14) {
-          px(gx + 1, y0, 12, 5, '#0f1d33')
-          px(gx + 1, y0, 12, 1, '#1b3559')
-          px(gx + 1, y0, 1, 5, '#162b4a')
-          px(gx + 1, y0 + 4, 12, 1, '#081020')
+          px(gx + 1, y0, 12, 5, '#0c182c')
+          px(gx + 1, y0, 12, 1, '#183054')
+          px(gx + 1, y0, 1, 5, '#132745')
+          px(gx + 1, y0 + 4, 12, 1, '#060c18')
           if ((gx + row * 14) % 42 === 0) {
-            px(gx + 4, y0 + 2, 5, 1, '#ff7a3d')
+            px(gx + 4, y0 + 2, 5, 1, '#ff6b35')
             px(gx + 3, y0 + 2, 1, 1, '#ffd966')
             px(gx + 9, y0 + 2, 1, 1, '#ffd966')
           } else if ((gx + row * 14) % 28 === 0) {
@@ -903,6 +985,17 @@ export function MiniBotExplorer({
           }
         }
       }
+      // Wet-street neon puddle reflections shimmering right under each of the 4 ? crate zones!
+      ZONES.forEach((zone, idx) => {
+        const zx = Math.round(W * zone.xFrac)
+        const shimmerW = idx === activeIdxRef.current ? 16 : 10
+        const jitter = Math.round(Math.sin(sim.time * 7 + idx * 1.9))
+        ctx.globalAlpha = idx === activeIdxRef.current ? 0.34 : 0.16
+        px(zx - Math.floor(shimmerW / 2) + jitter, GROUND_Y + 4, shimmerW, 1, zone.accent)
+        px(zx - Math.floor(shimmerW / 3) - jitter, GROUND_Y + 7, Math.floor(shimmerW * 0.7), 1, zone.hi)
+        px(zx - Math.floor(shimmerW / 4) + jitter, GROUND_Y + 11, Math.floor(shimmerW * 0.5), 1, zone.accent)
+        ctx.globalAlpha = 1
+      })
 
       // 7. 4 Interactive Cyber-Crate ? Boxes + Flush Holo-Pads + Vertical Bonk Energy Beam
       ZONES.forEach((zone, idx) => {
