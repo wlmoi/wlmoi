@@ -1191,11 +1191,10 @@ body.intro-active .xd-dock { opacity: 0; }
 .xm-hint { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.76rem; color: #cbd5e1; }
 .xm-hint svg { color: #ff9868; flex-shrink: 0; }
 .xm-bar-right { display: inline-flex; align-items: center; gap: 0.5rem; }
-.xm-stars-count { font-family: var(--font-mono); font-size: 0.7rem; color: #66d9d2; padding: 0.22rem 0.55rem; border-radius: 999px; border: 1px solid rgba(102, 217, 210, 0.28); background: rgba(102, 217, 210, 0.08); }
 .xm-sound-btn { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04); color: #cbd5e1; cursor: pointer; }
 .xm-sound-btn:hover { border-color: #ff6b35; color: #ff9868; }
 
-.xm-canvas { display: block; width: 100%; height: auto; aspect-ratio: 640 / 148; border-radius: 14px; border: 1px solid rgba(56, 189, 248, 0.24); background: #070d19; image-rendering: pixelated; cursor: pointer; outline: none; }
+.xm-canvas { display: block; width: 100%; height: auto; aspect-ratio: 680 / 172; border-radius: 14px; border: 1px solid rgba(56, 189, 248, 0.24); background: #070d19; cursor: pointer; outline: none; }
 .xm-canvas:focus-visible { border-color: #ff6b35; box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.35); }
 
 .xm-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
