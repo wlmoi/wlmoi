@@ -528,7 +528,7 @@ function RimLight({ active }: { active: number }) {
     color.current.lerp(target, Math.min(1, delta * 3.5))
     rim.current?.color.copy(color.current)
   })
-  return <pointLight ref={rim} position={[4, 0.5, 3]} intensity={10} />
+  return <pointLight ref={rim} position={[4, 0.5, 3]} intensity={7} />
 }
 
 function Lighting({ active }: { active: number }) {
@@ -539,7 +539,7 @@ function Lighting({ active }: { active: number }) {
     color.current.lerp(target, Math.min(1, delta * 3.5))
     key.current?.color.copy(color.current)
   })
-  return <pointLight ref={key} position={[-3.5, 1.5, 2.5]} intensity={20} />
+  return <pointLight ref={key} position={[-3.5, 1.5, 2.5]} intensity={12} />
 }
 
 
@@ -562,10 +562,10 @@ function Rig() {
 export default function ProjectStage3D({ active, paused, still, rotatable = true }: { active: number, paused: boolean, still: boolean, rotatable?: boolean }) {
   const [glKey, guardCreated] = useContextGuard()
   return (
-    <Canvas key={glKey} onCreated={({ gl }) => guardCreated(gl)} dpr={[1, 1.5]} frameloop={paused ? 'demand' : 'always'} camera={{ position: [0.4, 3.2, 7.6], fov: 32 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
+    <Canvas key={glKey} onCreated={({ gl }) => guardCreated(gl)} dpr={[1, 1.5]} frameloop={paused ? 'demand' : 'always'} camera={{ position: [0.4, 3.2, 7.6], fov: 32 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMappingExposure: 0.92 }}>
       <Rig />
-      <ambientLight intensity={0.9} />
-      <directionalLight position={[3, 6, 4]} intensity={2.1} color="#fff1e6" />
+      <ambientLight intensity={0.62} />
+      <directionalLight position={[3, 6, 4]} intensity={1.25} color="#fff1e6" />
       <Lighting active={active} />
       <RimLight active={active} />
       <Slot index={0} active={active}><GanModel still={still || active !== 0} /></Slot>

@@ -35,21 +35,8 @@ body.intro-active { overflow: hidden; }
 .xh-btn-ghost:hover { border-color: var(--xn-cyan); background: rgba(102, 217, 210, 0.08); transform: translateY(-2px); }
 .xh-btn:focus-visible, .xs-page button:focus-visible, .xs-page a:focus-visible, .xi-intro button:focus-visible { outline: 2px solid var(--xn-cyan); outline-offset: 3px; }
 
-/* Hero: Midnight Futuristic Cyberpunk City Atmosphere */
-.xh-hero {
-  position: relative;
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  isolation: isolate;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse 60% 45% at 72% 48%, rgba(56, 189, 248, 0.12), transparent 68%),
-    radial-gradient(ellipse 46% 36% at 18% 72%, rgba(255, 107, 53, 0.1), transparent 64%),
-    linear-gradient(180deg, rgba(6, 10, 20, 0.62) 0%, rgba(6, 10, 20, 0.42) 55%, var(--xn-bg) 100%),
-    url('/cyber-city-bg.svg') center bottom / cover no-repeat,
-    var(--xn-bg);
-}
+/* Hero */
+.xh-hero { position: relative; min-height: 100svh; display: flex; align-items: center; isolation: isolate; overflow: hidden; background: var(--xn-bg); }
 .xh-hero::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: clamp(90px, 16vh, 170px); z-index: 1; pointer-events: none; background: linear-gradient(180deg, transparent, var(--xn-bg)); }
 .xh-hero::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(ellipse at 20% 100%, rgba(102, 217, 210, 0.07), transparent 55%); }
 .xh-stars { position: absolute; inset: 0; z-index: -1; opacity: 0.5; pointer-events: none; background-image: radial-gradient(1px 1px at 13% 19%, #d9d8ff 70%, transparent), radial-gradient(1px 1px at 75% 40%, #a7eee3 70%, transparent), radial-gradient(1px 1px at 40% 70%, #e1e5ff 70%, transparent); background-size: 157px 211px, 233px 179px, 307px 269px; }
@@ -103,17 +90,8 @@ body.intro-active { overflow: hidden; }
 .xh-static-chip .l3 { width: min(30%, 150px); background: linear-gradient(135deg, #ff6b35, #66d9d2); translate: 0 0; }
 .xh-static-chip .l4 { width: min(40%, 200px); background: linear-gradient(135deg, #d5dbeb, #8a93ad); translate: 0 -30px; opacity: 0.92; }
 
-/* Exhibition: Midnight Futuristic Cyberpunk City Backdrop */
-.xe-section {
-  position: relative;
-  padding: clamp(2.5rem, 5vh, 3.5rem) 0 clamp(2rem, 4vh, 3rem);
-  background:
-    radial-gradient(ellipse 72% 46% at 50% 24%, color-mix(in srgb, var(--xe-accent, #38bdf8) 18%, transparent), transparent 72%),
-    linear-gradient(180deg, rgba(5, 10, 20, 0.62) 0%, rgba(5, 10, 20, 0.24) 48%, rgba(5, 10, 20, 0.78) 100%),
-    url('/cyber-city-bg.svg') center bottom / cover no-repeat,
-    #050a14;
-  scroll-margin-top: 0;
-}
+/* Exhibition */
+.xe-section { position: relative; padding: clamp(2.5rem, 5vh, 3.5rem) 0 clamp(2rem, 4vh, 3rem); background: linear-gradient(180deg, var(--xn-bg), #0d1420 40%, var(--xn-bg)); scroll-margin-top: 0; }
 .xe-shell, .xb-shell, .xc-shell { width: min(1240px, calc(100% - 3rem)); margin: 0 auto; }
 .xe-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.2rem; }
 .xe-head h2, .xb-head h2 { margin: 0.5rem 0 0; font-size: clamp(1.9rem, 3.6vw, 3rem); line-height: 1.05; }
@@ -136,7 +114,7 @@ body.intro-active { overflow: hidden; }
 
 .xe-slide { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.95fr); gap: clamp(1.5rem, 3vw, 3rem); align-items: stretch; }
 .xe-stage-wrap { min-width: 0; }
-.xe-stage { position: relative; height: clamp(380px, 56vh, 520px); border-radius: 28px; overflow: hidden; border: 1px solid rgba(56, 189, 248, 0.2); background: linear-gradient(160deg, rgba(16, 28, 48, 0.82), rgba(7, 12, 22, 0.9)); backdrop-filter: blur(8px); isolation: isolate; }
+.xe-stage { position: relative; height: clamp(380px, 56vh, 520px); border-radius: 28px; overflow: hidden; border: 1px solid var(--xn-line); background: linear-gradient(160deg, #192333, #090e17); isolation: isolate; }
 .xe-glow { position: absolute; inset: -20%; z-index: -1; background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--xe-accent) 34%, transparent), transparent 55%); transition: background 0.8s var(--xn-ease); }
 .xe-switch { position: absolute; top: 1rem; left: 1rem; z-index: 3; display: inline-flex; padding: 4px; border-radius: 999px; background: rgba(8, 13, 30, 0.78); border: 1px solid var(--xn-line); }
 .xe-switch button { min-height: 38px; padding: 0 1.1rem; border-radius: 999px; border: 0; background: transparent; color: var(--xn-dim); font-size: 0.84rem; cursor: pointer; transition: all 0.25s var(--xn-ease); }

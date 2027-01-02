@@ -6,15 +6,15 @@ import { Capacitor, ChipPackage, Drift, Inductor, Inverter, MiniPcb, Resistor } 
 import { useContextGuard } from './useContextGuard'
 import type { LayerId } from './parts'
 
-/** Local studio environment: rendered in-app, no network fetch, crisp metal reflections. */
+/** Local studio environment: soft satin studio lighting with zero harsh specular blowout. */
 export function StudioEnvironment() {
   return (
     <Environment resolution={256} frames={1}>
       <color attach="background" args={['#060a14']} />
-      <Lightformer intensity={5} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[10, 10, 1]} color="#a8d8ff" />
-      <Lightformer intensity={2.4} position={[-5, 1, -1]} rotation-y={Math.PI / 2} scale={[7, 2.4, 1]} color="#ff6b35" />
-      <Lightformer intensity={2.2} position={[5, 1, 0]} rotation-y={-Math.PI / 2} scale={[7, 2.4, 1]} color="#66d9d2" />
-      <Lightformer intensity={1.1} position={[0, -4, 3]} rotation-x={-Math.PI / 3} scale={[8, 3, 1]} color="#28345c" />
+      <Lightformer intensity={1.45} position={[0, 5.5, 0]} rotation-x={Math.PI / 2} scale={[6, 6, 1]} color="#9ec5e6" />
+      <Lightformer intensity={1.3} position={[-5, 1.5, -1]} rotation-y={Math.PI / 2} scale={[6, 2.2, 1]} color="#ff6b35" />
+      <Lightformer intensity={1.2} position={[5, 1.2, 0]} rotation-y={-Math.PI / 2} scale={[6, 2.2, 1]} color="#66d9d2" />
+      <Lightformer intensity={0.75} position={[0, -4, 3]} rotation-x={-Math.PI / 3} scale={[7, 2.5, 1]} color="#28345c" />
     </Environment>
   )
 }
@@ -47,12 +47,12 @@ export default function ChipScene({ explode, highlight, paused, still, compact, 
   const dpr = useMemo<[number, number]>(() => [1, compact ? 1.25 : 1.6], [compact])
   const [glKey, guardCreated] = useContextGuard()
   return (
-    <Canvas key={glKey} onCreated={({ gl }) => guardCreated(gl)} dpr={dpr} frameloop={paused ? 'demand' : 'always'} camera={{ position: [0.8, 3.4, 8], fov: 34 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
+    <Canvas key={glKey} onCreated={({ gl }) => guardCreated(gl)} dpr={dpr} frameloop={paused ? 'demand' : 'always'} camera={{ position: [0.8, 3.4, 8], fov: 34 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMappingExposure: 0.92 }}>
       <Rig compact={compact} />
-      <ambientLight intensity={0.55} />
-      <directionalLight position={[3, 6, 4]} intensity={1.8} color="#fff1e6" />
-      <pointLight position={[-4, 1.5, -2]} intensity={18} color="#ff7a3d" />
-      <pointLight position={[4, 0.5, 3]} intensity={12} color="#66d9d2" />
+      <ambientLight intensity={0.42} />
+      <directionalLight position={[3, 6, 4]} intensity={1.05} color="#fff1e6" />
+      <pointLight position={[-4, 1.5, -2]} intensity={11} color="#ff7a3d" />
+      <pointLight position={[4, 0.5, 3]} intensity={8} color="#66d9d2" />
       <StudioEnvironment />
 
       <Drift rot={[0, 0.16, 0]} float={0.06} speed={0.5} tilt={[0.12, 0, 0]} still={still}>

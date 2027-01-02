@@ -122,12 +122,12 @@ export default function ChipStoryScene({ progress, explode, highlight, paused, c
   const [glKey, guardCreated] = useContextGuard()
   const zoom = Math.min(1, Math.max(0, explode * 0.85 + progress * 0.15))
   return (
-    <Canvas key={glKey} onCreated={({ gl }) => guardCreated(gl)} dpr={dpr} frameloop={paused ? 'demand' : 'always'} camera={{ position: [1.2, 2.9, 5.6], fov: 38 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
+    <Canvas key={glKey} onCreated={({ gl }) => guardCreated(gl)} dpr={dpr} frameloop={paused ? 'demand' : 'always'} camera={{ position: [1.2, 2.9, 5.6], fov: 38 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', toneMappingExposure: 0.92 }}>
       <Rig zoom={zoom} compact={compact} orbit={showOrbit} />
-      <ambientLight intensity={0.55} />
-      <directionalLight position={[3, 6, 4]} intensity={1.8} color="#fff1e6" />
-      <pointLight position={[-4, 1.5, -2]} intensity={16} color="#ff7a3d" />
-      <pointLight position={[4, 0.5, 3]} intensity={11} color="#66d9d2" />
+      <ambientLight intensity={0.42} />
+      <directionalLight position={[3, 6, 4]} intensity={1.05} color="#fff1e6" />
+      <pointLight position={[-4, 1.5, -2]} intensity={10} color="#ff7a3d" />
+      <pointLight position={[4, 0.5, 3]} intensity={7} color="#66d9d2" />
       <StudioEnvironment />
       <ScrollSpin progress={progress} explode={explode} highlight={highlight} />
       <AiOrbit show={showOrbit} />

@@ -341,11 +341,11 @@ export function ChipPackage({ explode = 0, highlight = null, hue = 'violet', die
       <group ref={lid}>
         <mesh>
           <boxGeometry args={[2.35, 0.14, 2.35]} />
-          <meshPhysicalMaterial color={gold ? '#cdb775' : '#b9c2dc'} metalness={0.85} roughness={0.26} clearcoat={0.6} emissive={palette} emissiveIntensity={glow('lid') * 0.55} />
+          <meshPhysicalMaterial color={gold ? '#b89f62' : '#7f8ba8'} metalness={0.72} roughness={0.46} clearcoat={0.18} clearcoatRoughness={0.45} emissive={palette} emissiveIntensity={glow('lid') * 0.55} />
         </mesh>
         <mesh position={[0, 0.085, 0]}>
           <boxGeometry args={[1.9, 0.03, 1.9]} />
-          <meshStandardMaterial color={gold ? '#e8d6a0' : '#e3e8f7'} metalness={0.7} roughness={0.22} emissive={palette} emissiveIntensity={glow('lid') * 0.5} />
+          <meshStandardMaterial color={gold ? '#c8b47c' : '#9aa6c2'} metalness={0.62} roughness={0.48} emissive={palette} emissiveIntensity={glow('lid') * 0.5} />
         </mesh>
         {[-0.5, 0, 0.5].map((z) => (
           <mesh key={z} position={[0, 0.105, z]}>
