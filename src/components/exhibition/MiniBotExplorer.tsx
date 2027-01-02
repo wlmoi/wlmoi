@@ -377,6 +377,7 @@ export function MiniBotExplorer({
 }) {
   const [skin, setSkin] = useState<BotSkin>('claude')
   const [soundOn, setSoundOn] = useState(false)
+  const [canvasVisible, setCanvasVisible] = useState(true)
 
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -387,6 +388,22 @@ export function MiniBotExplorer({
   const onBonkRef = useRef(onBonkBonus)
   const welcomeHopDoneRef = useRef(false)
   const lastJumpSeqRef = useRef(0)
+
+  // Observe the pixel canvas directly (threshold 0.01) so maglev trains & city animations NEVER pause while canvas is on screen!
+  useEffect(() => {
+    const el = canvasRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const obs = new IntersectionObserver(
+      (entries) => {
+        setCanvasVisible(entries.some((entry) => entry.isIntersecting))
+      },
+      { threshold: 0.01 },
+    )
+    obs.observe(el)
+    return () => obs.disconnect()
+  }, [])
+
+  const isRunning = visible || canvasVisible
 
   useEffect(() => { skinRef.current = skin }, [skin])
   useEffect(() => { soundRef.current = soundOn }, [soundOn])
@@ -414,12 +431,12 @@ export function MiniBotExplorer({
     bonked: [false, false, false, false],
     particles: [] as Particle[],
     coins: [] as CoinPop[],
-    shuttles: [
-      { x: 18, y: 42, speed: 42, dir: 1 as 1 | -1, color: '#38bdf8', trail: '#0ea5e9' },
-      { x: 248, y: 44, speed: 32, dir: -1 as 1 | -1, color: '#ff6b35', trail: '#c2410c' },
-      { x: 132, y: 50, speed: 54, dir: 1 as 1 | -1, color: '#52e0a8', trail: '#0f766e' },
-      { x: 290, y: 52, speed: 24, dir: -1 as 1 | -1, color: '#f6c954', trail: '#b45309' },
+    trains: [
+      { x: 26, y: 42, cars: 3, speed: 68, dir: 1 as 1 | -1, parallax: 0.14, body: '#0d2240', stripe: '#38bdf8', win: '#a6fcff', tail: '#0284c7' },
+      { x: 244, y: 50, cars: 2, speed: 56, dir: -1 as 1 | -1, parallax: 0.22, body: '#1f1428', stripe: '#ff6b35', win: '#ffd966', tail: '#c2410c' },
     ],
+    busOffsetA: 0,
+    busOffsetB: 160,
     rain: Array.from({ length: 14 }, (_, i) => ({
       x: (i * 29 + 7) % W,
       y: (i * 19 + 3) % (GROUND_Y - 6),
@@ -736,19 +753,28 @@ export function MiniBotExplorer({
         }
       }
 
-      sim.shuttles.forEach((sh) => {
-        sh.x += sh.dir * sh.speed * dt
-        if (sh.dir > 0 && sh.x > W + 22) sh.x = -22
-        if (sh.dir < 0 && sh.x < -22) sh.x = W + 22
+      // Maglev trains move smoothly at all times AND react dynamically to Claude/Codex's velocity (relative parallax + kinetic boost!)
+      const charSpeedRatio = Math.min(1.3, Math.abs(sim.vx) / 140)
+      sim.trains.forEach((tr) => {
+        const kineticBoost = 1 + charSpeedRatio * 0.42
+        const relVelocity = tr.dir * tr.speed * kineticBoost - sim.vx * tr.parallax
+        tr.x += relVelocity * dt
+        const span = tr.cars * 9 + 24
+        if (tr.dir > 0 && tr.x > W + span) tr.x = -span
+        if (tr.dir < 0 && tr.x < -span) tr.x = W + span
       })
+      // Circuit floor data streams also surge with character movement speed
+      sim.busOffsetA = (sim.busOffsetA + (86 + sim.vx * 0.45) * dt + W) % W
+      sim.busOffsetB = (sim.busOffsetB - (62 - sim.vx * 0.35) * dt + W) % W
       sim.rain.forEach((dr) => {
         dr.y += dr.speed * dt
-        dr.x -= dr.speed * 0.18 * dt
+        dr.x -= (dr.speed * 0.18 + sim.vx * 0.15) * dt
         if (dr.y > GROUND_Y - 3) {
           dr.y = 2
           dr.x = (dr.x + 67 + W) % W
         }
         if (dr.x < 0) dr.x += W
+        if (dr.x >= W) dr.x -= W
       })
       for (let i = 0; i < ZONES.length; i++) {
         sim.blockBump[i] = Math.max(0, sim.blockBump[i] - dt * 5.2)
@@ -831,7 +857,7 @@ export function MiniBotExplorer({
       }
 
       // 4. Far Parallax Megastructure Layer (Blade-Runner Pyramid Arcology + Mega-Monoliths)
-      const shiftDeep = -Math.round((sim.x - W / 2) * 0.022)
+      const shiftDeep = -Math.round((sim.x - W / 2) * 0.055)
       // Central cyber-pyramid arcology in distance
       const pyrX = 148 + shiftDeep
       for (let step = 0; step < 12; step++) {
@@ -859,7 +885,7 @@ export function MiniBotExplorer({
       })
 
       // 5. Midground Cyberpunk Neon Metropolis (dark obsidian hulls + vivid pulsing neon signs & holo-trims!)
-      const shiftMid = -Math.round((sim.x - W / 2) * 0.05)
+      const shiftMid = -Math.round((sim.x - W / 2) * 0.12)
       const spires = [
         { x: 2, w: 20, h: 26, spire: 9, trim: '#ff6b35', sign: '#ff6b35', signY: 9, style: 'slant' },
         { x: 30, w: 24, h: 34, spire: 12, trim: '#38bdf8', sign: '#38bdf8', signY: 11, style: 'twin' },
@@ -927,22 +953,65 @@ export function MiniBotExplorer({
         }
       })
 
-      // 6. Dual-Deck Elevated Cyberpunk Maglev Skyway & 4 Animated Hover-Cars
-      px(0, 44, W, 1, '#183766')
-      px(0, 45, W, 1, '#060e1f')
-      px(0, 52, W, 1, '#11294f')
-      for (let pxRail = 6; pxRail < W; pxRail += 20) {
-        px(pxRail, 44, 3, 1, '#38bdf8')
-        px(pxRail + 10, 52, 2, 1, 'rgba(255, 107, 53, 0.55)')
+      // 6. Dual-Deck Elevated Cyberpunk Maglev Skyway (parallax scrolling rails) & Multi-Car Express Trains!
+      const shiftRail = -Math.round((sim.x - W / 2) * 0.22)
+      // Elevated support pylons moving with railway parallax
+      for (let pyX = ((shiftRail % 48) + 48) % 48; pyX < W; pyX += 48) {
+        px(pyX, 45, 2, GROUND_Y - 45, '#071124')
+        px(pyX, 45, 1, GROUND_Y - 45, '#112647')
       }
-      sim.shuttles.forEach((sh) => {
-        const sx = Math.round(sh.x)
-        px(sx - sh.dir * 8, sh.y, 4, 1, 'rgba(56, 189, 248, 0.25)')
-        px(sx - sh.dir * 5, sh.y, 4, 1, sh.trail)
-        px(sx - sh.dir * 2, sh.y, 3, 1, sh.color)
-        px(sx, sh.y - 1, 4, 2, '#071022')
-        px(sx, sh.y, 4, 1, sh.color)
-        px(sx + (sh.dir > 0 ? 3 : 0), sh.y, 1, 1, '#ffffff')
+      px(0, 44, W, 1, '#1c4075')
+      px(0, 45, W, 1, '#060e1f')
+      px(0, 52, W, 1, '#173461')
+      px(0, 53, W, 1, '#060e1f')
+      for (let rIdx = -1; rIdx < W / 20 + 2; rIdx++) {
+        const rx = rIdx * 20 + ((shiftRail % 20) + 20) % 20
+        px(rx, 44, 3, 1, '#38bdf8')
+        px(rx + 10, 52, 3, 1, 'rgba(255, 107, 53, 0.72)')
+      }
+
+      // Sleek articulated 16-bit Cyberpunk Maglev Trains (dynamically accelerated by character velocity!)
+      sim.trains.forEach((tr) => {
+        const headX = Math.round(tr.x)
+        const carLen = 8
+        const gap = 1
+        const totalLen = tr.cars * carLen + (tr.cars - 1) * gap
+        const leftX = tr.dir > 0 ? headX - totalLen : headX
+        const trailExtra = Math.round(charSpeedRatio * 7)
+
+        // Glowing plasma tail-streak behind last carriage (stretches dynamically when character runs!)
+        if (tr.dir > 0) {
+          px(leftX - 8 - trailExtra, tr.y, 8 + trailExtra, 1, tr.tail)
+          px(leftX - 4 - Math.floor(trailExtra * 0.6), tr.y, 4 + Math.floor(trailExtra * 0.6), 1, tr.stripe)
+        } else {
+          px(leftX + totalLen, tr.y, 8 + trailExtra, 1, tr.tail)
+          px(leftX + totalLen, tr.y, 4 + Math.floor(trailExtra * 0.6), 1, tr.stripe)
+        }
+
+        // Draw each sleek articulated maglev carriage
+        for (let c = 0; c < tr.cars; c++) {
+          const cx = leftX + c * (carLen + gap)
+          const isNose = (tr.dir > 0 && c === tr.cars - 1) || (tr.dir < 0 && c === 0)
+          // Dark sleek chassis + aerodynamic bevel
+          px(cx, tr.y - 2, carLen, 3, '#050b16')
+          px(cx + (isNose && tr.dir < 0 ? 1 : 0), tr.y - 2, carLen - (isNose ? 1 : 0), 2, tr.body)
+          // Glowing neon side trim & maglev hover glow
+          px(cx, tr.y, carLen, 1, tr.stripe)
+          // Lit cabin windows
+          px(cx + 2, tr.y - 1, 2, 1, tr.win)
+          px(cx + 5, tr.y - 1, 2, 1, tr.win)
+          // Connector glow between cars
+          if (c < tr.cars - 1) {
+            px(cx + carLen, tr.y - 1, gap, 1, tr.tail)
+          }
+          // Bright nose headlight + soft beam ahead
+          if (isNose) {
+            const noseX = tr.dir > 0 ? cx + carLen - 1 : cx
+            px(noseX, tr.y - 1, 1, 1, '#ffffff')
+            ctx.fillStyle = tr.dir > 0 ? 'rgba(166, 252, 255, 0.25)' : 'rgba(255, 217, 102, 0.25)'
+            ctx.fillRect(tr.dir > 0 ? noseX + 1 : noseX - 6, tr.y - 1, 6, 2)
+          }
+        }
       })
 
       // 7. Fine Atmospheric Midnight Cyber-Rain Streaks
@@ -958,9 +1027,9 @@ export function MiniBotExplorer({
       px(0, GROUND_Y, W, 1, '#a6fcff')
       px(0, GROUND_Y + 1, W, 1, '#38bdf8')
       px(0, GROUND_Y + 2, W, 1, '#0d3661')
-      // High-speed opposing neon-orange & cyber-mint light packets
-      const pulseA = Math.round((sim.time * 88) % W)
-      const pulseB = Math.round(W - ((sim.time * 62) % W))
+      // High-speed opposing neon-orange & cyber-mint light packets surging with character speed
+      const pulseA = Math.round(sim.busOffsetA)
+      const pulseB = Math.round(sim.busOffsetB)
       px(pulseA, GROUND_Y, 15, 1, '#fff6d6')
       px(pulseA + 1, GROUND_Y + 1, 13, 1, '#ff6b35')
       px(pulseB, GROUND_Y, 11, 1, '#ffffff')
@@ -1143,12 +1212,12 @@ export function MiniBotExplorer({
       })
       ctx.globalAlpha = 1
 
-      if (!reducedMotion && visible) {
+      if (!reducedMotion && isRunning) {
         rafId = window.requestAnimationFrame(renderFrame)
       }
     }
 
-    if (visible) {
+    if (isRunning) {
       rafId = window.requestAnimationFrame(renderFrame)
     } else {
       renderFrame(performance.now())
@@ -1157,7 +1226,7 @@ export function MiniBotExplorer({
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId)
     }
-  }, [visible, reducedMotion, skin, launchJump])
+  }, [isRunning, reducedMotion, skin, launchJump])
 
   const zoneFromClientX = (clientX: number, rect: DOMRect) => {
     const frac = (clientX - rect.left) / rect.width
