@@ -1,454 +1,255 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUp, Sparkles, Volume2, VolumeX } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUp, Volume2, VolumeX } from 'lucide-react'
 import { playKeyTick, playReceiveChime, playSendPop } from '../../lib/chatSound'
 
 type BotSkin = 'claude' | 'codex'
 
 type ZoneSpec = {
   id: string
-  num: string
-  label: string
   xFrac: number
   accent: string
-  popText: string
 }
 
 const ZONES: ZoneSpec[] = [
-  { id: 'gan', num: '01', label: 'GAN ASIC', xFrac: 0.18, accent: '#f2c14e', popText: '-77% AREA!' },
-  { id: 'igor', num: '02', label: 'IGOR FPGA', xFrac: 0.5, accent: '#4fd6a0', popText: '138us LOCK!' },
-  { id: 'iris', num: '03', label: 'IRIS RF', xFrac: 0.82, accent: '#ff7a33', popText: '82K POLYS!' },
+  { id: 'gan', xFrac: 0.18, accent: '#f2c14e' },
+  { id: 'igor', xFrac: 0.5, accent: '#4fd6a0' },
+  { id: 'iris', xFrac: 0.82, accent: '#ff7a33' },
 ]
 
-type Particle = { x: number; y: number; vx: number; vy: number; life: number; color: string; r: number }
-type FloatText = { x: number; y: number; text: string; life: number; color: string }
+type Particle = { x: number; y: number; vx: number; vy: number; life: number; color: string; size: number }
+type CoinPop = { x: number; y: number; vy: number; life: number; color: string }
 
-const WORLD_W = 680
-const WORLD_H = 172
-const GROUND_Y = 136
+const WORLD_W = 640
+const WORLD_H = 156
+const GROUND_Y = 128
 const BLOCK_Y = 38
 
-function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  const rad = Math.min(r, w / 2, h / 2)
-  ctx.beginPath()
-  ctx.moveTo(x + rad, y)
-  ctx.arcTo(x + w, y, x + w, y + h, rad)
-  ctx.arcTo(x + w, y + h, x, y + h, rad)
-  ctx.arcTo(x, y + h, x, y, rad)
-  ctx.arcTo(x, y, x + w, y, rad)
-  ctx.closePath()
-}
-
-/** 3D shaded glossy sphere helper for volumetric cloud puffs & chibi limbs */
-function drawSphere3D(
+function drawPixelSprite(
   ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  r: number,
-  lightHex: string,
-  midHex: string,
-  darkHex: string,
-  outlineHex?: string,
+  rows: string[],
+  palette: Record<string, string>,
+  originX: number,
+  originY: number,
+  pxSize: number,
+  flipX = false,
 ) {
-  const g = ctx.createRadialGradient(cx - r * 0.34, cy - r * 0.36, r * 0.1, cx, cy, r)
-  g.addColorStop(0, lightHex)
-  g.addColorStop(0.55, midHex)
-  g.addColorStop(1, darkHex)
-  ctx.fillStyle = g
-  ctx.beginPath()
-  ctx.arc(cx, cy, r, 0, Math.PI * 2)
-  ctx.fill()
-  if (outlineHex) {
-    ctx.strokeStyle = outlineHex
-    ctx.lineWidth = 1.4
-    ctx.stroke()
-  }
-}
-
-/** Draw Nintendo-style 3D Chibi Clawd (Claude Code iconic mascot with volumetric 3D box bevel, turn yaw, hands-up jump, sparkles, wink & sleep) */
-function draw3DChibiClawd(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  yaw: number, // smooth -1..1 turn angle
-  vx: number,
-  walkPhase: number,
-  onGround: boolean,
-  squashX: number,
-  squashY: number,
-  idleTime: number,
-  happyTimer: number,
-  t: number,
-) {
-  const isMoving = Math.abs(vx) > 12 && onGround
-  const bounce = isMoving ? Math.abs(Math.sin(walkPhase * 8.5)) * 3.5 : onGround ? Math.sin(t * 3.2) * 1.1 : 0
-  const swing = isMoving ? Math.sin(walkPhase * 8.5) : 0
-
-  // Ground ambient occlusion shadow
-  const shadowScale = Math.max(0.42, 1 - (GROUND_Y - y) / 110)
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.48)'
-  ctx.beginPath()
-  ctx.ellipse(x, GROUND_Y + 1, 20 * shadowScale, 4.5 * shadowScale, 0, 0, Math.PI * 2)
-  ctx.fill()
-
-  ctx.save()
-  ctx.translate(x, y - bounce)
-  ctx.scale(squashX, squashY)
-
-  const bw = 34
-  const bh = 25
-  const topY = -bh - 9
-  const depthX = -yaw * 5.5 // 3D side extrusion reveals opposite side as Clawd turns!
-
-  // 1. Back 2 legs (4 stubby 3D cylindrical feet like iconic Clawd)
-  const legXs = [-11, -4, 4, 11]
-  legXs.forEach((lx, i) => {
-    const phase = (i % 2 === 0 ? 1 : -1) * swing * 3.6
-    const lift = !onGround ? -2.5 : Math.max(0, phase * 0.6)
-    const lg = ctx.createLinearGradient(lx - 3, -10, lx + 3, 0)
-    lg.addColorStop(0, '#c85e3e')
-    lg.addColorStop(1, '#8f3920')
-    ctx.fillStyle = lg
-    roundRectPath(ctx, lx - 3 + phase * 0.45, -10 - lift, 6, 10, 3)
-    ctx.fill()
-    ctx.strokeStyle = '#141824'
-    ctx.lineWidth = 1.4
-    ctx.stroke()
-  })
-
-  // 2. 3D Extruded Side & Top Bevel of Clawd's chunky toy body
-  ctx.fillStyle = '#a9482c'
-  roundRectPath(ctx, -bw / 2 + depthX, topY - 2, bw, bh, 7)
-  ctx.fill()
-  ctx.strokeStyle = '#141824'
-  ctx.lineWidth = 1.6
-  ctx.stroke()
-
-  // 3. Cute 3D side nub-arms (Clawd Hands Up when jumping or celebrating!)
-  const armsUp = !onGround || happyTimer > 0
-  const drawNubArm = (side: -1 | 1) => {
-    const ax = side * (bw / 2 + 2.5)
-    const ay = armsUp ? topY + 3 : topY + bh * 0.46 + side * swing * 2
-    ctx.save()
-    ctx.translate(ax, ay)
-    ctx.rotate(armsUp ? side * -0.85 : side * 0.12)
-    const ag = ctx.createLinearGradient(-4, -5, 4, 5)
-    ag.addColorStop(0, '#f49f80')
-    ag.addColorStop(0.6, '#dc7453')
-    ag.addColorStop(1, '#a9482c')
-    ctx.fillStyle = ag
-    roundRectPath(ctx, -4.2, -5.2, 8.4, 10.4, 4)
-    ctx.fill()
-    ctx.strokeStyle = '#141824'
-    ctx.lineWidth = 1.4
-    ctx.stroke()
-    ctx.restore()
-  }
-  drawNubArm(-1)
-  drawNubArm(1)
-
-  // 4. Main Front 3D Volumetric Body (glossy terracotta toy finish)
-  const bodyGrad = ctx.createLinearGradient(-bw / 2, topY, bw / 2, topY + bh)
-  bodyGrad.addColorStop(0, '#f5a182')
-  bodyGrad.addColorStop(0.35, '#e07a57')
-  bodyGrad.addColorStop(1, '#b85032')
-  ctx.fillStyle = bodyGrad
-  roundRectPath(ctx, -bw / 2, topY, bw, bh, 7)
-  ctx.fill()
-  ctx.strokeStyle = '#141824'
-  ctx.lineWidth = 1.6
-  ctx.stroke()
-
-  // Specular glossy vinyl highlight pill along top edge
-  ctx.fillStyle = 'rgba(255, 240, 232, 0.32)'
-  roundRectPath(ctx, -bw / 2 + 4, topY + 2.2, bw - 8, 4.5, 3)
-  ctx.fill()
-
-  // 5. Expressive Clawd Face (shifts smoothly in 3D with yaw!)
-  const faceX = yaw * 3.8
-  const eyeY = topY + 11.5
-  const isSleeping = onGround && !isMoving && happyTimer <= 0 && idleTime > 5.5
-  const isWinking = onGround && !isMoving && happyTimer <= 0 && !isSleeping && Math.sin(t * 2.1) > 0.94
-
-  // Cute rosy cheeks
-  ctx.fillStyle = 'rgba(255, 198, 178, 0.65)'
-  ctx.beginPath()
-  ctx.ellipse(faceX - 10.5, eyeY + 4.8, 3, 1.8, 0, 0, Math.PI * 2)
-  ctx.ellipse(faceX + 10.5, eyeY + 4.8, 3, 1.8, 0, 0, Math.PI * 2)
-  ctx.fill()
-
-  if (happyTimer > 0) {
-    // Clawd Happy ^ ^ eyes
-    ctx.strokeStyle = '#141824'
-    ctx.lineWidth = 2.4
-    ctx.lineCap = 'round'
-    ;[-6.5, 6.5].forEach((ex) => {
-      ctx.beginPath()
-      ctx.arc(faceX + ex, eyeY + 1.5, 3.2, Math.PI * 1.15, Math.PI * 1.85)
-      ctx.stroke()
-    })
-  } else if (isSleeping) {
-    // Clawd Sleeping closed eyes
-    ctx.strokeStyle = '#141824'
-    ctx.lineWidth = 2.1
-    ctx.lineCap = 'round'
-    ;[-6.5, 6.5].forEach((ex) => {
-      ctx.beginPath()
-      ctx.moveTo(faceX + ex - 2.6, eyeY + 0.5)
-      ctx.lineTo(faceX + ex + 2.6, eyeY + 0.5)
-      ctx.stroke()
-    })
-  } else {
-    // Iconic dark glossy square-rounded Clawd eyes (with wink support!)
-    ;[-6.5, 6.5].forEach((ex, idx) => {
-      if (isWinking && idx === 1) {
-        ctx.strokeStyle = '#141824'
-        ctx.lineWidth = 2.2
-        ctx.lineCap = 'round'
-        ctx.beginPath()
-        ctx.moveTo(faceX + ex - 2.5, eyeY + 0.5)
-        ctx.lineTo(faceX + ex + 2.5, eyeY + 0.5)
-        ctx.stroke()
-      } else {
-        ctx.fillStyle = '#111521'
-        roundRectPath(ctx, faceX + ex - 2.4, eyeY - 3.6, 4.8, 6.8, 1.8)
-        ctx.fill()
-        // Tiny glossy catchlight
-        ctx.fillStyle = '#fff8f3'
-        ctx.beginPath()
-        ctx.arc(faceX + ex - 0.8 + yaw * 0.6, eyeY - 1.6, 1.1, 0, Math.PI * 2)
-        ctx.fill()
-      }
-    })
-  }
-
-  // Clawd Sparkles when celebrating!
-  if (happyTimer > 0) {
-    const pulse = 0.75 + 0.25 * Math.sin(t * 20)
-    const drawStar = (sx: number, sy: number, sr: number, col: string) => {
-      ctx.fillStyle = col
-      ctx.beginPath()
-      ctx.moveTo(sx, sy - sr)
-      ctx.lineTo(sx + sr * 0.32, sy - sr * 0.32)
-      ctx.lineTo(sx + sr, sy)
-      ctx.lineTo(sx + sr * 0.32, sy + sr * 0.32)
-      ctx.lineTo(sx, sy + sr)
-      ctx.lineTo(sx - sr * 0.32, sy + sr * 0.32)
-      ctx.lineTo(sx - sr, sy)
-      ctx.lineTo(sx - sr * 0.32, sy - sr * 0.32)
-      ctx.closePath()
-      ctx.fill()
-    }
-    drawStar(-22, topY - 2, 5.2 * pulse, '#ffd966')
-    drawStar(22, topY + 2, 4.6 * pulse, '#fff7f2')
-    drawStar(0, topY - 10, 4.2 * pulse, '#ff9868')
-  }
-
-  if (isSleeping) {
-    const zFloat = (t * 14) % 16
-    ctx.font = 'bold 10px monospace'
-    ctx.textAlign = 'center'
-    ctx.fillStyle = 'rgba(255, 217, 102, 0.88)'
-    ctx.fillText('zZz', 18, topY - 3 - zFloat)
-  }
-
-  ctx.restore()
-}
-
-/** Draw Nintendo-style 3D Chibi Codex (Fluffy Royal-Blue 3D Cloud Head + Recessed >_ Terminal Screen + Cute >_ Belly Body) */
-function draw3DChibiCodex(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  yaw: number,
-  vx: number,
-  walkPhase: number,
-  onGround: boolean,
-  squashX: number,
-  squashY: number,
-  happyTimer: number,
-  t: number,
-) {
-  const isMoving = Math.abs(vx) > 12 && onGround
-  const bounce = isMoving ? Math.abs(Math.sin(walkPhase * 8.5)) * 3.8 : onGround ? Math.sin(t * 3.1) * 1.2 : 0
-  const swing = isMoving ? Math.sin(walkPhase * 8.5) : 0
-
-  // Soft ground shadow
-  const shadowScale = Math.max(0.42, 1 - (GROUND_Y - y) / 110)
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.48)'
-  ctx.beginPath()
-  ctx.ellipse(x, GROUND_Y + 1, 18 * shadowScale, 4.5 * shadowScale, 0, 0, Math.PI * 2)
-  ctx.fill()
-
-  ctx.save()
-  ctx.translate(x, y - bounce)
-  ctx.scale(squashX, squashY)
-
-  // Glowing cyan thruster puff beneath feet when jumping
-  if (!onGround) {
-    const puff = ctx.createRadialGradient(0, 2, 1, 0, 4, 11)
-    puff.addColorStop(0, 'rgba(134, 244, 255, 0.9)')
-    puff.addColorStop(1, 'rgba(56, 189, 248, 0)')
-    ctx.fillStyle = puff
-    ctx.beginPath()
-    ctx.arc(0, 4, 11, 0, Math.PI * 2)
-    ctx.fill()
-  }
-
-  // 1. Cute 3D Chibi Legs
-  ;[-5.2, 5.2].forEach((lx, idx) => {
-    const step = (idx === 0 ? 1 : -1) * swing * 3.4
-    const lift = !onGround ? -2 : Math.max(0, step * 0.55)
-    const lg = ctx.createLinearGradient(lx - 3.5, -9, lx + 3.5, 0)
-    lg.addColorStop(0, '#5a8cff')
-    lg.addColorStop(0.55, '#3362e6')
-    lg.addColorStop(1, '#1d3ca6')
-    ctx.fillStyle = lg
-    roundRectPath(ctx, lx - 3.6 + step * 0.4, -9 - lift, 7.2, 9.2, 3.6)
-    ctx.fill()
-    ctx.strokeStyle = '#0b1020'
-    ctx.lineWidth = 1.4
-    ctx.stroke()
-  })
-
-  // 2. Cute 3D Chibi Swinging Capsule Arms (raise up on jump / happy!)
-  const armsUp = !onGround || happyTimer > 0
-  ;[-1, 1].forEach((side) => {
-    const s = side as -1 | 1
-    ctx.save()
-    ctx.translate(s * 10.5, armsUp ? -16.5 : -14)
-    ctx.rotate(armsUp ? s * -1.15 : s * (0.35 + swing * 0.35))
-    const ag = ctx.createLinearGradient(-3.2, -5, 3.2, 6)
-    ag.addColorStop(0, '#78a5ff')
-    ag.addColorStop(0.6, '#3969ee')
-    ag.addColorStop(1, '#1d3ca6')
-    ctx.fillStyle = ag
-    roundRectPath(ctx, -3.2, -1.5, 6.4, 10.5, 3.2)
-    ctx.fill()
-    ctx.strokeStyle = '#0b1020'
-    ctx.lineWidth = 1.4
-    ctx.stroke()
-    ctx.restore()
-  })
-
-  // 3. Round 3D Chibi Torso with signature tiny white >_ belly prompt!
-  drawSphere3D(ctx, 0, -13, 10.2, '#7ba8ff', '#3a6cf0', '#1d3ca8', '#0b1020')
-  ctx.font = 'bold 7.5px monospace'
-  ctx.textAlign = 'center'
-  ctx.fillStyle = '#f0f7ff'
-  ctx.fillText('>_', yaw * 1.5, -10.5)
-
-  // 4. Big Fluffy 3D Royal-Blue Cloud Head (layered volumetric puffs!)
-  const headY = -31.5
-  const hx = yaw * 1.4
-  const puffs = [
-    { cx: -12.5 + hx * 0.4, cy: headY - 2.5, r: 9.2 },
-    { cx: 12.5 + hx * 0.4, cy: headY - 2.5, r: 9.2 },
-    { cx: -8.5 + hx * 0.3, cy: headY - 9.2, r: 9.4 },
-    { cx: 8.2 + hx * 0.3, cy: headY - 8.5, r: 8.6 },
-    { cx: -0.8 + hx * 0.2, cy: headY - 11.4, r: 9.8 },
-    { cx: -10.2 + hx * 0.4, cy: headY + 4.4, r: 8.4 },
-    { cx: 10.2 + hx * 0.4, cy: headY + 4.4, r: 8.4 },
-    { cx: 0 + hx * 0.2, cy: headY + 4.8, r: 9.4 },
-  ]
-
-  // Crisp silhouette dark outline behind all cloud puffs first
-  ctx.fillStyle = '#0b1020'
-  puffs.forEach((p) => {
-    ctx.beginPath()
-    ctx.arc(p.cx, p.cy, p.r + 1.8, 0, Math.PI * 2)
-    ctx.fill()
-  })
-
-  // Volumetric 3D blue shading across puffs
-  puffs.forEach((p) => {
-    drawSphere3D(ctx, p.cx, p.cy, p.r, '#97beff', '#4275f7', '#2145bd')
-  })
-
-  // Inner smooth cloud fill core blending puffs cleanly
-  const coreG = ctx.createRadialGradient(-4 + hx, headY - 7, 2, hx, headY, 18)
-  coreG.addColorStop(0, '#80aeff')
-  coreG.addColorStop(0.65, '#3b6df2')
-  coreG.addColorStop(1, '#264cc6')
-  ctx.fillStyle = coreG
-  roundRectPath(ctx, -14.5 + hx * 0.5, headY - 11, 29, 21, 9)
-  ctx.fill()
-
-  // 5. Recessed 3D Dark-Navy Glass Terminal Faceplate
-  const fx = yaw * 3.4
-  const scrW = 22
-  const scrH = 14.5
-  const scrX = -scrW / 2 + fx
-  const scrY = headY - 6.8
-
-  // Bevel rim
-  ctx.fillStyle = '#18348a'
-  roundRectPath(ctx, scrX - 1.2, scrY - 1.2, scrW + 2.4, scrH + 2.4, 5.2)
-  ctx.fill()
-
-  const scrGrad = ctx.createLinearGradient(scrX, scrY, scrX, scrY + scrH)
-  scrGrad.addColorStop(0, '#101d3e')
-  scrGrad.addColorStop(1, '#182b5a')
-  ctx.fillStyle = scrGrad
-  roundRectPath(ctx, scrX, scrY, scrW, scrH, 4.4)
-  ctx.fill()
-  ctx.strokeStyle = '#0b1020'
-  ctx.lineWidth = 1.3
-  ctx.stroke()
-
-  // Subtle top glass sheen inside screen
-  ctx.fillStyle = 'rgba(186, 230, 253, 0.14)'
-  roundRectPath(ctx, scrX + 2, scrY + 1.4, scrW - 4, 3.6, 2)
-  ctx.fill()
-
-  // 6. Emissive Glowing Cyan >_ Terminal Prompt Face!
-  const cursorOn = Math.sin(t * 5.4) > -0.35
-  ctx.save()
-  ctx.shadowColor = '#66e8ff'
-  ctx.shadowBlur = 5
-  ctx.strokeStyle = '#8ef6ff'
-  ctx.lineWidth = 2.1
-  ctx.lineCap = 'round'
-  ctx.lineJoin = 'round'
-
-  if (happyTimer > 0) {
-    // Joyful ^ _ ^ face on bonk!
-    ctx.beginPath()
-    ctx.moveTo(fx - 7, scrY + 8.5)
-    ctx.lineTo(fx - 4.5, scrY + 5.6)
-    ctx.lineTo(fx - 2, scrY + 8.5)
-    ctx.moveTo(fx + 2, scrY + 8.5)
-    ctx.lineTo(fx + 4.5, scrY + 5.6)
-    ctx.lineTo(fx + 7, scrY + 8.5)
-    ctx.stroke()
-  } else {
-    // Signature > chevron
-    ctx.beginPath()
-    ctx.moveTo(fx - 6.8, scrY + 4.5)
-    ctx.lineTo(fx - 2.4, scrY + 7.4)
-    ctx.lineTo(fx - 6.8, scrY + 10.3)
-    ctx.stroke()
-
-    // Blinking _ underscore cursor
-    if (cursorOn || !onGround) {
-      ctx.beginPath()
-      ctx.moveTo(fx + 1.5, scrY + 10.2)
-      ctx.lineTo(fx + 7.2, scrY + 10.2)
-      ctx.stroke()
+  const width = rows[0]?.length ?? 0
+  for (let r = 0; r < rows.length; r++) {
+    const row = rows[r]
+    for (let c = 0; c < row.length; c++) {
+      const ch = row[c]
+      if (ch === '.' || ch === ' ') continue
+      const color = palette[ch]
+      if (!color) continue
+      const drawCol = flipX ? width - 1 - c : c
+      ctx.fillStyle = color
+      ctx.fillRect(Math.round(originX + drawCol * pxSize), Math.round(originY + r * pxSize), pxSize, pxSize)
     }
   }
-  ctx.restore()
-
-  // Celebration cyan sparkles
-  if (happyTimer > 0) {
-    ctx.fillStyle = '#8ef6ff'
-    ctx.beginPath()
-    ctx.arc(-21, headY - 12, 2.6, 0, Math.PI * 2)
-    ctx.arc(21, headY - 10, 2.2, 0, Math.PI * 2)
-    ctx.fill()
-  }
-
-  ctx.restore()
 }
+
+// === PIXEL CLAWD (Anthropic Clawd terracotta mascot — crisp 2px pixel grid, expressive states) ===
+const CLAWD_PAL: Record<string, string> = {
+  K: '#12151f',
+  O: '#d97757',
+  L: '#f2a182',
+  S: '#b55436',
+  E: '#11141c',
+  W: '#fff8f2',
+  P: '#ffb79e',
+}
+
+const CLAWD_BODY_IDLE = [
+  '....KKKKKKKKKKKK....',
+  '...KLLLLLLLLLLLLK...',
+  '...KLOOOOOOOOOOLK...',
+  '...KOOOOOOOOOOOOK...',
+  '..KKOOEEOOOOEEOOKK..',
+  '.KOOOOEEOOOOEEOOOOK.',
+  '.KOOOPOOOOOOOOPOOOK.',
+  '..KKOOOOOOOOOOOOKK..',
+  '...KOOOOOOOOOOOOK...',
+  '...KSSSSSSSSSSSSK...',
+]
+
+const CLAWD_BODY_LOOK_R = [
+  '....KKKKKKKKKKKK....',
+  '...KLLLLLLLLLLLLK...',
+  '...KLOOOOOOOOOOLK...',
+  '...KOOOOOOOOOOOOK...',
+  '..KKOOOEEOOOOEEOKK..',
+  '.KOOOOOEEOOOOEEOOOK.',
+  '.KOOOPOOOOOOOOPOOOK.',
+  '..KKOOOOOOOOOOOOKK..',
+  '...KOOOOOOOOOOOOK...',
+  '...KSSSSSSSSSSSSK...',
+]
+
+const CLAWD_BODY_WINK = [
+  '....KKKKKKKKKKKK....',
+  '...KLLLLLLLLLLLLK...',
+  '...KLOOOOOOOOOOLK...',
+  '...KOOOOOOOOOOOOK...',
+  '..KKOOEEOOOOOOOOKK..',
+  '.KOOOOEEOOOOEEOOOOK.',
+  '.KOOOPOOOOOOOOPOOOK.',
+  '..KKOOOOOOOOOOOOKK..',
+  '...KOOOOOOOOOOOOK...',
+  '...KSSSSSSSSSSSSK...',
+]
+
+const CLAWD_BODY_SLEEP = [
+  '....KKKKKKKKKKKK....',
+  '...KLLLLLLLLLLLLK...',
+  '...KLOOOOOOOOOOLK...',
+  '...KOOOOOOOOOOOOK...',
+  '..KKOOOOOOOOOOOOKK..',
+  '.KOOOOEEOOOOEEOOOOK.',
+  '.KOOOPOOOOOOOOPOOOK.',
+  '..KKOOOOOOOOOOOOKK..',
+  '...KOOOOOOOOOOOOK...',
+  '...KSSSSSSSSSSSSK...',
+]
+
+const CLAWD_BODY_JUMP_HAPPY = [
+  '.KK.KKKKKKKKKKKK.KK.',
+  'KLLKKLLLLLLLLLLKKLLK',
+  'KOOOKLOOOOOOOOLKOOOK',
+  '.KKKOOEEOOOOEEOOKKK.',
+  '...KOEOOEOOEOOEOK...',
+  '...KOOOPOOOOOOPOK...',
+  '...KOOOOOOOOOOOOK...',
+  '...KOOOOOOOOOOOOK...',
+  '...KSSSSSSSSSSSSK...',
+  '....KKKKKKKKKKKK....',
+]
+
+const CLAWD_LEGS: string[][] = [
+  ['....KK.KK..KK.KK....', '....KO.KO..KO.KO....', '....KK.KK..KK.KK....'],
+  ['...KK..KK..KK..KK...', '...KO..KO..KO..KO...', '...KK..KK..KK..KK...'],
+  ['....KK.KK..KK.KK....', '....KO.KO..KO.KO....', '....KK.KK..KK.KK....'],
+  ['.....KK.KK.KK.KK....', '.....KO.KO.KO.KO....', '.....KK.KK.KK.KK....'],
+]
+
+const CLAWD_LEGS_AIR = [
+  '...KK..KK..KK..KK...',
+  '...KK..KK..KK..KK...',
+  '....................',
+]
+
+// === PIXEL CODEX CHIBI (Fluffy royal-blue cloud head + dark >_ screen + cute >_ tummy!) ===
+const CODEX_PAL: Record<string, string> = {
+  K: '#0b0f1a',
+  H: '#8eb8ff',
+  L: '#5c8eff',
+  B: '#3b6df2',
+  D: '#2247ba',
+  N: '#132248',
+  C: '#88f5ff',
+  W: '#f0f7ff',
+}
+
+const CODEX_HEAD_OPEN = [
+  '......KKKKKK........',
+  '....KKHHHHHHKK......',
+  '...KHHLLLLLLHHKK....',
+  '..KHLLLLLLLLLLBHK...',
+  '.KHLBBKKKKKKKBBBLK..',
+  'KHLLBKNNNNNNNKBBBLK.',
+  'KHLBKNNCCNNNNNKBBBK.',
+  'KBLBKNNNCCNNNNKBBBK.',
+  'KBBBKNNCCNNCCCKBBBK.',
+  'KDBBKNNNNNNNNNKDBDK.',
+  '.KDBBBKKKKKKKBBDDK..',
+  '..KDDDBBBBBBBDDDK...',
+  '...KKKKKKKKKKKKK....',
+]
+
+const CODEX_HEAD_BLINK = [
+  '......KKKKKK........',
+  '....KKHHHHHHKK......',
+  '...KHHLLLLLLHHKK....',
+  '..KHLLLLLLLLLLBHK...',
+  '.KHLBBKKKKKKKBBBLK..',
+  'KHLLBKNNNNNNNKBBBLK.',
+  'KHLBKNNCCNNNNNKBBBK.',
+  'KBLBKNNNCCNNNNKBBBK.',
+  'KBBBKNNCCNNNNNKBBBK.',
+  'KDBBKNNNNNNNNNKDBDK.',
+  '.KDBBBKKKKKKKBBDDK..',
+  '..KDDDBBBBBBBDDDK...',
+  '...KKKKKKKKKKKKK....',
+]
+
+const CODEX_HEAD_HAPPY = [
+  '......KKKKKK........',
+  '....KKHHHHHHKK......',
+  '...KHHLLLLLLHHKK....',
+  '..KHLLLLLLLLLLBHK...',
+  '.KHLBBKKKKKKKBBBLK..',
+  'KHLLBKNNNNNNNKBBBLK.',
+  'KHLBKNNCNNNNCNKBBBK.',
+  'KBLBKNCNCNNCNCKBBBK.',
+  'KBBBKNNCNCCCNNKBBBK.',
+  'KDBBKNNNNNNNNNKDBDK.',
+  '.KDBBBKKKKKKKBBDDK..',
+  '..KDDDBBBBBBBDDDK...',
+  '...KKKKKKKKKKKKK....',
+]
+
+const CODEX_BODIES: string[][] = [
+  [
+    '....KKBBBBBBKK......',
+    '...KBBKBBWBBKBBK....',
+    '...KBBKBWWBWWKBK....',
+    '...KDKBBDWBBBKDK....',
+    '....KKDDBBBDDKK.....',
+    '.....KBBK.KBBK......',
+    '.....KDDK.KDDK......',
+    '......KK...KK.......',
+  ],
+  [
+    '....KKBBBBBBKK......',
+    '...KBBKBBWBBKBBK....',
+    '..KBBKBBWWBWWKBK....',
+    '..KDK.BBDWBBBKDK....',
+    '....KKDDBBBDDKK.....',
+    '....KBBK...KBBK.....',
+    '....KDDK...KDDK.....',
+    '.....KK.....KK......',
+  ],
+  [
+    '....KKBBBBBBKK......',
+    '...KBBKBBWBBKBBK....',
+    '...KBBKBWWBWWKBK....',
+    '...KDKBBDWBBBKDK....',
+    '....KKDDBBBDDKK.....',
+    '.....KBBK.KBBK......',
+    '.....KDDK.KDDK......',
+    '......KK...KK.......',
+  ],
+  [
+    '....KKBBBBBBKK......',
+    '...KBBKBBWBBKBBK....',
+    '...KBBKBWWBWWKBBK...',
+    '...KDKBBDWBBB.KDK...',
+    '....KKDDBBBDDKK.....',
+    '......KBBKKBBK......',
+    '......KDDKKDDK......',
+    '.......KK..KK.......',
+  ],
+]
+
+const CODEX_BODY_AIR = [
+  '..KK.KBBBBBBK.KK....',
+  '..KBBKBBBWBBKBBK....',
+  '...KKKBWWBWWKKK.....',
+  '.....KBBDWBBK.......',
+  '.....KDDBBDDK.......',
+  '....KBBK..KBBK......',
+  '.....KK....KK.......',
+  '....................',
+]
 
 export function MiniBotExplorer({
   activeIndex,
@@ -465,7 +266,6 @@ export function MiniBotExplorer({
 }) {
   const [skin, setSkin] = useState<BotSkin>('claude')
   const [soundOn, setSoundOn] = useState(false)
-  const [zoneHint, setZoneHint] = useState<string>('Walk with WASD or Arrow keys, jump under ? blocks to inspect builds')
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const skinRef = useRef<BotSkin>(skin)
@@ -485,11 +285,10 @@ export function MiniBotExplorer({
     vx: 0,
     vy: 0,
     facing: 1 as 1 | -1,
-    yaw: 1, // smoothly lerps between -1 and 1 for 3D turning!
-    squashX: 1,
-    squashY: 1,
     onGround: true,
-    walkPhase: 0,
+    walkFrame: 0,
+    stepDustTimer: 0,
+    landSquash: 0,
     idleTime: 0,
     happyTimer: 0,
     targetX: null as number | null,
@@ -497,11 +296,16 @@ export function MiniBotExplorer({
     blockBump: [0, 0, 0],
     bonked: [false, false, false],
     particles: [] as Particle[],
-    floats: [] as FloatText[],
-    stars: Array.from({ length: 24 }, (_, i) => ({
-      x: (i * 103 + 23) % WORLD_W,
-      y: 8 + ((i * 37) % 52),
-      s: i % 3 === 0 ? 2 : 1.2,
+    coins: [] as CoinPop[],
+    clouds: [
+      { x: 64, y: 20, w: 34, speed: 6 },
+      { x: 256, y: 14, w: 42, speed: 4.5 },
+      { x: 470, y: 24, w: 30, speed: 5.5 },
+    ],
+    stars: Array.from({ length: 22 }, (_, i) => ({
+      x: (i * 97 + 19) % WORLD_W,
+      y: 8 + ((i * 37) % 44),
+      s: i % 3 === 0 ? 2 : 1,
       phase: i * 0.7,
     })),
     time: 0,
@@ -526,21 +330,18 @@ export function MiniBotExplorer({
     const sim = simRef.current
     sim.idleTime = 0
     if (!sim.onGround) return
-    sim.vy = -325
+    sim.vy = -310
     sim.onGround = false
-    // Playful Nintendo stretch on takeoff!
-    sim.squashX = 0.84
-    sim.squashY = 1.2
     playKeyTick(soundRef.current)
     for (let i = 0; i < 6; i++) {
       sim.particles.push({
         x: sim.x + (Math.random() - 0.5) * 20,
         y: GROUND_Y - 2,
-        vx: (Math.random() - 0.5) * 65,
-        vy: -20 - Math.random() * 40,
-        life: 0.38,
-        color: skinRef.current === 'claude' ? '#f49f80' : '#8ef6ff',
-        r: 2.6,
+        vx: (Math.random() - 0.5) * 70,
+        vy: -16 - Math.random() * 40,
+        life: 0.36,
+        color: skinRef.current === 'claude' ? '#f2a182' : '#88f5ff',
+        size: 3,
       })
     }
   }, [])
@@ -614,13 +415,20 @@ export function MiniBotExplorer({
     const ctx = canvas.getContext('2d')
     if (!ctx) return
 
-    // Crisp HiDPI backing resolution (2x capped for silky 60 FPS even on low-end laptops/phones)
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    canvas.width = WORLD_W * dpr
-    canvas.height = WORLD_H * dpr
-
     let rafId = 0
     let lastTs = performance.now()
+
+    const pxRect = (x: number, y: number, w: number, h: number, color: string) => {
+      ctx.fillStyle = color
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h))
+    }
+
+    const drawPixelCloud = (x: number, y: number, w: number) => {
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.09)'
+      pxRect(x + 6, y, w - 12, 4, 'rgba(56, 189, 248, 0.1)')
+      pxRect(x + 2, y + 4, w - 4, 5, 'rgba(56, 189, 248, 0.08)')
+      pxRect(x, y + 8, w, 4, 'rgba(56, 189, 248, 0.06)')
+    }
 
     const renderFrame = (now: number) => {
       const dt = Math.min(0.045, Math.max(0.001, (now - lastTs) / 1000))
@@ -628,19 +436,17 @@ export function MiniBotExplorer({
       const sim = simRef.current
       sim.time += dt
       sim.happyTimer = Math.max(0, sim.happyTimer - dt)
+      sim.landSquash = Math.max(0, sim.landSquash - dt * 6)
 
-      // Smooth 3D yaw turn & squash-and-stretch spring recovery
-      sim.yaw += (sim.facing - sim.yaw) * Math.min(1, dt * 11)
-      sim.squashX += (1 - sim.squashX) * Math.min(1, dt * 12)
-      sim.squashY += (1 - sim.squashY) * Math.min(1, dt * 12)
-
-      const speed = 200
+      // Smooth Mario acceleration & deceleration
+      const maxSpeed = 195
+      const accel = 980
       if (sim.keys.left && !sim.keys.right) {
-        sim.vx = -speed
+        sim.vx = Math.max(-maxSpeed, sim.vx - accel * dt)
         sim.facing = -1
         sim.idleTime = 0
       } else if (sim.keys.right && !sim.keys.left) {
-        sim.vx = speed
+        sim.vx = Math.min(maxSpeed, sim.vx + accel * dt)
         sim.facing = 1
         sim.idleTime = 0
       } else if (sim.targetX !== null) {
@@ -652,47 +458,63 @@ export function MiniBotExplorer({
           sim.targetX = null
         } else {
           sim.facing = diff > 0 ? 1 : -1
-          sim.vx = sim.facing * 220
+          sim.vx = sim.facing * 205
         }
       } else {
-        sim.vx *= 0.72
+        sim.vx *= Math.pow(0.0015, dt)
         if (Math.abs(sim.vx) < 4) sim.vx = 0
         if (sim.onGround) sim.idleTime += dt
       }
 
-      sim.x = Math.max(30, Math.min(WORLD_W - 30, sim.x + sim.vx * dt))
-      if (Math.abs(sim.vx) > 10 && sim.onGround) {
-        sim.walkPhase += dt * 1.4
+      sim.x = Math.max(28, Math.min(WORLD_W - 28, sim.x + sim.vx * dt))
+
+      // 4-frame run cycle + cute running pixel dust puffs
+      const isMoving = Math.abs(sim.vx) > 16 && sim.onGround
+      if (isMoving) {
+        sim.walkFrame += dt * 11
+        sim.stepDustTimer += dt
+        if (sim.stepDustTimer > 0.15) {
+          sim.stepDustTimer = 0
+          sim.particles.push({
+            x: sim.x - sim.facing * 10,
+            y: GROUND_Y - 2,
+            vx: -sim.facing * (18 + Math.random() * 20),
+            vy: -10 - Math.random() * 14,
+            life: 0.28,
+            color: 'rgba(186, 230, 253, 0.75)',
+            size: 2,
+          })
+        }
+      } else {
+        sim.walkFrame = 0
       }
 
+      // Jump gravity & ? block bonk
       if (!sim.onGround) {
-        sim.vy += 900 * dt
+        sim.vy += 880 * dt
         sim.y += sim.vy * dt
 
-        const headTop = sim.y - (skinRef.current === 'claude' ? 36 : 46)
-        if (sim.vy < 0 && headTop <= BLOCK_Y + 24 && headTop >= BLOCK_Y - 8) {
+        const headTop = sim.y - (skinRef.current === 'claude' ? 28 : 42)
+        if (sim.vy < 0 && headTop <= BLOCK_Y + 22 && headTop >= BLOCK_Y - 6) {
           ZONES.forEach((zone, idx) => {
             const bx = WORLD_W * zone.xFrac
-            if (Math.abs(sim.x - bx) < 28) {
-              sim.vy = 56
+            if (Math.abs(sim.x - bx) < 26) {
+              sim.vy = 52
               sim.blockBump[idx] = 1
               sim.bonked[idx] = true
-              sim.happyTimer = 1.5
-              sim.squashX = 1.18
-              sim.squashY = 0.84
+              sim.happyTimer = 1.4
               playReceiveChime(soundRef.current)
               onBonkRef.current()
-              setZoneHint(`Unlocked ${zone.num} ${zone.label} telemetry highlight!`)
-              sim.floats.push({ x: bx, y: BLOCK_Y - 6, text: zone.popText, life: 1.0, color: zone.accent })
-              for (let p = 0; p < 9; p++) {
+              sim.coins.push({ x: bx, y: BLOCK_Y - 4, vy: -145, life: 0.75, color: zone.accent })
+              for (let p = 0; p < 10; p++) {
                 sim.particles.push({
                   x: bx,
-                  y: BLOCK_Y + 10,
+                  y: BLOCK_Y + 6,
                   vx: (Math.random() - 0.5) * 135,
-                  vy: -65 - Math.random() * 85,
-                  life: 0.6,
+                  vy: -60 - Math.random() * 85,
+                  life: 0.55,
                   color: p % 2 === 0 ? zone.accent : '#ffffff',
-                  r: 2.8,
+                  size: 3,
                 })
               }
             }
@@ -703,12 +525,22 @@ export function MiniBotExplorer({
           sim.y = GROUND_Y
           sim.vy = 0
           sim.onGround = true
-          // Satisfying soft squash on landing!
-          sim.squashX = 1.2
-          sim.squashY = 0.82
+          sim.landSquash = 1
+          for (let i = 0; i < 4; i++) {
+            sim.particles.push({
+              x: sim.x + (i < 2 ? -10 : 10),
+              y: GROUND_Y - 2,
+              vx: (i < 2 ? -1 : 1) * (24 + Math.random() * 25),
+              vy: -12 - Math.random() * 14,
+              life: 0.25,
+              color: '#94a3b8',
+              size: 2,
+            })
+          }
         }
       }
 
+      // Sync active 3D build below smoothly when walking across zones
       if (sim.targetX === null) {
         const frac = sim.x / WORLD_W
         const nextZone = frac < 0.34 ? 0 : frac < 0.67 ? 1 : 2
@@ -716,196 +548,207 @@ export function MiniBotExplorer({
           activeIdxRef.current = nextZone
           onSelectRef.current(nextZone)
           playSendPop(soundRef.current)
-          setZoneHint(`Now viewing ${ZONES[nextZone].num} ${ZONES[nextZone].label} in 3D below`)
         }
       }
 
+      // Drift pixel clouds & update effects
+      sim.clouds.forEach((c) => {
+        c.x += c.speed * dt
+        if (c.x > WORLD_W + 20) c.x = -c.w - 10
+      })
       for (let i = 0; i < 3; i++) {
         sim.blockBump[i] = Math.max(0, sim.blockBump[i] - dt * 5.2)
       }
       sim.particles = sim.particles.filter((p) => {
         p.x += p.vx * dt
         p.y += p.vy * dt
-        p.vy += 260 * dt
+        p.vy += 240 * dt
         p.life -= dt
         return p.life > 0
       })
-      sim.floats = sim.floats.filter((f) => {
-        f.y -= 28 * dt
-        f.life -= dt
-        return f.life > 0
+      sim.coins = sim.coins.filter((c) => {
+        c.y += c.vy * dt
+        c.vy += 380 * dt
+        c.life -= dt
+        return c.life > 0
       })
 
-      // === RENDER 2.5D NINTENDO SILICON STAGE ===
-      ctx.save()
-      ctx.scale(dpr, dpr)
-      ctx.imageSmoothingEnabled = true
-
-      // Deep space silicon sky
+      // === DRAW PIXEL-ART WORLD ===
+      ctx.imageSmoothingEnabled = false
       const skyGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H)
       skyGrad.addColorStop(0, '#070d19')
-      skyGrad.addColorStop(1, '#101d32')
+      skyGrad.addColorStop(1, '#0f1c31')
       ctx.fillStyle = skyGrad
       ctx.fillRect(0, 0, WORLD_W, WORLD_H)
 
-      // Twinkling stars
+      // Twinkling pixel stars & drifting clouds
       sim.stars.forEach((st) => {
-        const alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(sim.time * 2 + st.phase))
+        const alpha = 0.22 + 0.6 * (0.5 + 0.5 * Math.sin(sim.time * 2.4 + st.phase))
         ctx.fillStyle = `rgba(186, 230, 253, ${alpha.toFixed(2)})`
-        ctx.beginPath()
-        ctx.arc(st.x, st.y, st.s, 0, Math.PI * 2)
-        ctx.fill()
+        ctx.fillRect(st.x, st.y, st.s, st.s)
+      })
+      sim.clouds.forEach((c) => drawPixelCloud(c.x, c.y, c.w))
+
+      // Parallax pixel city skyline
+      const pxShift = -Math.round((sim.x - WORLD_W / 2) * 0.055)
+      ;[22, 94, 174, 278, 386, 484, 564].forEach((bx, idx) => {
+        const h = 24 + (idx % 3) * 15
+        pxRect(bx + pxShift, GROUND_Y - h, 42, h, 'rgba(20, 34, 56, 0.72)')
+        pxRect(bx + pxShift + 8, GROUND_Y - h + 6, 4, 4, 'rgba(56, 189, 248, 0.16)')
+        pxRect(bx + pxShift + 20, GROUND_Y - h + 6, 4, 4, 'rgba(56, 189, 248, 0.16)')
       })
 
-      // Parallax distant chip towers
-      const px = -((sim.x - WORLD_W / 2) * 0.05)
-      ;[28, 108, 200, 312, 428, 526, 610].forEach((bx, idx) => {
-        const h = 28 + (idx % 3) * 16
-        ctx.fillStyle = 'rgba(20, 35, 58, 0.72)'
-        roundRectPath(ctx, bx + px, GROUND_Y - h, 44, h + 4, 4)
-        ctx.fill()
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.16)'
-        ctx.fillRect(bx + px + 9, GROUND_Y - h + 7, 5, 5)
-        ctx.fillRect(bx + px + 22, GROUND_Y - h + 7, 5, 5)
-      })
+      // PCB Brick Ground with traveling circuit-trace pulse!
+      pxRect(0, GROUND_Y, WORLD_W, WORLD_H - GROUND_Y, '#142134')
+      pxRect(0, GROUND_Y, WORLD_W, 3, '#38bdf8')
+      const tracePulseX = Math.round((sim.time * 110) % WORLD_W)
+      pxRect(tracePulseX, GROUND_Y, 26, 3, '#ff7a3d')
 
-      // 3D Beveled PCB Floor Deck
-      const deckGrad = ctx.createLinearGradient(0, GROUND_Y - 3, 0, WORLD_H)
-      deckGrad.addColorStop(0, '#1e324f')
-      deckGrad.addColorStop(0.22, '#132136')
-      deckGrad.addColorStop(1, '#0b1424')
-      ctx.fillStyle = deckGrad
-      ctx.fillRect(0, GROUND_Y, WORLD_W, WORLD_H - GROUND_Y)
-      ctx.fillStyle = '#38bdf8'
-      ctx.fillRect(0, GROUND_Y, WORLD_W, 2.5)
-      for (let gx = 12; gx < WORLD_W; gx += 44) {
-        ctx.fillStyle = 'rgba(255, 107, 53, 0.32)'
-        roundRectPath(ctx, gx, GROUND_Y + 9, 14, 3, 1.5)
-        ctx.fill()
+      for (let gx = 0; gx < WORLD_W; gx += 20) {
+        pxRect(gx, GROUND_Y + 3, 18, 11, '#18283e')
+        pxRect(gx + 10, GROUND_Y + 16, 18, 11, '#111d2e')
+        if (gx % 40 === 0) {
+          pxRect(gx + 6, GROUND_Y + 7, 6, 2, 'rgba(255, 107, 53, 0.42)')
+        }
       }
 
-      // Draw 3 Showcase Zones (3D Warp Pad + 3D Floating ? Cube)
+      // Draw 3 Clean Visual Warp Pedestals + Floating Shimmering ? Blocks (NO cluttered ground text!)
       ZONES.forEach((zone, idx) => {
-        const zx = WORLD_W * zone.xFrac
+        const zx = Math.round(WORLD_W * zone.xFrac)
         const isCurrent = idx === activeIdxRef.current
         const bumpOffset = Math.sin(sim.blockBump[idx] * Math.PI) * 9
+        const idleFloat = Math.round(Math.sin(sim.time * 2.8 + idx * 1.4) * 2)
 
-        // Soft volumetric spotlight cone on active station
         if (isCurrent) {
           const beam = ctx.createLinearGradient(0, BLOCK_Y + 22, 0, GROUND_Y)
           beam.addColorStop(0, 'rgba(255, 107, 53, 0.01)')
-          beam.addColorStop(1, 'rgba(255, 107, 53, 0.18)')
+          beam.addColorStop(1, 'rgba(255, 107, 53, 0.17)')
           ctx.fillStyle = beam
-          ctx.beginPath()
-          ctx.moveTo(zx - 16, BLOCK_Y + 22)
-          ctx.lineTo(zx + 16, BLOCK_Y + 22)
-          ctx.lineTo(zx + 44, GROUND_Y)
-          ctx.lineTo(zx - 44, GROUND_Y)
-          ctx.closePath()
-          ctx.fill()
+          ctx.fillRect(zx - 32, BLOCK_Y + 22, 64, GROUND_Y - BLOCK_Y - 22)
         }
 
-        // 3D Warp Pedestal
-        ctx.fillStyle = isCurrent ? zone.accent : '#263854'
-        roundRectPath(ctx, zx - 26, GROUND_Y - 10, 52, 11, 4)
-        ctx.fill()
-        ctx.fillStyle = isCurrent ? '#fff4ec' : '#3a5073'
-        ctx.beginPath()
-        ctx.ellipse(zx, GROUND_Y - 10, 27, 4.2, 0, 0, Math.PI * 2)
-        ctx.fill()
+        // Pixel Warp Pedestal
+        pxRect(zx - 20, GROUND_Y - 11, 40, 11, isCurrent ? zone.accent : '#24344d')
+        pxRect(zx - 24, GROUND_Y - 15, 48, 5, isCurrent ? '#fff3eb' : '#334866')
+        pxRect(zx - 14, GROUND_Y - 9, 28, 7, '#0b1422')
 
-        ctx.font = 'bold 9.5px monospace'
-        ctx.textAlign = 'center'
-        ctx.fillStyle = isCurrent ? zone.accent : '#94a3b8'
-        ctx.fillText(`${zone.num} ${zone.label}`, zx, GROUND_Y + 25)
-
-        // 3D Floating Beveled ? Block Cube
-        const by = BLOCK_Y - bumpOffset + Math.sin(sim.time * 2.5 + idx) * 2
+        // Shimmering Mario-style ? Block
+        const by = Math.round(BLOCK_Y + idleFloat - bumpOffset)
         const done = sim.bonked[idx]
-        // 3D top face
-        ctx.fillStyle = done ? '#2c415e' : '#ffd8a8'
-        ctx.beginPath()
-        ctx.moveTo(zx - 12, by)
-        ctx.lineTo(zx - 8, by - 4)
-        ctx.lineTo(zx + 15, by - 4)
-        ctx.lineTo(zx + 12, by)
-        ctx.closePath()
-        ctx.fill()
-        // 3D right side face
-        ctx.fillStyle = done ? '#152236' : '#a8471f'
-        ctx.beginPath()
-        ctx.moveTo(zx + 12, by)
-        ctx.lineTo(zx + 15, by - 4)
-        ctx.lineTo(zx + 15, by + 18)
-        ctx.lineTo(zx + 12, by + 22)
-        ctx.closePath()
-        ctx.fill()
-        // Front face
-        ctx.fillStyle = done ? '#1a2a42' : zone.accent
-        roundRectPath(ctx, zx - 12, by, 24, 22, 4)
-        ctx.fill()
-        ctx.fillStyle = '#0f1929'
-        roundRectPath(ctx, zx - 9.5, by + 2.5, 19, 17, 2.5)
-        ctx.fill()
+        pxRect(zx - 11, by, 22, 22, done ? '#20314a' : zone.accent)
+        pxRect(zx - 9, by + 2, 18, 18, '#111b2b')
+        // Corner pixel rivets
+        pxRect(zx - 9, by + 2, 2, 2, zone.accent)
+        pxRect(zx + 7, by + 2, 2, 2, zone.accent)
+        pxRect(zx - 9, by + 18, 2, 2, zone.accent)
+        pxRect(zx + 7, by + 18, 2, 2, zone.accent)
+        // Subtle gleam pixel
+        if (!done && Math.sin(sim.time * 4 + idx) > 0.3) {
+          pxRect(zx - 6, by + 4, 3, 2, '#fff8f2')
+        }
 
-        ctx.font = 'bold 13px monospace'
+        ctx.font = 'bold 12px monospace'
+        ctx.textAlign = 'center'
         ctx.fillStyle = done ? '#66d9d2' : zone.accent
-        ctx.fillText(done ? '★' : '?', zx, by + 15.5)
+        ctx.fillText(done ? '★' : '?', zx, by + 15)
       })
 
-      // Draw Playable 3D Chibi Clawd or 3D Chibi Codex!
+      // Spinning pixel coin / star bursts from bonked ? blocks
+      sim.coins.forEach((coin) => {
+        const spinW = Math.max(2, Math.round(Math.abs(Math.cos(sim.time * 18)) * 10))
+        pxRect(coin.x - spinW / 2, coin.y - 6, spinW, 12, coin.color)
+        if (spinW >= 6) {
+          pxRect(coin.x - 1, coin.y - 4, 2, 8, '#fff8f2')
+        }
+      })
+
+      // === DRAW CUTE PIXEL CHIBI CLAWD OR CODEX ===
+      const frameIdx = Math.floor(sim.walkFrame) % 4
+      const bob = isMoving ? (frameIdx % 2 === 1 ? 2 : 0) : onGroundBob(sim.onGround, sim.time)
+      const squashOffset = Math.round(sim.landSquash * 2)
+
+      // Ground shadow
+      const shadowScale = Math.max(0.42, 1 - (GROUND_Y - sim.y) / 105)
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.45)'
+      ctx.fillRect(Math.round(sim.x - 14 * shadowScale), GROUND_Y - 2, Math.round(28 * shadowScale), 3)
+
       if (skinRef.current === 'claude') {
-        draw3DChibiClawd(
-          ctx,
-          sim.x,
-          sim.y,
-          sim.yaw,
-          sim.vx,
-          sim.walkPhase,
-          sim.onGround,
-          sim.squashX,
-          sim.squashY,
-          sim.idleTime,
-          sim.happyTimer,
-          sim.time,
-        )
+        const px = 2
+        const spriteW = 20 * px
+        const spriteH = 13 * px
+        const ox = Math.round(sim.x - spriteW / 2)
+        const oy = Math.round(sim.y - spriteH - bob + squashOffset)
+
+        const isSleeping = sim.onGround && !isMoving && sim.happyTimer <= 0 && sim.idleTime > 5.5
+        const isWinking = sim.onGround && !isMoving && sim.happyTimer <= 0 && !isSleeping && Math.sin(sim.time * 2.1) > 0.94
+
+        let bodyRows = CLAWD_BODY_IDLE
+        let flip = false
+        if (!sim.onGround || sim.happyTimer > 0) {
+          bodyRows = CLAWD_BODY_JUMP_HAPPY
+        } else if (isSleeping) {
+          bodyRows = CLAWD_BODY_SLEEP
+        } else if (isWinking) {
+          bodyRows = CLAWD_BODY_WINK
+        } else if (isMoving) {
+          bodyRows = CLAWD_BODY_LOOK_R
+          flip = sim.facing < 0
+        }
+
+        const legRows = !sim.onGround ? CLAWD_LEGS_AIR : CLAWD_LEGS[frameIdx]
+        drawPixelSprite(ctx, [...bodyRows, ...legRows], CLAWD_PAL, ox, oy, px, flip)
+
+        if (sim.happyTimer > 0) {
+          const sp = Math.sin(sim.time * 18) > 0
+          pxRect(ox - 5, oy + (sp ? 1 : 6), 4, 4, '#ffd966')
+          pxRect(ox + spriteW + 2, oy + (sp ? 7 : 2), 4, 4, '#fff7f2')
+          pxRect(ox + spriteW / 2 - 2, oy - 7, 4, 4, '#ffd966')
+        }
+        if (isSleeping) {
+          const zFloat = Math.round((sim.time * 12) % 14)
+          ctx.font = 'bold 9px monospace'
+          ctx.textAlign = 'center'
+          ctx.fillStyle = 'rgba(255, 217, 102, 0.85)'
+          ctx.fillText('zZz', sim.x + 16, oy - 2 - zFloat)
+        }
       } else {
-        draw3DChibiCodex(
-          ctx,
-          sim.x,
-          sim.y,
-          sim.yaw,
-          sim.vx,
-          sim.walkPhase,
-          sim.onGround,
-          sim.squashX,
-          sim.squashY,
-          sim.happyTimer,
-          sim.time,
-        )
+        const px = 2
+        const spriteW = 20 * px
+        const spriteH = 21 * px
+        const ox = Math.round(sim.x - spriteW / 2)
+        const oy = Math.round(sim.y - spriteH - bob + squashOffset)
+
+        const cursorOff = Math.sin(sim.time * 5.2) < -0.35
+        const headRows =
+          sim.happyTimer > 0
+            ? CODEX_HEAD_HAPPY
+            : cursorOff && sim.onGround
+              ? CODEX_HEAD_BLINK
+              : CODEX_HEAD_OPEN
+
+        const bodyRows = !sim.onGround ? CODEX_BODY_AIR : CODEX_BODIES[frameIdx]
+        const headShift = sim.facing > 0 ? 1 : -1
+
+        drawPixelSprite(ctx, headRows, CODEX_PAL, ox + headShift, oy, px, false)
+        drawPixelSprite(ctx, bodyRows, CODEX_PAL, ox, oy + 13 * px, px, sim.facing < 0)
+
+        if (!sim.onGround) {
+          const flameH = Math.sin(sim.time * 28) > 0 ? 6 : 4
+          pxRect(sim.x - 4, oy + spriteH - 4, 8, flameH, '#88f5ff')
+        }
+        if (sim.happyTimer > 0) {
+          const sp = Math.sin(sim.time * 18) > 0
+          pxRect(ox - 4, oy + (sp ? 6 : 12), 4, 4, '#88f5ff')
+          pxRect(ox + spriteW + 1, oy + (sp ? 12 : 4), 4, 4, '#ffffff')
+        }
       }
 
-      // Glowing particles
+      // Pixel particles
       sim.particles.forEach((p) => {
-        ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2))
-        ctx.fillStyle = p.color
-        ctx.beginPath()
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
-        ctx.fill()
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life * 2.2))
+        pxRect(p.x, p.y, p.size, p.size, p.color)
       })
       ctx.globalAlpha = 1
-
-      // Floating score popups
-      sim.floats.forEach((f) => {
-        ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.4))
-        ctx.font = 'bold 11px monospace'
-        ctx.textAlign = 'center'
-        ctx.fillStyle = f.color
-        ctx.fillText(f.text, f.x, f.y)
-      })
-      ctx.globalAlpha = 1
-
-      ctx.restore()
 
       if (!reducedMotion && visible) {
         rafId = window.requestAnimationFrame(renderFrame)
@@ -931,9 +774,9 @@ export function MiniBotExplorer({
   }
 
   return (
-    <div className="xm-explorer" role="region" aria-label="Interactive 3D chibi showcase explorer">
+    <div className="xm-explorer" role="region" aria-label="Interactive pixel showcase explorer">
       <div className="xm-bar">
-        <div className="xm-avatar-switch" role="group" aria-label="Choose 3D chibi explorer character">
+        <div className="xm-avatar-switch" role="group" aria-label="Choose pixel explorer character">
           <button
             type="button"
             className={skin === 'claude' ? 'is-active is-claude' : ''}
@@ -944,7 +787,7 @@ export function MiniBotExplorer({
             }}
           >
             <span className="xm-dot xm-dot--claude" aria-hidden="true" />
-            3D Clawd
+            Clawd
           </button>
           <button
             type="button"
@@ -956,16 +799,50 @@ export function MiniBotExplorer({
             }}
           >
             <span className="xm-dot xm-dot--codex" aria-hidden="true" />
-            3D Codex
+            Codex
           </button>
         </div>
 
-        <p className="xm-hint" aria-live="polite">
-          <Sparkles size={13} aria-hidden="true" />
-          <span>{zoneHint}</span>
-        </p>
-
         <div className="xm-bar-right">
+          <div className="xm-touch-pad" role="group" aria-label="Movement controls">
+            <button
+              type="button"
+              aria-label="Move left"
+              onPointerDown={() => {
+                simRef.current.keys.left = true
+                simRef.current.targetX = null
+                simRef.current.idleTime = 0
+              }}
+              onPointerUp={() => { simRef.current.keys.left = false }}
+              onPointerLeave={() => { simRef.current.keys.left = false }}
+              onPointerCancel={() => { simRef.current.keys.left = false }}
+            >
+              <ArrowLeft size={14} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="xm-jump-btn"
+              aria-label="Jump"
+              onClick={triggerJump}
+            >
+              <ArrowUp size={14} aria-hidden="true" /> Jump
+            </button>
+            <button
+              type="button"
+              aria-label="Move right"
+              onPointerDown={() => {
+                simRef.current.keys.right = true
+                simRef.current.targetX = null
+                simRef.current.idleTime = 0
+              }}
+              onPointerUp={() => { simRef.current.keys.right = false }}
+              onPointerLeave={() => { simRef.current.keys.right = false }}
+              onPointerCancel={() => { simRef.current.keys.right = false }}
+            >
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          </div>
+
           <button
             type="button"
             className="xm-sound-btn"
@@ -974,7 +851,7 @@ export function MiniBotExplorer({
               setSoundOn(next)
               if (next) playReceiveChime(true)
             }}
-            aria-label={soundOn ? 'Mute explorer audio' : 'Unmute explorer audio'}
+            aria-label={soundOn ? 'Mute pixel explorer audio' : 'Unmute pixel explorer audio'}
             title={soundOn ? 'Sound ON' : 'Sound OFF'}
           >
             {soundOn ? <Volume2 size={14} aria-hidden="true" /> : <VolumeX size={14} aria-hidden="true" />}
@@ -984,67 +861,17 @@ export function MiniBotExplorer({
 
       <canvas
         ref={canvasRef}
+        width={WORLD_W}
+        height={WORLD_H}
         className="xm-canvas"
         tabIndex={0}
         onClick={onCanvasClick}
-        aria-label="Interactive side-scroller stage with 3D chibi Clawd and Codex. Use A and D or Left and Right arrows to walk between GAN, IGOR, and IRIS builds, and W or Up arrow to jump."
+        aria-label="Pixel side-scroller stage. Use A and D or Left and Right arrows to walk, and W or Up arrow to jump."
       />
-
-      <div className="xm-controls">
-        <div className="xm-zone-jumps" role="tablist" aria-label="Jump to build zone">
-          {ZONES.map((z, idx) => (
-            <button
-              key={z.id}
-              type="button"
-              role="tab"
-              aria-selected={idx === activeIndex}
-              className={`xm-zone-pill ${idx === activeIndex ? 'is-active' : ''}`}
-              onClick={() => walkToZone(idx)}
-            >
-              <span>{z.num}</span> {z.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="xm-touch-pad" role="group" aria-label="Touch movement controls">
-          <button
-            type="button"
-            aria-label="Move left"
-            onPointerDown={() => {
-              simRef.current.keys.left = true
-              simRef.current.targetX = null
-              simRef.current.idleTime = 0
-            }}
-            onPointerUp={() => { simRef.current.keys.left = false }}
-            onPointerLeave={() => { simRef.current.keys.left = false }}
-            onPointerCancel={() => { simRef.current.keys.left = false }}
-          >
-            <ArrowLeft size={15} aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="xm-jump-btn"
-            aria-label="Jump"
-            onClick={triggerJump}
-          >
-            <ArrowUp size={15} aria-hidden="true" /> Jump
-          </button>
-          <button
-            type="button"
-            aria-label="Move right"
-            onPointerDown={() => {
-              simRef.current.keys.right = true
-              simRef.current.targetX = null
-              simRef.current.idleTime = 0
-            }}
-            onPointerUp={() => { simRef.current.keys.right = false }}
-            onPointerLeave={() => { simRef.current.keys.right = false }}
-            onPointerCancel={() => { simRef.current.keys.right = false }}
-          >
-            <ArrowRight size={15} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
     </div>
   )
+}
+
+function onGroundBob(onGround: boolean, t: number) {
+  return onGround ? Math.round((Math.sin(t * 3.4) + 1) * 0.6) : 0
 }
