@@ -9,9 +9,11 @@ import { webglSupported } from '../../lib/webgl'
 import { ProjectList } from '../projects/ProjectList'
 import { DropdownMenu } from '../ui/DropdownMenu'
 import type { DropdownOption } from '../ui/DropdownMenu'
+import { ExhibitionDashboard } from './ExhibitionDashboard'
+import { MiniBotExplorer } from './MiniBotExplorer'
 
 const ProjectStage3D = lazy(() => import('../three/ProjectStage3D'))
-const detailTabs = ['Overview', 'Technical', 'Resources'] as const
+const detailTabs = ['Technical', 'Resources', 'Summary'] as const
 type DetailTab = (typeof detailTabs)[number]
 
 function wrap(index: number) {
@@ -24,43 +26,28 @@ export function Exhibition() {
   const [index, setIndex] = useState(0)
   const [direction, setDirection] = useState<'next' | 'prev'>('next')
   const [view, setView] = useState<'3d' | 'real'>('3d')
-  const [tab, setTab] = useState<DetailTab>('Overview')
+  const [tab, setTab] = useState<DetailTab>('Technical')
   const [step, setStep] = useState(0)
   const [photo, setPhoto] = useState(0)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [dashPulse, setDashPulse] = useState(0)
   const [canRender] = useState(webglSupported)
   const [coarse] = useState(() => window.matchMedia('(pointer: coarse)').matches)
-  const swipe = useRef<{ x: number, y: number } | null>(null)
+  const swipe = useRef<{ x: number; y: number } | null>(null)
   const project = showcase[index]
   const next = showcase[wrap(index + 1)]
   const prev = showcase[wrap(index - 1)]
 
-  const autoAdvance = useRef<number>(0)
-
-  const go = useCallback((to: number, dir?: 'next' | 'prev') => {
-    const target = wrap(to)
-    setDirection(dir ?? (target > index || (index === showcase.length - 1 && target === 0) ? 'next' : 'prev'))
-    setIndex(target)
-    setStep(0)
-    setPhoto(0)
-    setTab('Overview')
-  }, [index])
-
-  // Auto-cycle 01, 02, 03, 01 every 30 s while the showcase is on screen. Manual jumps reset the timer.
-  useEffect(() => {
-    if (reducedMotion || !visible) return
-    const id = window.setInterval(() => {
-      if (document.hidden) return
-      if (Date.now() - autoAdvance.current < 29000) return
-      go(index + 1, 'next')
-    }, 30000)
-    return () => window.clearInterval(id)
-  }, [reducedMotion, visible, index, go])
-
-  const goManual = useCallback((to: number, dir?: 'next' | 'prev') => {
-    autoAdvance.current = Date.now()
-    go(to, dir)
-  }, [go])
+  const go = useCallback(
+    (to: number, dir?: 'next' | 'prev') => {
+      const target = wrap(to)
+      setDirection(dir ?? (target > index || (index === showcase.length - 1 && target === 0) ? 'next' : 'prev'))
+      setIndex(target)
+      setStep(0)
+      setPhoto(0)
+    },
+    [index],
+  )
 
   useEffect(() => {
     const open = () => setMoreOpen(true)
@@ -81,14 +68,18 @@ export function Exhibition() {
     requestAnimationFrame(() => list?.querySelectorAll<HTMLElement>('[role="tab"]')[target]?.focus())
   }
 
-  const onPointerDown = (event: PointerEvent) => { if (event.pointerType === 'touch') swipe.current = { x: event.clientX, y: event.clientY } }
+  const onPointerDown = (event: PointerEvent) => {
+    if (event.pointerType === 'touch') swipe.current = { x: event.clientX, y: event.clientY }
+  }
   const onPointerUp = (event: PointerEvent) => {
     const start = swipe.current
     swipe.current = null
     if (!start) return
     const dx = event.clientX - start.x
     const dy = event.clientY - start.y
-    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.5) goManual(index + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev')
+    if (Math.abs(dx) > 52 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      go(index + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev')
+    }
   }
 
   const image = project.work.images[Math.min(photo, project.work.images.length - 1)]
@@ -104,15 +95,9 @@ export function Exhibition() {
     {
       value: '__all__',
       label: `Browse all ${hiddenCount} projects`,
-      meta: 'GARDA, IGOR, SPI Verification, DSP & more',
+      meta: 'GARDA, IGOR, SPI Verification, DSP and more',
       badge: String(hiddenCount),
     },
-  ]
-
-  const detailOptions: DropdownOption[] = [
-    { value: 'Overview', label: 'Overview', meta: 'Project summary and context' },
-    { value: 'Technical', label: 'Technical breakdown', meta: `${project.steps.length} engineering stages` },
-    { value: 'Resources', label: 'Resources & files', meta: `${project.links.length} available links` },
   ]
 
   const onShowcaseSelect = (selected: string) => {
@@ -122,7 +107,7 @@ export function Exhibition() {
       return
     }
     const targetIdx = showcase.findIndex((item) => item.id === selected)
-    if (targetIdx >= 0) goManual(targetIdx)
+    if (targetIdx >= 0) go(targetIdx)
   }
 
   return (
@@ -133,39 +118,55 @@ export function Exhibition() {
             <p className="xh-eyebrow">Work showcase</p>
             <h2 id="work-title">Three builds, one exhibition.</h2>
           </div>
-          <div className="xe-nav">
+
+          <div className="xe-nav xe-nav--clean">
             <DropdownMenu
-              label="Select showcase"
+              label="Showcase"
               value={project.id}
               options={showcaseOptions}
               onChange={onShowcaseSelect}
               align="right"
             />
-            <button type="button" className="xe-arrow" onClick={() => goManual(index - 1, 'prev')} aria-label={`Previous project, ${prev.short}`}>
-              <ArrowLeft size={18} aria-hidden="true" /><span><small>Previous</small>{prev.short}</span>
-            </button>
-            <p className="xe-count" aria-live="polite"><strong>{String(index + 1).padStart(2, '0')}</strong> of {String(showcase.length).padStart(2, '0')}</p>
-            <button type="button" className="xe-arrow xe-arrow-next" onClick={() => goManual(index + 1, 'next')} aria-label={`Next project, ${next.short}`}>
-              <span><small>Next</small>{next.short}</span><ArrowRight size={18} aria-hidden="true" />
-            </button>
+            <div className="xe-stepper" role="group" aria-label="Slide controls">
+              <button
+                type="button"
+                className="xe-step-btn"
+                onClick={() => go(index - 1, 'prev')}
+                aria-label={`Previous project, ${prev.short}`}
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+              </button>
+              <span className="xe-step-readout" aria-live="polite">
+                <strong>{String(index + 1).padStart(2, '0')}</strong> of {String(showcase.length).padStart(2, '0')}
+              </span>
+              <button
+                type="button"
+                className="xe-step-btn"
+                onClick={() => go(index + 1, 'next')}
+                aria-label={`Next project, ${next.short}`}
+              >
+                <ArrowRight size={16} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </header>
 
-        <div role="tablist" aria-label="Choose a project" className="xe-dots">
-          {showcase.map((item, i) => (
-            <button key={item.id} type="button" role="tab" id={`xe-tab-${item.id}`} aria-selected={i === index} aria-controls="xe-slide" tabIndex={i === index ? 0 : -1}
-              onClick={() => goManual(i)} onKeyDown={(event) => onTabKey(event, showcase.length, index, (value) => goManual(value))}>
-              <i aria-hidden="true" /><span>{item.short}</span>
-            </button>
-          ))}
-        </div>
+        {/* Interactive 2D Mario-style Pixel Side-Scroller driving the 3D showcase below */}
+        <MiniBotExplorer
+          activeIndex={index}
+          visible={visible}
+          reducedMotion={reducedMotion}
+          onSelectIndex={(nextIdx) => go(nextIdx)}
+          onBonkBonus={() => setDashPulse((k) => k + 1)}
+        />
 
-        <div id="xe-slide" className="xe-slide" role="tabpanel" aria-roledescription="slide" aria-labelledby={`xe-tab-${project.id}`}>
+        {/* Smooth sliding 3D Object + Engineering Dashboard Showcase */}
+        <div id="xe-slide" className={`xe-slide xe-slide-motion xe-enter-${direction}`} key={project.id} role="tabpanel" aria-roledescription="slide">
           <div className="xe-stage-wrap" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { swipe.current = null }}>
             <div className="xe-stage" data-view={view}>
               <div className="xe-glow" aria-hidden="true" />
               <div className="xe-switch" role="group" aria-label="Choose a view">
-                <button type="button" aria-pressed={view === '3d'} onClick={() => setView('3d')}>3D View</button>
+                <button type="button" aria-pressed={view === '3d'} onClick={() => setView('3d')}>3D Object</button>
                 <button type="button" aria-pressed={view === 'real'} onClick={() => setView('real')}>Real Work</button>
               </div>
 
@@ -175,8 +176,10 @@ export function Exhibition() {
                     <Suspense fallback={<div className="xe-loading" aria-hidden="true" />}>
                       <ProjectStage3D active={index} paused={!visible} still={reducedMotion} rotatable={!coarse} />
                     </Suspense>
-                  ) : <div className="xe-fallback-visual" style={{ backgroundImage: `url(${project.preview})` }} />}
-                  <p className="xe-caption">{coarse ? 'Swipe to change project.' : 'Drag to rotate.'}</p>
+                  ) : (
+                    <div className="xe-fallback-visual" style={{ backgroundImage: `url(${project.preview})` }} />
+                  )}
+                  <p className="xe-caption">{coarse ? 'Swipe to switch build.' : 'Drag to inspect 3D build.'}</p>
                 </div>
               ) : (
                 <figure className="xe-real" key={`${project.id}-${photo}`}>
@@ -191,14 +194,16 @@ export function Exhibition() {
                   {project.work.images.length > 1 ? (
                     <div className="xe-thumbs" role="group" aria-label="Choose a photograph">
                       {project.work.images.map((item, i) => (
-                        <button key={item.src} type="button" aria-pressed={i === photo} aria-label={`Show photograph ${i + 1}`} onClick={() => setPhoto(i)}><img src={item.thumb} alt="" width="64" height="48" loading="lazy" /></button>
+                        <button key={item.src} type="button" aria-pressed={i === photo} aria-label={`Show photograph ${i + 1}`} onClick={() => setPhoto(i)}>
+                          <img src={item.thumb} alt="" width="64" height="48" loading="lazy" />
+                        </button>
                       ))}
                     </div>
                   ) : null}
                 </figure>
               )}
 
-              <button type="button" className="xe-peek" onClick={() => goManual(index + 1, 'next')} aria-label={`Show next project, ${next.short}`}>
+              <button type="button" className="xe-peek" onClick={() => go(index + 1, 'next')} aria-label={`Show next project, ${next.short}`}>
                 <span className="xe-peek-img" style={{ backgroundImage: `url(${next.preview})` }} aria-hidden="true" />
                 <span className="xe-peek-text"><small>Up next</small>{next.short}</span>
                 <ArrowRight size={14} aria-hidden="true" />
@@ -206,39 +211,44 @@ export function Exhibition() {
             </div>
           </div>
 
-          <article className={`xe-copy xe-enter-${direction}`} key={project.id} aria-live="polite">
-            <h3>{project.title}</h3>
-            <p className="xe-blurb">{project.blurb}</p>
-            <ul className="xe-tags" aria-label="Technologies">{project.tags.map((tag) => <li key={tag}>{tag}</li>)}</ul>
-            <dl className="xe-metrics">{project.metrics.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-
-            <div className="xe-detail-bar">
-              <DropdownMenu
-                label="Inspect section"
-                value={tab}
-                options={detailOptions}
-                onChange={(nextTab) => setTab(nextTab as DetailTab)}
-              />
-              <div className="xe-tabs" role="tablist" aria-label={`${project.short} details`}>
-                {detailTabs.map((name, i) => (
-                  <button key={name} type="button" role="tab" id={`xe-detail-${name}`} aria-selected={tab === name} aria-controls="xe-detail-panel" tabIndex={tab === name ? 0 : -1}
-                    onClick={() => setTab(name)} onKeyDown={(event) => onTabKey(event, detailTabs.length, i, (value) => setTab(detailTabs[value]))}>{name}</button>
-                ))}
-              </div>
+          <article className="xe-copy" aria-live="polite">
+            <div className="xe-copy-top">
+              <span className="xe-kicker-badge">{String(index + 1).padStart(2, '0')} {project.kicker}</span>
+              <h3>{project.title}</h3>
+              <p className="xe-blurb">{project.blurb}</p>
             </div>
-            <div id="xe-detail-panel" className="xe-panel" role="tabpanel" aria-labelledby={`xe-detail-${tab}`}>
-              {tab === 'Overview' ? (
-                <div>
-                  <details className="xe-more">
-                    <summary>Read more <ChevronDown size={14} aria-hidden="true" /></summary>
-                    <p>{project.more}</p>
-                  </details>
-                </div>
-              ) : null}
+
+            {/* Clean Visual Engineering Telemetry Dashboard (replaces noisy text pill tags) */}
+            <ExhibitionDashboard projectId={project.id} pulseKey={dashPulse} />
+
+            {/* Compact, to-the-point Technical / Resources / Summary tabs */}
+            <div className="xe-tabs" role="tablist" aria-label={`${project.short} details`}>
+              {detailTabs.map((name, i) => (
+                <button
+                  key={name}
+                  type="button"
+                  role="tab"
+                  id={`xe-detail-${name}`}
+                  aria-selected={tab === name}
+                  aria-controls="xe-detail-panel"
+                  tabIndex={tab === name ? 0 : -1}
+                  onClick={() => setTab(name)}
+                  onKeyDown={(event) => onTabKey(event, detailTabs.length, i, (value) => setTab(detailTabs[value]))}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+
+            <div id="xe-detail-panel" className="xe-panel xe-panel--compact" role="tabpanel" aria-labelledby={`xe-detail-${tab}`}>
               {tab === 'Technical' ? (
                 <div>
                   <div className="xe-steps" role="group" aria-label="Technical details">
-                    {project.steps.map((item, i) => <button key={item.label} type="button" aria-pressed={i === Math.min(step, project.steps.length - 1)} onClick={() => setStep(i)}>{item.label}</button>)}
+                    {project.steps.map((item, i) => (
+                      <button key={item.label} type="button" aria-pressed={i === Math.min(step, project.steps.length - 1)} onClick={() => setStep(i)}>
+                        {item.label}
+                      </button>
+                    ))}
                   </div>
                   <div className="xe-step-body" key={`${project.id}-${step}`}>
                     <h4>{project.steps[Math.min(step, project.steps.length - 1)].title}</h4>
@@ -246,23 +256,29 @@ export function Exhibition() {
                   </div>
                 </div>
               ) : null}
+
               {tab === 'Resources' ? (
                 <ul className="xe-links">
                   {project.links.map((link) => (
                     <li key={link.href}>
                       <a href={link.href} {...(link.external ? { target: '_blank', rel: 'noreferrer' } : { download: true })}>
-                        <span>{link.title}<small>{link.format}</small></span><ArrowUpRight size={15} aria-hidden="true" />
+                        <span>{link.title}<small>{link.format}</small></span>
+                        <ArrowUpRight size={15} aria-hidden="true" />
                       </a>
                     </li>
                   ))}
                 </ul>
               ) : null}
+
+              {tab === 'Summary' ? <p className="xe-summary-note">{project.more}</p> : null}
             </div>
           </article>
         </div>
 
         <div className="xe-more-projects">
-          <a href="/projects/b200/replay.html" className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[hsl(var(--accent))]">Open Computer Vision replay <ArrowUpRight size={16} aria-hidden="true" /></a>
+          <a href="/projects/b200/replay.html" className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[hsl(var(--accent))]">
+            Open Computer Vision replay <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
           <button type="button" aria-expanded={moreOpen} aria-controls="xe-all" onClick={() => setMoreOpen((value) => !value)}>
             {moreOpen ? 'Hide the full project list' : `Browse all ${hiddenCount} projects`} <ChevronDown size={15} aria-hidden="true" />
           </button>

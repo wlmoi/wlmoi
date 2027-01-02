@@ -1162,3 +1162,87 @@ body.intro-active .xd-dock { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .xsh-screen, .xsh-lcd-svg * { animation: none !important; transition: none !important; }
 }
+
+
+/* Work Showcase: streamlined slide controls, 2D Pixel Side-Scroller, and Engineering Telemetry Dashboard */
+.xe-nav--clean { gap: 0.75rem; }
+.xe-stepper { display: inline-flex; align-items: center; gap: 0.35rem; padding: 4px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(15, 23, 38, 0.85); }
+.xe-step-btn { display: grid; place-items: center; width: 38px; height: 38px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.05); color: #e2e8f0; cursor: pointer; transition: background 0.2s, color 0.2s, transform 0.18s; }
+.xe-step-btn:hover { background: var(--xe-accent, #ff6b35); color: #090e17; transform: scale(1.06); }
+.xe-step-readout { min-width: 56px; text-align: center; font-family: var(--font-mono); font-size: 0.74rem; color: #94a3b8; }
+.xe-step-readout strong { color: #fff; font-size: 0.88rem; }
+
+.xe-slide-motion { will-change: transform, opacity; }
+.xe-copy-top { display: grid; gap: 0.35rem; }
+.xe-kicker-badge { width: fit-content; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--xe-accent, #ff6b35); }
+.xe-panel--compact { min-height: 132px; }
+.xe-summary-note { padding-top: 0.45rem; color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; }
+
+/* 2D Mario-style Pixel Side-Scroller (Mini Claude / Mini Codex) */
+.xm-explorer { margin: 1.25rem 0 1.4rem; padding: 0.75rem 0.85rem; border-radius: 20px; border: 1px solid rgba(255, 107, 53, 0.28); background: linear-gradient(165deg, rgba(16, 25, 42, 0.92), rgba(8, 13, 24, 0.96)); box-shadow: 0 20px 44px -24px rgba(0, 0, 0, 0.85); display: grid; gap: 0.65rem; }
+.xm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.55rem 0.9rem; }
+.xm-avatar-switch { display: inline-flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(7, 11, 18, 0.82); border: 1px solid rgba(255, 255, 255, 0.1); }
+.xm-avatar-switch button { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 30px; padding: 0 0.75rem; border: 0; border-radius: 999px; background: transparent; color: #94a3b8; font-size: 0.76rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: background 0.18s, color 0.18s; }
+.xm-avatar-switch button.is-active.is-claude { background: rgba(255, 107, 53, 0.22); color: #ffb47e; }
+.xm-avatar-switch button.is-active.is-codex { background: rgba(56, 189, 248, 0.22); color: #bae6fd; }
+.xm-dot { width: 8px; height: 8px; border-radius: 2px; }
+.xm-dot--claude { background: #ff6b35; }
+.xm-dot--codex { background: #38bdf8; }
+.xm-hint { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.76rem; color: #cbd5e1; }
+.xm-hint svg { color: #ff9868; flex-shrink: 0; }
+.xm-bar-right { display: inline-flex; align-items: center; gap: 0.5rem; }
+.xm-stars-count { font-family: var(--font-mono); font-size: 0.7rem; color: #66d9d2; padding: 0.22rem 0.55rem; border-radius: 999px; border: 1px solid rgba(102, 217, 210, 0.28); background: rgba(102, 217, 210, 0.08); }
+.xm-sound-btn { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.14); background: rgba(255, 255, 255, 0.04); color: #cbd5e1; cursor: pointer; }
+.xm-sound-btn:hover { border-color: #ff6b35; color: #ff9868; }
+
+.xm-canvas { display: block; width: 100%; height: auto; aspect-ratio: 640 / 148; border-radius: 14px; border: 1px solid rgba(56, 189, 248, 0.24); background: #070d19; image-rendering: pixelated; cursor: pointer; outline: none; }
+.xm-canvas:focus-visible { border-color: #ff6b35; box-shadow: 0 0 0 2px rgba(255, 107, 53, 0.35); }
+
+.xm-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.xm-zone-jumps { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.xm-zone-pill { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 32px; padding: 0 0.75rem; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.03); color: #94a3b8; font-size: 0.76rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: border-color 0.2s, background 0.2s, color 0.2s; }
+.xm-zone-pill span { font-family: var(--font-mono); font-size: 0.68rem; opacity: 0.8; }
+.xm-zone-pill:hover { border-color: rgba(56, 189, 248, 0.5); color: #fff; }
+.xm-zone-pill.is-active { border-color: var(--xe-accent, #ff6b35); background: color-mix(in srgb, var(--xe-accent, #ff6b35) 18%, transparent); color: #fff; }
+
+.xm-touch-pad { display: inline-flex; align-items: center; gap: 0.35rem; }
+.xm-touch-pad button { display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; min-width: 36px; min-height: 34px; padding: 0 0.65rem; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.16); background: rgba(255, 255, 255, 0.06); color: #e2e8f0; font-size: 0.74rem; font-weight: 600; font-family: inherit; cursor: pointer; user-select: none; touch-action: manipulation; }
+.xm-touch-pad button:active { transform: translateY(1px); background: rgba(255, 107, 53, 0.26); border-color: #ff6b35; }
+.xm-jump-btn { border-color: rgba(255, 107, 53, 0.5) !important; color: #ffb47e !important; }
+
+/* Visual Engineering Telemetry Dashboard inside Showcase Card */
+.xed-board { display: grid; gap: 0.75rem; padding: 0.9rem 1rem; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--xe-accent, #ff6b35) 32%, rgba(255, 255, 255, 0.1)); background: linear-gradient(155deg, rgba(13, 21, 36, 0.92), rgba(8, 13, 24, 0.96)); }
+.xed-board.is-pulsed { animation: xed-pulse 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes xed-pulse { 0% { border-color: #ff6b35; box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.26); } 100% { box-shadow: none; } }
+.xed-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; }
+.xed-title { display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700; letter-spacing: 0.1em; color: #94a3b8; }
+.xed-title svg { color: var(--xe-accent, #ff6b35); }
+.xed-status { display: inline-flex; align-items: center; gap: 0.3rem; padding: 0.16rem 0.52rem; border-radius: 999px; background: rgba(79, 214, 160, 0.14); border: 1px solid rgba(79, 214, 160, 0.35); color: #66d9d2; font-family: var(--font-mono); font-size: 0.62rem; font-weight: 700; }
+
+.xed-bars { display: grid; gap: 0.52rem; }
+.xed-bar-row { display: grid; gap: 0.24rem; }
+.xed-bar-label { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.76rem; color: #cbd5e1; }
+.xed-bar-label strong { color: #f8fafc; font-weight: 700; }
+.xed-track { height: 7px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.xed-fill { display: block; height: 100%; border-radius: inherit; transform-origin: left center; animation: xed-grow 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes xed-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.xed-fill--orange { background: linear-gradient(90deg, #ff6b35, #ffb47e); }
+.xed-fill--blue { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+.xed-fill--mint { background: linear-gradient(90deg, #00a884, #66d9d2); }
+
+.xed-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; margin: 0; padding-top: 0.6rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.xed-tiles div { display: grid; gap: 0.16rem; padding: 0.45rem 0.55rem; border-radius: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); }
+.xed-tiles dt { order: 2; font-family: var(--font-mono); font-size: 0.58rem; text-transform: uppercase; letter-spacing: 0.08em; color: #8591a3; }
+.xed-tiles dd { margin: 0; font-size: 0.82rem; font-weight: 700; color: var(--xe-accent, #ff9868); overflow-wrap: anywhere; }
+
+@media (max-width: 760px) {
+  .xm-explorer { padding: 0.65rem; }
+  .xm-hint { display: none; }
+  .xm-controls { justify-content: space-between; }
+  .xm-touch-pad { width: 100%; justify-content: space-between; }
+  .xm-touch-pad button { flex: 1; min-height: 40px; }
+  .xed-tiles { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .xed-fill, .xed-board.is-pulsed { animation: none !important; }
+}
